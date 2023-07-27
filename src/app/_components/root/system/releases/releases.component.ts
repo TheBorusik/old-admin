@@ -1,16 +1,103 @@
-import {AfterViewInit, Component} from '@angular/core';
-import {AdminAreaService, Release, Scheduled} from '../../../../_services/admin-area/admin-area.service';
-import {MatTableDataSource} from '@angular/material/table';
-import {AppService} from '../../../../_services/app/app.service';
-import {animate, state, style, transition, trigger} from '@angular/animations';
-import {MatDialog} from '@angular/material/dialog';
-import {
-  getScriptNameInternal,
-  ReleasesMetadataDialogComponent
-} from './releases.metadata.dialog/releases.metadata.dialog.component';
-import {ReleasesSystemDialogComponent} from './releases.system.dialog/releases.system.dialog.component';
-import {ReleasesProcessesDialogComponent} from "./releases.processes.dialog/releases.processes.dialog.component";
+import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AppService} from "../../../../_services/app/app.service";
+import {MatDialog} from "@angular/material/dialog";
+import {AddScriptDialogComponent} from "./add-script-dialog/add-script-dialog.component";
+import {MatTableDataSource} from "@angular/material/table";
+import {MatPaginator} from "@angular/material/paginator";
+import {animate, state, style, transition, trigger} from "@angular/animations";
+import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
+import {AddSystemDialogComponent, Repository, Service} from "./add-system-dialog/add-system-dialog.component";
+import {PushDialogComponent} from "./push-dialog/push-dialog.component";
+import {AdminAreaService} from "../../../../_services/admin-area/admin-area.service";
+import {AddRestartDialogComponent} from "./add-restart-dialog/add-restart-dialog.component";
+
+export interface ReleaseData {
+  Stages: StageType[];
+}
+
+export interface BaseReleaseData {
+  Processes: any[];
+  Adapters: any[];
+  Applications: any[];
+}
+
+
+export type StageType = ScriptStage | StackStage | RestartStage;
+
+
+export type ScriptStage = {
+  Type: 'SCRIPT';
+  Order: number;
+  Scripts: Script[]
+}
+
+export type StackStage = {
+  Type: 'STACK';
+  Order: number;
+  Services: Service[]
+}
+
+
+export type RestartStage = {
+  Type: 'RESTART';
+  Order: number;
+  Adapters: SystemConfig[],
+  Applications: SystemConfig[],
+}
+
+export interface SystemConfig {
+  AdapterType: string;
+  ServiceName: string;
+  ImageName: string;
+  ImageTag: string;
+}
+
+export interface Script {
+  Order: number;
+  Database: string;
+  Table: TableSchema;
+  Models: any[],
+  Script: string
+}
+
+
+export type ReleaseStates = 'DRAFT' | 'CODE_REVIEW' | 'APPROVED' | 'RELEASED'
+export type Actions =
+  'RELEASE.ADD' |
+  'RELEASE.DELETE' |
+  'RELEASE.VIEW' |
+  'RELEASE.CODE_REVIEW' |
+  'RELEASE.LOCK' |
+  'RELEASE.UNLOCK' |
+  'RELEASE.UP' |
+  'RELEASE.DOWN' |
+  'RELEASE.PUSH' |
+  'RELEASE.JOIN' |
+  'RELEASE.GET_FILE' |
+  'RELEASE.MAKE_FILE' |
+  'STAGE.ADD' |
+  'STAGE.DELETE' |
+  'SCRIPT.ADD' |
+  'SCRIPT.VIEW' |
+  'SCRIPT.EDIT' |
+  'SCRIPT.DELETE' |
+  'STACK.ADD/EDIT'
+
+export interface Release {
+  Id: number;
+  Version: number;
+  BaseVersion: number;
+  CreatedAt: string;
+  ConfirmedAt: string;
+  Jira: string;
+  FileId: string;
+  State: ReleaseStates;
+  Conflicts: object;
+  ReleaseData: ReleaseData;
+  ReleaseStructure: object;
+  BaseReleaseData: BaseReleaseData;
+}
 
 @Component({
   selector: 'app-releases',
@@ -24,275 +111,666 @@ import {Validators} from "@angular/forms";
     ]),
   ]
 })
+export class ReleasesComponent implements OnInit, AfterViewInit {
 
-export class ReleasesComponent implements AfterViewInit {
-  RELEASES: Release[]
-  RELEASE_PATCHES: Release[];
-  dataColumns = ['Version', 'AuthId', 'TimeStamp', 'Instruction', 'ReleaseData', 'Indicators', 'Permissions', 'References', 'Scheduler', 'Configurations', 'Processes', 'MetaData', 'Action'];
+  monacoOption = {
+    theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+    language: 'sql',
+    readOnly: true
+  };
+
+  loading: boolean = true;
+  RELEASES: Release[];
   dataSource: MatTableDataSource<Release>;
   expandedRelease: Release;
-  message: string;
+  expandedStage: StageType;
+  expandedStageItem: Script;
+  releaseColumns: string[];
+  stageColumns: string[];
+  itemColumns: string[];
+  modelsColumns: string[];
+  systemColumns: string[];
+  restartColumns: string[];
 
-  constructor(public app: AppService, public admin: AdminAreaService, public dialog: MatDialog) {
+  FilterStates: string[];
+
+  @ViewChild('paginator', {static: false}) paginator: MatPaginator;
+
+  constructor(public app: AppService, public adminArea: AdminAreaService, public dialog: MatDialog, public releasesService: ReleasesService) {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases';
+    this.dataSource = new MatTableDataSource<Release>();
+    this.releaseColumns = ['Id', 'Version', 'State', 'Jira', 'Conflicts', 'Action'];
+    this.stageColumns = ['Order', 'Type', 'Action'];
+    this.itemColumns = ['Order', 'Database', 'Table', 'Model', 'Info', 'Action'];
+    this.systemColumns = ['ServiceName', 'Branch'];
+    this.restartColumns = ['AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+    this.modelsColumns = [];
     this.RELEASES = [];
-    this.RELEASE_PATCHES = [];
-    this.dataSource = new MatTableDataSource<Release>(this.RELEASES);
   }
 
-  ngAfterViewInit() {
-    this.app.navigate('home/system/releases');
+  ngOnInit(): void {
+  }
+
+  ngAfterViewInit(): void {
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getReleases(false, 10);
+        this.getAllReleases();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  expandRelease(release: Release | null) {
-    this.RELEASE_PATCHES = [];
-    if (release) {
-      this.getReleasesPatches(release.Version);
-    }
-    this.expandedRelease = release;
-  }
-
-  getReleasesPatches(version: string) {
-    this.admin.getReleasePatches(version).then(releasePatches => {
-      this.RELEASE_PATCHES = releasePatches;
-    });
-  }
-
-  makeFile(release: Release) {
-    this.admin.makeReleaseFile(release.Version).then(result => {
-      if (release.ParentRelease) {
-        this.getReleasesPatches(release.ParentRelease);
-      } else {
-        this.getReleases(false, 10)
+  sortReleases(releases: Release[]) {
+    this.RELEASES = releases.sort((a, b) => {
+      if (a.Version == null && b.Version == null) {
+        return b.Id - a.Id;
       }
-    });
+      if (a.Version == null && b.Version != null)
+        return -1;
+      if (a.Version != null && b.Version == null)
+        return 1;
+      if (a.Version < b.Version) {
+        return 1;
+      }
+      if (a.Version > b.Version) {
+        return -1;
+      }
+      return 0;
+    })
+
+    return this.RELEASES;
   }
 
-  showMetadata(release: Release) {
-    this.dialog.open(ReleasesMetadataDialogComponent, {
-      width: '60%',
-      panelClass: 'dialog',
-      data: {Release: release}
-    });
-  }
-
-  showSystem(release: Release) {
-    this.dialog.open(ReleasesSystemDialogComponent, {
-      width: '60%',
-      panelClass: 'dialog',
-      data: {Release: release}
-    });
-  }
-
-  showProcesses(release: Release) {
-    this.dialog.open(ReleasesProcessesDialogComponent, {
-      width: '60%',
-      panelClass: 'dialog',
-      data: {Release: release}
-    });
-  }
-
-  showReleaseData(release: Release) {
-    const dialog = this.app.dialogue('Templates', 'build', `Change release data`, null, null, {
-      width: '20%',
-      Theme: 'warn',
-      Submit: 'Update'
-    });
-
+  getTimespents() {
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Write sprint number', null, null, {
+        width: '30%',
+        Theme: 'accent',
+        Submit: 'GetFile'
+      });
     dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-      Scheduler: [release['ReleaseData']['Scheduler'], Validators.required],
-      Indicators: [release['ReleaseData']['Indicators'], Validators.required],
-      Permissions: [release['ReleaseData']['Permissions'], Validators.required],
-      ReferencesData: [release['ReleaseData']['ReferencesData'], Validators.required],
-      Configurations: [release['ReleaseData']['Configurations'], Validators.required],
-      Processes: [release['ReleaseData']['Processes'], Validators.required],
-      MetaData: [release['ReleaseData']['MetaData'], Validators.required],
-
+      Sprint: [null]
     });
     dialog.componentInstance.FormFields = [
       [
         {
-          type: 'toggle',
-          label: 'Scheduler',
-          control: 'Scheduler',
-        }
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'Indicators',
-          control: 'Indicators',
+          type: 'number',
+          label: 'Sprint',
+          control: 'Sprint'
         },
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'Permissions',
-          control: 'Permissions',
-        }
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'ReferencesData',
-          control: 'ReferencesData',
-        },
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'Configurations',
-          control: 'Configurations',
-        },
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'Processes',
-          control: 'Processes',
-        },
-      ],
-      [
-        {
-          type: 'toggle',
-          label: 'MetaData',
-          control: 'MetaData',
-        },
-      ],
+      ]
     ];
 
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.admin.updateRelease(release.Version, dialog.componentInstance.FormGroup.value).then(result => {
-          if (release.ParentRelease) {
-            this.getReleasesPatches(release.ParentRelease)
-          } else {
-            this.getReleases(false, 10)
-          }
-        });
-      }
-    });
-  }
-
-  showInstruction(release: Release) {
-    this.admin.getReleaseMetaDataRelatedData(release.Version).then(result => {
-      const dialog = this.app.dialogue('EditCodeMirror', 'launch', 'Release', 'Instruction', null, {
-        CodeMirror: release.Instruction,
-        KeyWords: result.Scripts.map(x => getScriptNameInternal(release.Version, x.TableName, x.ScriptName)),
-        Language: 'html',
-        width: '70%',
-        height: '70%',
-        Submit: 'Save'
-      });
-      dialog.afterClosed().subscribe(() => {
-        if (dialog.componentInstance.Submit) {
-          release.Instruction = dialog.componentInstance.additional['CodeMirror'];
-          this.admin.updateReleaseInstruction(release.Version, release.Instruction).then(result => {
+        const sprint = dialog.componentInstance.FormGroup.value.Sprint;
+        this.loading = true;
+        this.releasesService.getTimespentsFile(sprint)
+          .then(url => {
+            this.adminArea.getFile(url);
           })
-        }
-      });
-    });
-  }
-
-
-  getReleases(More: boolean, Count: number) {
-    this.message = 'Getting Data...';
-    let Version = null;
-    if (More) {
-      Version = this.RELEASES[this.RELEASES.length - 1]?.Version;
-    }
-    this.admin.getAllRelease(Count, Version).then(result => {
-      if (result.length <= 0) {
-        this.app.say('accent', 'No more entries');
-        this.message = null;
-      } else {
-        if (More) {
-          this.RELEASES = this.RELEASES.concat(result);
-        } else {
-          this.RELEASES = result;
-        }
-        this.RELEASES.sort((a, b) => {
-          if (a.TimeStamp > b.TimeStamp) {
-            return -1;
-          }
-          if (a.TimeStamp < b.TimeStamp) {
-            return 1;
-          }
-        });
-        this.RELEASES.forEach(item => {
-          item.TimeStamp = new Date(item.TimeStamp).toLocaleString('RU');
-        });
-        this.dataSource.data = this.RELEASES;
-        this.message = null;
+          .catch(e => console.log(e))
+          .finally(() => this.loading = false);
       }
     });
   }
 
-  addRelease() {
-    this.admin.createRelease().then(result => {
-      result.TimeStamp = new Date(result.TimeStamp).toLocaleString('RU');
-      this.RELEASES.unshift(result);
-      this.dataSource.data = this.RELEASES;
-    });
+  searchRelease(taskNumber: string) {
+    this.loading = true;
+    this.releasesService.searchRelease(taskNumber)
+      .then(releases => {
+        this.dataSource.data = this.sortReleases(releases);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
   }
 
-  addReleasePatch() {
-    this.admin.createReleasePatch().then(result => {
-      if (this.expandedRelease == null) {
-        this.expandRelease(this.RELEASES.find(x => x.Version == result.ParentRelease));
-      } else {
-        this.getReleasesPatches(this.expandedRelease.Version);
-      }
-    });
+  getAllReleases() {
+    this.loading = true;
+    this.releasesService.getReleases(this.FilterStates)
+      .then(releases => {
+        this.dataSource.data = this.sortReleases(releases);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
   }
 
-  blockRelease(release: Release) {
-    const dialog = this.app.dialogue('Templates', 'verified',
-      `Do you want to verified Release "${release.Version}" ?`, null,
-      null, {
-        width: '40%',
+  moreReleases() {
+    this.loading = true;
+    const ids = this.RELEASES.map(x => x.Id)
+    this.releasesService.getReleases(this.FilterStates, ids)
+      .then(releases => {
+        this.RELEASES = this.RELEASES.concat(releases);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+  addRelease(): void {
+
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Insert JIRA task url', null, null, {
+        width: '20%',
         Theme: 'accent',
-        Submit: 'Verified'
+        Submit: 'Add'
       });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Jira: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'input',
+          label: 'Jira',
+          control: 'Jira',
+          pattern: 'https://jira.tlzdevstage.com/browse/BROPAY-(\\d{4})',
+          patternMessage: 'Шаблон -> https://jira.tlzdevstage.com/browse/BROPAY-NNNN'
+        },
+      ]
+    ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        this.admin.blockRelease(release.Version).then(result => {
-          Object.assign(release, result);
-        });
+        const type = dialog.componentInstance.FormGroup.value.Jira;
+        this.loading = true;
+        this.releasesService.addRelease(type)
+          .then(release => {
+            this.RELEASES.push(release);
+            this.dataSource.data = this.sortReleases(this.RELEASES);
+          })
+          .catch(e => console.log(e))
+          .finally(() => this.loading = false);
       }
     });
+
+
   }
+
+  lockRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.approveRelease(release)
+      .then(result => {
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+  unlockRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.draftRelease(release)
+      .then(_ => {
+        this.getAllReleases();
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
 
   deleteRelease(release: Release) {
-    const dialog = this.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete Release "${release.Version}" ?`, null,
-      null, {
-        width: '40%',
-        Theme: 'warn',
-        Submit: 'Delete'
-      });
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        this.admin.deleteRelease(release.Version).then(() => {
-          if (!release.ParentRelease) {
-            this.RELEASES.forEach((item, i) => {
-              if (item.Version === release.Version) {
-                this.RELEASES.splice(i, 1);
-                this.dataSource.data = this.RELEASES;
-              }
-            });
-          } else {
-            this.getReleasesPatches(release.ParentRelease);
+    this.loading = true;
+    this.releasesService.deleteRelease(release)
+      .then(_ => {
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+  updateRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.updateRelease(release)
+      .then(_ => {
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+
+  joinRelease(release: Release) {
+    this.releasesService.joinRelease(release)
+      .then(result => {
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+        this.app.say("primary", `Release ${release.Version} pushed.`)
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+
+  buildRelease(release: Release) {
+
+    const dialogRef = this.dialog.open(PushDialogComponent, {
+      width: '35%',
+      panelClass: 'dialog',
+      data: {
+        JiraTaskUrl: release.Jira
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(success => {
+      if (success) {
+        const dialog = this.app.dialogue('Templates', 'not_started',
+          'Write commit message for GitLab', null, null, {
+            width: '30%',
+            Theme: 'accent',
+            Submit: 'Push'
+          });
+        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+          Message: [null]
+        });
+        dialog.componentInstance.FormFields = [
+          [
+            {
+              type: 'input',
+              label: 'Commit Message',
+              control: 'Message'
+            },
+          ]
+        ];
+
+        dialog.afterClosed().subscribe(() => {
+          if (dialog.componentInstance.Submit) {
+            const message = dialog.componentInstance.FormGroup.value.Message;
+            this.loading = true;
+            this.releasesService.buildRelease(release, message)
+              .then(result => {
+                this.RELEASES = this.RELEASES.filter(x => x != release);
+                this.RELEASES.push(result);
+                this.dataSource.data = this.sortReleases(this.RELEASES);
+                this.app.say("primary", `Release ${release.Version} pushed.`)
+              })
+              .catch(e => console.log(e))
+              .finally(() => this.loading = false);
           }
         });
       }
+
+    });
+
+
+  }
+
+  makeReleaseFile(release: Release) {
+    this.loading = true;
+    this.releasesService.makeReleaseFile(release)
+      .then(fileId => {
+        release.FileId = fileId;
+        this.app.say("primary", `Release ${release.Version} zip file created.`)
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
+  getReleaseFile(release: Release) {
+    this.getFile(release.FileId);
+  }
+
+  getFile(fileId: string) {
+    const link = document.createElement('a');
+    link.href = `/files/${fileId}`;
+    link.target = '_blank';
+    link.click();
+    document.removeChild(link);
+  }
+
+
+  expandStageItem(stageItem: Script) {
+    this.expandedStageItem = stageItem;
+    if (stageItem && stageItem.Table.Name != CustomTable.Name) {
+      this.modelsColumns = Object.keys(stageItem.Models[0]);
+    }
+  }
+
+
+  expandStage(stage: StageType) {
+    this.expandedStage = stage;
+  }
+
+  expandRelease(release: Release) {
+    this.expandedRelease = release;
+    if (release) {
+      this.loading = true;
+      this.releasesService.getReleaseDetails(release)
+        .then(result => {
+          const releases = this.RELEASES.filter(x => x.Id != release.Id);
+          releases.push(result);
+          this.dataSource.data = this.sortReleases(releases);
+          this.expandedRelease = result;
+        })
+        .catch(e => console.log(e))
+        .finally(() => this.loading = false);
+    }
+  }
+
+  addStage(release: Release) {
+
+    const dialog = this.app.dialogue('Templates', 'not_started',
+      'Select stage type', null, null, {
+        width: '20%',
+        Theme: 'accent',
+        Submit: 'Add'
+      });
+    dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+      Type: [null, Validators.required]
+    });
+    dialog.componentInstance.FormFields = [
+      [
+        {
+          type: 'select',
+          label: 'Type',
+          control: 'Type',
+          options: ['SCRIPT', 'STACK', 'RESTART'],
+        },
+      ]
+    ];
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const type = dialog.componentInstance.FormGroup.value.Type;
+        let stages = [...release.ReleaseData.Stages];
+        switch (type) {
+          case 'SCRIPT': {
+            stages.push({
+              Order: stages.length + 1,
+              Type: type,
+              Scripts: []
+            })
+            break;
+          }
+          case 'STACK': {
+            stages.push({
+              Order: stages.length + 1,
+              Type: type,
+              Services: [],
+            })
+            break;
+          }
+          case 'RESTART' : {
+            stages.push({
+              Order: stages.length + 1,
+              Type: type,
+              Adapters: [],
+              Applications: []
+            })
+            break;
+          }
+        }
+
+        release.ReleaseData.Stages = stages;
+        this.updateRelease(release);
+      }
+    });
+
+  }
+
+
+  deleteStage(release: Release, stage: StageType) {
+    let stages = [...release.ReleaseData.Stages];
+    release.ReleaseData.Stages = stages.filter(x => x != stage).map((x: ScriptStage) => {
+      if (x.Order > stage.Order) {
+        x.Order = x.Order - 1;
+      }
+      return x;
+    });
+    this.updateRelease(release);
+  }
+
+  addScript(release: Release, stage: ScriptStage) {
+
+    const included = stage.Scripts.reduce((result, item) => {
+      (result[item.Database] || (result[item.Database] = [])).push(item.Table.Name);
+      return result;
+    }, {})
+
+    const dialogRef = this.dialog.open(AddScriptDialogComponent, {
+      width: '80%',
+      height: '90%',
+      panelClass: 'dialog',
+      data: {
+        Included: included
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        let scripts = [...stage.Scripts];
+        result.Order = stage.Scripts.length + 1;
+        scripts.push(result);
+        stage.Scripts = scripts;
+        this.updateRelease(release);
+      }
     });
   }
+
+  viewReleaseStructure(release: Release) {
+    this.app.dialogue('CodeMirror', 'launch',
+      `Release Structure`, 'Value', null, {
+        CodeMirror: JSON.stringify(release.ReleaseStructure, null, 4),
+        Language: 'json',
+        width: '70%',
+        height: '70%',
+        Submit: 'Ok'
+      });
+  }
+
+  toCodeReview(release: Release) {
+    release.State = release.State === 'DRAFT' ? 'CODE_REVIEW' : 'DRAFT';
+    this.updateRelease(release);
+  }
+
+  viewScript(release: Release, stage: ScriptStage, item: Script) {
+    if (item.Table.Name == CustomTable.Name) {
+      this.app.dialogue('CodeMirror', 'launch',
+        `${item.Database} - ${item.Table.Name}`, 'Value', null, {
+          CodeMirror: item.Script,
+          Language: 'sql',
+          width: '70%',
+          height: '70%',
+          Submit: 'Ok'
+        });
+    } else {
+      this.loading = true;
+      this.releasesService.getScript(item.Database, item.Table, item.Models)
+        .then(script => {
+          this.app.dialogue('CodeMirror', 'launch',
+            `${item.Database} - ${item.Table.Name}`, 'Value', null, {
+              CodeMirror: script,
+              Language: 'sql',
+              width: '70%',
+              height: '70%',
+              Submit: 'Ok'
+            });
+        })
+        .catch(e => console.log(e))
+        .finally(() => this.loading = false);
+    }
+  }
+
+  editScript(release: Release, stage: ScriptStage, item: Script) {
+    const dialogRef = this.dialog.open(AddScriptDialogComponent, {
+      width: '80%',
+      height: '90%',
+      panelClass: 'dialog',
+      data: {
+        Type: 'EDIT',
+        Database: item.Database,
+        Table: item.Table,
+        Models: item.Models,
+        CustomScript: item.Script
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      let scripts = stage.Scripts.filter(x => x != item);
+      result.Order = item.Order;
+      scripts.push(result);
+      stage.Scripts = scripts.sort((a, b) => a.Order - b.Order);
+      this.updateRelease(release);
+    });
+
+  }
+
+  deleteScript(release: Release, stage: ScriptStage, item: Script) {
+    const scripts = stage.Scripts.filter(x => !(x.Table.Name == item.Table.Name && x.Database == item.Database));
+    stage.Scripts = scripts.map(x => {
+      if (x.Order > item.Order) {
+        x.Order = x.Order - 1;
+      }
+      return x;
+    })
+    this.updateRelease(release);
+  }
+
+  hasStack(release: Release, stage: StackStage) {
+    return stage.Services?.length > 0;
+  }
+
+  hasRestart(release: Release, stage: RestartStage) {
+    return stage.Adapters?.length > 0 || stage.Applications?.length > 0;
+  }
+
+  editSystem(release: Release, stage: StackStage) {
+    const dialogRef = this.dialog.open(AddSystemDialogComponent, {
+      width: '60%',
+      panelClass: 'dialog',
+      data: {Release: release, Services: stage.Services}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        stage.Services = result.Services;
+        this.updateRelease(release);
+      }
+    })
+
+  }
+
+  editRestart(release: Release, stage: RestartStage) {
+    const dialogRef = this.dialog.open(AddRestartDialogComponent, {
+      width: '60%',
+      panelClass: 'dialog',
+      data: {Release: release, Adapters: stage.Adapters, Applications: stage.Applications}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        stage.Adapters = [...result.Adapters];
+        stage.Applications = [...result.Applications];
+        this.updateRelease(release);
+      }
+    })
+
+  }
+
+  showConflicts(release: Release) {
+    this.app.dialogue('CodeMirror', 'launch', 'Release', 'Conflicts', null, {
+      CodeMirror: JSON.stringify(release.Conflicts, null, 4),
+      Language: 'json',
+      width: '70%',
+      height: '70%',
+      Submit: 'OK'
+    });
+  }
+
+  getScriptColor(name: string) {
+    switch (name) {
+      case 'observer':
+        return 'peru';
+      case 'auth':
+        return 'brown';
+      case 'backpay':
+        return '#1C5E2E';
+      case 'wfmconfig':
+        return '#07548e';
+      default:
+        return 'none'
+    }
+  }
+
+  getStageColor(name: string) {
+    switch (name) {
+      case 'SCRIPT':
+        return '#569CD6';
+      case 'STACK':
+        return 'darkslateblue';
+      case 'RESTART':
+        return 'forestgreen';
+
+      default:
+        return 'none'
+    }
+  }
+
+  getReleaseColor(release: Release) {
+    switch (release.State) {
+      case 'DRAFT':
+        return '';
+      case 'CODE_REVIEW':
+        return 'darkslateblue'
+      case 'APPROVED':
+        return '#195c874a'
+      case 'RELEASED':
+        return '#19877c4a';
+      default:
+        return 'none'
+    }
+  }
+
+  canAction(action: Actions, release: Release) {
+    switch (action) {
+      case 'RELEASE.ADD' :
+        return release.State == "DRAFT";
+      case 'RELEASE.DELETE' :
+        return release.State == "DRAFT";
+      case 'RELEASE.CODE_REVIEW' :
+        return release.State == "DRAFT" || release.State == "CODE_REVIEW";
+      case 'RELEASE.VIEW' :
+        return release.State == "APPROVED";
+      case 'RELEASE.LOCK' :
+        return release.State == "CODE_REVIEW"
+      case 'RELEASE.UNLOCK' :
+        return release.State == "APPROVED";
+      case 'RELEASE.UP' :
+        let up = this.RELEASES.some(x => x.State == "APPROVED" && x.Version > release.Version);
+        return release.State == "APPROVED" && up;
+      case 'RELEASE.DOWN' :
+        let down = this.RELEASES.some(x => x.State == "APPROVED" && x.Version < release.Version);
+        return release.State == "APPROVED" && down;
+      case 'RELEASE.JOIN' :
+        return release.State == "RELEASED";
+      case 'RELEASE.PUSH' :
+        let push = this.RELEASES.some(x => x.State == "APPROVED" && x.Version < release.Version);
+        return release.State == "APPROVED" && !push;
+      case 'RELEASE.GET_FILE' :
+        return release.FileId != null;
+      case 'RELEASE.MAKE_FILE' :
+        return release.State == "APPROVED";
+      case 'STAGE.ADD' :
+        return release.State == "DRAFT";
+      case 'STAGE.DELETE' :
+        return release.State == "DRAFT";
+      case 'SCRIPT.ADD' :
+        return release.State == "DRAFT";
+      case 'SCRIPT.EDIT' :
+        return release.State == "DRAFT";
+      case 'SCRIPT.VIEW' :
+        return true;
+      case 'SCRIPT.DELETE' :
+        return release.State == "DRAFT";
+      case 'STACK.ADD/EDIT' :
+        return release.State == "DRAFT";
+    }
+  }
+
+  getJiraTaskName(url: string) {
+    return url.split(";").map(x => x.substring(x.length - 4));
+  }
+
+
 }

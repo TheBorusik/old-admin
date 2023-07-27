@@ -20,7 +20,9 @@ import {FeeTypesComponent} from './_components/root/references/fee-types/fee-typ
 import {ChannelTypesComponent} from './_components/root/references/channel-types/channel-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {
+  PaymentSystemTypesComponent
+} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
 import {RolesComponent} from './_components/root/system/roles/roles.component';
 import {AccountsComponent} from './_components/root/finance/accounts/accounts.component';
@@ -44,7 +46,9 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {
+  PaymentMethodTypesComponent
+} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {
   PaymentRoutesDetailComponent
@@ -57,7 +61,6 @@ import {LocalizationComponent} from './_components/root/references/localization/
 import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
 import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
-import {ReleasesNextComponent} from "./_components/root/system/releases.next/releases.next.component";
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
 import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 // endregion
@@ -93,9 +96,7 @@ const routes: Routes = [
           {
             path: 'releases', component: ReleasesComponent,
           },
-          {
-            path: 'releases_next', component: ReleasesNextComponent,
-          },
+
           {
             path: 'scheduler', component: SchedulerComponent,
           },

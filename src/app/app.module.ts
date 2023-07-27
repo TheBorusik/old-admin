@@ -61,7 +61,9 @@ import {ChannelTypesComponent} from './_components/root/references/channel-types
 import {FeeTypesComponent} from './_components/root/references/fee-types/fee-types.component';
 import {GateTypesComponent} from './_components/root/references/gate-types/gate-types.component';
 import {OperationTypesComponent} from './_components/root/references/operation-types/operation-types.component';
-import {PaymentSystemTypesComponent} from './_components/root/references/payment-system-types/payment-system-types.component';
+import {
+  PaymentSystemTypesComponent
+} from './_components/root/references/payment-system-types/payment-system-types.component';
 import {RateConfigureComponent} from './_components/root/references/rate-configure/rate-configure.component';
 import {RateProcessorsComponent} from './_components/root/references/rate-processors/rate-processors.component';
 import {PermissionsComponent} from './_components/root/system/permissions/permissions.component';
@@ -75,8 +77,12 @@ import {SupportTicketComponent} from './_components/root/gateway/support/support
 import {CoursesComponent} from './_components/root/references/courses/courses.component';
 import {GenericEditorComponent} from './_components/root/crud/generic-editor/generic-editor.component';
 import {CrudComponent} from './_components/root/crud/crud.component';
-import {JsonEditorDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
-import {AddUpdateDeleteDialogComponent} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
+import {
+  JsonEditorDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component';
+import {
+  AddUpdateDeleteDialogComponent
+} from './_components/root/crud/generic-editor/add-update-delete-dialog/add-update-delete-dialog.component';
 import {MatDividerModule} from '@angular/material/divider';
 import {MatStepperModule} from '@angular/material/stepper';
 import {LimitsComponent} from './_components/root/finance/limits/limits.component';
@@ -94,33 +100,49 @@ import {AutoTesterComponent} from './_components/root/system/auto-tester/auto-te
 import {DocumentsComponent} from './_components/root/finance/documents/documents.component';
 import {PaymentRoutesComponent} from './_components/root/gateway/payment-routes/payment-routes.component';
 import {HistoryComponent} from './_components/root/system/history/history.component';
-import {AddFeeGroupDialogComponent} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
+import {
+  AddFeeGroupDialogComponent
+} from './_components/root/finance/fees/add-feegroup-dialog/add-fee-group-dialog.component';
 import {MatListModule} from '@angular/material/list';
-import {PaymentRoutesDetailComponent} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
+import {
+  PaymentRoutesDetailComponent
+} from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
 import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee-dialog/clone-fee-dialog.component';
-import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
+import {
+  PaymentMethodTypesComponent
+} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
-import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
+import {
+  GateTransactionsComponent
+} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
 import {PaymentFormsComponent} from './_components/root/gateway/payment-forms/payment-forms.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
 import {LocalizationComponent} from './_components/root/references/localization/localization.component';
 import {CatalogsComponent} from './_components/root/system/catalogs/catalogs.component';
-import {AddCatalogContentDialogComponent} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
+import {
+  AddCatalogContentDialogComponent
+} from './_components/root/system/catalogs/add-catalog-content-dialog/add-catalog-content-dialog.component';
 import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers.component';
-import {LocalizationExportDialogComponent} from './_components/root/references/localization/localization-export-dialog/localization-export-dialog.component';
-import {LocalizationImportDialogComponent} from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
+import {
+  LocalizationExportDialogComponent
+} from './_components/root/references/localization/localization-export-dialog/localization-export-dialog.component';
+import {
+  LocalizationImportDialogComponent
+} from './_components/root/references/localization/localization-import-dialog/localization-import-dialog.component';
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
-import {ReleasesMetadataDialogComponent} from './_components/root/system/releases/releases.metadata.dialog/releases.metadata.dialog.component';
-import {ReleasesSystemDialogComponent} from './_components/root/system/releases/releases.system.dialog/releases.system.dialog.component';
-import {ReleasesProcessesDialogComponent} from './_components/root/system/releases/releases.processes.dialog/releases.processes.dialog.component';
-import { ReleasesNextComponent } from './_components/root/system/releases.next/releases.next.component';
-import { AddScriptDialogComponent } from './_components/root/system/releases.next/add-script-dialog/add-script-dialog.component';
-import { AddSystemDialogComponent } from './_components/root/system/releases.next/add-system-dialog/add-system-dialog.component';
-import { PushDialogComponent } from './_components/root/system/releases.next/push-dialog/push-dialog.component';
+import {
+  AddScriptDialogComponent
+} from './_components/root/system/releases/add-script-dialog/add-script-dialog.component';
+import {
+  AddSystemDialogComponent
+} from './_components/root/system/releases/add-system-dialog/add-system-dialog.component';
+import {PushDialogComponent} from './_components/root/system/releases/push-dialog/push-dialog.component';
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
+import { AddRepositoryDialogComponent } from './_components/root/system/releases/add-system-dialog/add-repository-dialog/add-repository-dialog.component';
+import { AddRestartDialogComponent } from './_components/root/system/releases/add-restart-dialog/add-restart-dialog.component';
 import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 import {SearchPipe} from "./pipes/search.pipe";
 
@@ -202,14 +224,15 @@ import {SearchPipe} from "./pipes/search.pipe";
     LocalizationImportDialogComponent,
     FileBindingsComponent,
     ReleasesComponent,
-    ReleasesMetadataDialogComponent,
-    ReleasesSystemDialogComponent,
-    ReleasesProcessesDialogComponent,
-    ReleasesNextComponent,
+    AddScriptDialogComponent,
     AddScriptDialogComponent,
     AddSystemDialogComponent,
+    AddSystemDialogComponent,
+    PushDialogComponent,
     PushDialogComponent,
     EmailTemplatesComponent,
+    AddRepositoryDialogComponent,
+    AddRestartDialogComponent,
     BinListComponent,
     SearchPipe,
   ],

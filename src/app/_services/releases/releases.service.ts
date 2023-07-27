@@ -1,7 +1,8 @@
 import {Injectable} from '@angular/core';
 import {WebSocketService} from '../web-socket/web-socket.service';
 import {AppService} from '../app/app.service';
-import {Release} from "../../_components/root/system/releases.next/releases.next.component";
+import {Repository} from "../../_components/root/system/releases/add-system-dialog/add-system-dialog.component";
+import {Release} from "../../_components/root/system/releases/releases.component";
 
 export interface DatabaseSchema {
   Name: string
@@ -105,6 +106,19 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  searchRelease = (taskNUmber: string): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {
+        TaskNumber: taskNUmber,
+      },
+      ProcessName: "AdminArea.Releases.SearchByTask",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Releases))
+      .catch(error => reject(error))
+  );
+
   getReleases = (states: string[] = [], ids?: number[]): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
@@ -136,7 +150,7 @@ export class ReleasesService {
       InitialData: {
         Jira: jira
       },
-      ProcessName: "AdminArea.Releases.Next.Create",
+      ProcessName: "AdminArea.Releases.Create",
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))
@@ -156,15 +170,10 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  pushRelease = (release: Release, message: string): Promise<Release> => new Promise<Release>((resolve, reject) =>
-    this.ws.Command("Developer.Execute", {
-      SaveManual: true,
-      InitialData: {
-        Release: release,
-        Message: message
-      },
-      ProcessName: "AdminArea.Releases.Next.Push",
-      SaveCompleted: true
+  buildRelease = (release: Release, message: string): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("AdminArea.Releases.Build", {
+      Release: release,
+      Message: message
     })
       .then(result => {
         resolve(result.Release)
@@ -213,26 +222,26 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  lockRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+  approveRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
         Release: release
       },
-      ProcessName: "AdminArea.Releases.Next.Lock",
+      ProcessName: "AdminArea.Releases.Approve",
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))
       .catch(error => reject(error))
   );
 
-  unlockRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+  draftRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
         Release: release
       },
-      ProcessName: "AdminArea.Releases.Next.Unlock",
+      ProcessName: "AdminArea.Releases.Draft",
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))
@@ -250,6 +259,17 @@ export class ReleasesService {
       SaveCompleted: true
     })
       .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
+  getRepositories = (): Promise<Repository[]> => new Promise<Repository[]>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {},
+      ProcessName: "AdminArea.Releases.Configurations.GetRelatedData",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Repositories))
       .catch(error => reject(error))
   );
 }

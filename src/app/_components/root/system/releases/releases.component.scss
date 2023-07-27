@@ -1,15 +1,30 @@
+.code-mirror {
+  width: 100%;
+  height: calc(100% - 81px);
+  position: relative;
 
-.get-file {
-  color: #dc6f35;
+  .CodeMirror {
+    height: 100%;
+  }
 }
 
-.make-file {
-  color: var(--bs-success);
+.stack-container {
+  display: grid !important;
+  justify-content: stretch !important;
+  width: 100%;
+  margin: 0;
+  padding-left: 40px;
 }
 
-.verified {
-  color: #0d6efd;
+.system-table-wrapper {
+  max-height: 50vh;
+  overflow: auto;
 }
 
-.delete {
+.tab-wrapper {
+}
+
+.mat-button-toggle-checked {
+  background: var(--bs-success);
+  color: white;
 }
