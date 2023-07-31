@@ -55,7 +55,7 @@ export class AddRestartDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.pending = true;
-    this.releaseService.getSystem(this.data.Adapters, this.data.Applications)
+    this.releaseService.getServices()
       .then(result => {
         this.data.Adapters.forEach(selected => {
           const model = result.Adapters.filter(x => x.ServiceName == selected.ServiceName);

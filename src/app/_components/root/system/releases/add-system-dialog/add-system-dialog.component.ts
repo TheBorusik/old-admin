@@ -1,11 +1,10 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MatTableDataSource} from "@angular/material/table";
-import {AdapterInfo, AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
+import {AdapterInfo} from "../../../../../_services/admin-area/admin-area.service";
 import {MAT_DIALOG_DATA, MatDialog, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
 import {Release} from "../releases.component";
 import {ReleasesService} from "../../../../../_services/releases/releases.service";
-import {SelectionModel} from "@angular/cdk/collections";
 import {AddRepositoryDialogComponent} from "./add-repository-dialog/add-repository-dialog.component";
 
 export interface Repository {
@@ -21,7 +20,7 @@ export interface Repository {
 
 
 export interface RepositoryBranch {
-  Name: number;
+  Name: string;
   Url: string;
   Commit: RepositoryBranchCommit;
 }
@@ -41,6 +40,7 @@ export interface Service {
 
 export interface DialogData {
   Services: Service[]
+  Release: Release;
 }
 
 @Component({
@@ -102,6 +102,29 @@ export class AddSystemDialogComponent implements OnInit {
       if (service) {
         const services = [...this.dataSource.data];
         services.push(service);
+        this.dataSource.data = services;
+      }
+    })
+  }
+
+  EditRepository(service: Service) {
+    const repositories = this.Repositories.filter(x => {
+      return x.Service.ServiceName == service.Service.ServiceName
+    });
+
+    const conflicts = this.data.Release.Conflicts['StackConflicts'];
+
+    const dialogRef = this.dialog.open(AddRepositoryDialogComponent, {
+      width: '40%',
+      panelClass: 'dialog',
+      data: {Repositories: repositories, RepositoryConflicts: conflicts}
+    });
+
+    dialogRef.afterClosed().subscribe(newService => {
+      if (newService) {
+        const services = [...this.dataSource.data];
+        const editServices = services.find(x=>x.Service.ServiceName == service.Service.ServiceName);
+        editServices.Branch = newService.Branch;
         this.dataSource.data = services;
       }
     })

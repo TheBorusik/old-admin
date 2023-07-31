@@ -96,7 +96,6 @@ const routes: Routes = [
           {
             path: 'releases', component: ReleasesComponent,
           },
-
           {
             path: 'scheduler', component: SchedulerComponent,
           },

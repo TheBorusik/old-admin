@@ -126,7 +126,7 @@ export class ReleasesService {
         States: states,
         Ids: ids
       },
-      ProcessName: "AdminArea.Releases.Next.GetAll",
+      ProcessName: "AdminArea.Releases.GetAll",
       SaveCompleted: true
     })
       .then(result => resolve(result.Releases))
@@ -163,7 +163,7 @@ export class ReleasesService {
       InitialData: {
         Release: release
       },
-      ProcessName: "AdminArea.Releases.Next.Update",
+      ProcessName: "AdminArea.Releases.Update",
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))
@@ -172,22 +172,23 @@ export class ReleasesService {
 
   buildRelease = (release: Release, message: string): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("AdminArea.Releases.Build", {
-      Release: release,
-      Message: message
-    })
+        Release: release,
+        Message: message
+      }, false, "00:02:00"
+    )
       .then(result => {
         resolve(result.Release)
       })
       .catch(error => reject(error))
   );
 
-  joinRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+  joinReleases = (releases: Release[]): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
-        Release: release
+        Releases: releases
       },
-      ProcessName: "AdminArea.Releases.Next.Join",
+      ProcessName: "AdminArea.Releases.Join",
       SaveCompleted: true
     })
       .then(result => {
@@ -248,6 +249,17 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  getServices = (): Promise<any> => new Promise<any>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {},
+      ProcessName: "AdminArea.Releases.GetServices",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result))
+      .catch(error => reject(error))
+  );
+
   getSystem = (adapters: any[], applications: any[]): Promise<any> => new Promise<any>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
@@ -270,6 +282,17 @@ export class ReleasesService {
       SaveCompleted: true
     })
       .then(result => resolve(result.Repositories))
+      .catch(error => reject(error))
+  );
+
+  getJoinRelatedData = (): Promise<Release[]> => new Promise<Release[]>((resolve, reject) =>
+    this.ws.Command("Developer.Execute", {
+      SaveManual: true,
+      InitialData: {},
+      ProcessName: "AdminArea.Releases.Join.GetRelatedData",
+      SaveCompleted: true
+    })
+      .then(result => resolve(result.Releases))
       .catch(error => reject(error))
   );
 }

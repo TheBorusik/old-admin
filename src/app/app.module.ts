@@ -143,6 +143,7 @@ import {PushDialogComponent} from './_components/root/system/releases/push-dialo
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
 import { AddRepositoryDialogComponent } from './_components/root/system/releases/add-system-dialog/add-repository-dialog/add-repository-dialog.component';
 import { AddRestartDialogComponent } from './_components/root/system/releases/add-restart-dialog/add-restart-dialog.component';
+import { JoinReleasesDialogComponent } from './_components/root/system/releases/join-releases-dialog/join-releases-dialog.component';
 import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 import {SearchPipe} from "./pipes/search.pipe";
 
@@ -233,6 +234,7 @@ import {SearchPipe} from "./pipes/search.pipe";
     EmailTemplatesComponent,
     AddRepositoryDialogComponent,
     AddRestartDialogComponent,
+    JoinReleasesDialogComponent,
     BinListComponent,
     SearchPipe,
   ],

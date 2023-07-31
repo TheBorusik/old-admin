@@ -6,10 +6,18 @@
           matTooltipClass="full-content-tooltip primary-tooltip">
     <mat-icon>add</mat-icon>
   </button>
+  <button (click)="joinReleases()"
+          mat-icon-button
+          matTooltip="Join Releases"
+          [style.color]="'#dc6f35'"
+          matTooltipClass="full-content-tooltip primary-tooltip">
+    <mat-icon>join_inner</mat-icon>
+  </button>
   <mat-button-toggle-group multiple [(value)]="FilterStates">
     <mat-button-toggle value="DRAFT" [checked]="true">DRAFT</mat-button-toggle>
     <mat-button-toggle value="CODE_REVIEW" [checked]="true">CODE_REVIEW</mat-button-toggle>
     <mat-button-toggle value="APPROVED" [checked]="true">APPROVED</mat-button-toggle>
+    <mat-button-toggle value="BLOCK_FOR_BUILD" [checked]="true">BLOCK_FOR_BUILD</mat-button-toggle>
     <mat-button-toggle value="RELEASED"> RELEASED</mat-button-toggle>
   </mat-button-toggle-group>
   <button (click)="getAllReleases()"
@@ -81,12 +89,24 @@
           </div>
         </td>
       </ng-container>
+      <ng-container matColumnDef="CreatedBy">
+        <th *matHeaderCellDef mat-header-cell style="width: 100px">CreatedBy</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['CreatedBy']}}
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="ApprovedBy">
+        <th *matHeaderCellDef mat-header-cell style="width: 100px">ApprovedBy</th>
+        <td *matCellDef="let release" mat-cell>
+          {{release['ApprovedBy']}}
+        </td>
+      </ng-container>
       <ng-container matColumnDef="Conflicts">
         <th *matHeaderCellDef mat-header-cell style="width: 250px">Conflicts</th>
         <td *matCellDef="let release" mat-cell>
           <button
             (click)="$event.stopPropagation(); showConflicts(release)"
-            *ngIf="release['Conflicts'] && release['Conflicts']['Data'] && release['Conflicts']['Data'].length>0"
+            *ngIf="release['Conflicts']"
             class="border-button" mat-button
             style="width:60px;color:red">
             <mat-icon>priority_high</mat-icon>
@@ -115,15 +135,15 @@
                   matTooltipPosition="above">
             <mat-icon>visibility</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.LOCK',release)" (click)="$event.stopPropagation();lockRelease(release)"
+          <button *ngIf="canAction('RELEASE.LOCK',release)" (click)="$event.stopPropagation();approveRelease(release)"
                   [style.color]="'var(--bs-success)'"
                   mat-icon-button
-                  matTooltip="APPROVED"
+                  matTooltip="APPROVE"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
             <mat-icon>lock_open</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.UNLOCK',release)" (click)="$event.stopPropagation();unlockRelease(release)"
+          <button *ngIf="canAction('RELEASE.UNLOCK',release)" (click)="$event.stopPropagation();draftRelease(release)"
                   color="warn"
                   mat-icon-button
                   matTooltip="DRAFT"
@@ -138,14 +158,6 @@
                   matTooltipClass="full-content-tooltip warn-tooltip"
                   matTooltipPosition="above">
             <mat-icon>delete_forever</mat-icon>
-          </button>
-          <button *ngIf="canAction('RELEASE.JOIN',release)" (click)="$event.stopPropagation();joinRelease(release)"
-                  [style.color]="'#dc6f35'"
-                  mat-icon-button
-                  matTooltip="Join"
-                  matTooltipClass="full-content-tooltip accent-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>join_inner</mat-icon>
           </button>
           <button *ngIf="canAction('RELEASE.PUSH',release)" (click)="$event.stopPropagation();buildRelease(release)"
                   color="accent"
@@ -354,13 +366,26 @@
                             {{model['Service']['ServiceName']}}
                           </td>
                         </ng-container>
-                        <!-- ImageTag Column -->
+
                         <ng-container matColumnDef="Branch">
                           <th *matHeaderCellDef mat-header-cell>Branch</th>
                           <td *matCellDef="let model" mat-cell>
                             {{model['Branch'] ? model['Branch']['Name'] : ''}}
+                            <mat-icon *ngIf="!model['Branch']" style="color:red">priority_high</mat-icon>
                           </td>
                         </ng-container>
+
+                        <!-- ImageTag Column -->
+                        <ng-container matColumnDef="BranchUrl">
+                          <th *matHeaderCellDef mat-header-cell>BranchUrl</th>
+                          <td *matCellDef="let model" mat-cell>
+                            <a href="{{model['Branch'] ?  model['Branch']['Url'] :''}}" target="_blank"
+                               rel="noopener noreferrer">Gitlab</a>
+                          </td>
+                        </ng-container>
+
+                        <!-- ImageTag Column -->
+
 
                         <ng-container matColumnDef="Action">
                           <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
@@ -409,16 +434,9 @@
                             {{model['ImageName']}}
                           </td>
                         </ng-container>
-                        <ng-container matColumnDef="LastImageTag">
-                          <th *matHeaderCellDef mat-header-cell style="width: 100px">LastImageTag</th>
-                          <td *matCellDef="let model" mat-cell>
-                            {{model['LastImageTag']}}
-                          </td>
-                        </ng-container>
                         <ng-container matColumnDef="ImageTag">
                           <th *matHeaderCellDef mat-header-cell style="width: 100px">ImageTag</th>
-                          <td *matCellDef="let model" mat-cell
-                              [style.background]="model['ImageTag']>model['ImageTags'][0] ? 'brown' : 'none'">
+                          <td *matCellDef="let model" mat-cell>
                             {{model['ImageTag']}}
                           </td>
                         </ng-container>

@@ -7,10 +7,11 @@ import {MatPaginator} from "@angular/material/paginator";
 import {animate, state, style, transition, trigger} from "@angular/animations";
 import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
-import {AddSystemDialogComponent, Repository, Service} from "./add-system-dialog/add-system-dialog.component";
+import {AddSystemDialogComponent, Service} from "./add-system-dialog/add-system-dialog.component";
 import {PushDialogComponent} from "./push-dialog/push-dialog.component";
 import {AdminAreaService} from "../../../../_services/admin-area/admin-area.service";
 import {AddRestartDialogComponent} from "./add-restart-dialog/add-restart-dialog.component";
+import {JoinReleasesDialogComponent} from "./join-releases-dialog/join-releases-dialog.component";
 
 export interface ReleaseData {
   Stages: StageType[];
@@ -62,7 +63,7 @@ export interface Script {
 }
 
 
-export type ReleaseStates = 'DRAFT' | 'CODE_REVIEW' | 'APPROVED' | 'RELEASED'
+export type ReleaseStates = 'DRAFT' | 'CODE_REVIEW' | 'APPROVED' | 'RELEASED' | 'BLOCK_FOR_BUILD'
 export type Actions =
   'RELEASE.ADD' |
   'RELEASE.DELETE' |
@@ -90,6 +91,8 @@ export interface Release {
   BaseVersion: number;
   CreatedAt: string;
   ConfirmedAt: string;
+  CreatedBy: string;
+  ApprovedBy: string;
   Jira: string;
   FileId: string;
   State: ReleaseStates;
@@ -140,11 +143,11 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases';
     this.dataSource = new MatTableDataSource<Release>();
-    this.releaseColumns = ['Id', 'Version', 'State', 'Jira', 'Conflicts', 'Action'];
+    this.releaseColumns = ['Id', 'Version', 'State', 'Jira', 'CreatedBy', 'ApprovedBy', 'Conflicts', 'Action'];
     this.stageColumns = ['Order', 'Type', 'Action'];
     this.itemColumns = ['Order', 'Database', 'Table', 'Model', 'Info', 'Action'];
-    this.systemColumns = ['ServiceName', 'Branch'];
-    this.restartColumns = ['AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+    this.systemColumns = ['ServiceName', 'Branch', 'BranchUrl'];
+    this.restartColumns = ['AdapterType', 'ServiceName', 'ImageName', 'ImageTag'];
     this.modelsColumns = [];
     this.RELEASES = [];
   }
@@ -248,6 +251,27 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       .finally(() => this.loading = false);
   }
 
+  joinReleases() {
+    const dialogRef = this.dialog.open(JoinReleasesDialogComponent, {
+      width: '80%',
+      height: '90%',
+      panelClass: 'dialog',
+      data: {}
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.releasesService.joinReleases(result.Releases)
+          .then(release => {
+            this.RELEASES.push(release);
+            this.dataSource.data = this.sortReleases(this.RELEASES);
+          })
+          .catch(e => console.log(e))
+          .finally(() => this.loading = false);
+      }
+    });
+  }
+
   addRelease(): void {
 
     const dialog = this.app.dialogue('Templates', 'not_started',
@@ -283,11 +307,9 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
           .finally(() => this.loading = false);
       }
     });
-
-
   }
 
-  lockRelease(release: Release) {
+  approveRelease(release: Release) {
     this.loading = true;
     this.releasesService.approveRelease(release)
       .then(result => {
@@ -299,7 +321,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       .finally(() => this.loading = false);
   }
 
-  unlockRelease(release: Release) {
+  draftRelease(release: Release) {
     this.loading = true;
     this.releasesService.draftRelease(release)
       .then(_ => {
@@ -324,25 +346,17 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   updateRelease(release: Release) {
     this.loading = true;
     this.releasesService.updateRelease(release)
-      .then(_ => {
+      .then(updateRelease => {
+        release.Conflicts = updateRelease.Conflicts;
+        //
+        //
+        // this.RELEASES = this.RELEASES.filter(x => x.Id != release.Id);
+        // this.RELEASES.push(release);
+        // this.dataSource.data = this.sortReleases(this.RELEASES);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
   }
-
-
-  joinRelease(release: Release) {
-    this.releasesService.joinRelease(release)
-      .then(result => {
-        this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.RELEASES.push(result);
-        this.dataSource.data = this.sortReleases(this.RELEASES);
-        this.app.say("primary", `Release ${release.Version} pushed.`)
-      })
-      .catch(e => console.log(e))
-      .finally(() => this.loading = false);
-  }
-
 
   buildRelease(release: Release) {
 
@@ -384,7 +398,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
                 this.RELEASES = this.RELEASES.filter(x => x != release);
                 this.RELEASES.push(result);
                 this.dataSource.data = this.sortReleases(this.RELEASES);
-                this.app.say("primary", `Release ${release.Version} pushed.`)
+                this.app.say("primary", `Release ${result.Version} pushed.`)
               })
               .catch(e => console.log(e))
               .finally(() => this.loading = false);
@@ -733,7 +747,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       case 'RELEASE.VIEW' :
         return release.State == "APPROVED";
       case 'RELEASE.LOCK' :
-        return release.State == "CODE_REVIEW"
+        return release.State == "CODE_REVIEW" && !release.Conflicts
       case 'RELEASE.UNLOCK' :
         return release.State == "APPROVED";
       case 'RELEASE.UP' :

@@ -5,8 +5,15 @@ import {AppService} from "../../../../../../_services/app/app.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 
 
+export interface RepositoryConflict {
+  ServiceName: string,
+  Branches: string[]
+}
+
 export interface DialogData {
   Repositories: Repository[];
+  RepositoryConflicts: RepositoryConflict[]
+
 }
 
 @Component({
@@ -25,12 +32,21 @@ export class AddRepositoryDialogComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA)
               public data: DialogData) {
 
+    const repository = data.Repositories.length == 1 ? data.Repositories[0] : null;
 
     this.Form = this.formBuilder.group({
-      Repository: [null, Validators.required],
+      Repository: [repository, Validators.required],
       Branch: [null, Validators.required]
     });
 
+  }
+
+  getBranches(repository: Repository) {
+    const branches = repository && this.data.RepositoryConflicts
+      ? this.data.RepositoryConflicts.find(x => x.ServiceName == repository.Service.ServiceName).Branches
+      : [];
+
+    return repository?.Branches.filter(x => !branches.some(y => x.Name == y)) ?? [];
   }
 
   onSubmit() {
@@ -48,6 +64,7 @@ export class AddRepositoryDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
+
   }
 
 }

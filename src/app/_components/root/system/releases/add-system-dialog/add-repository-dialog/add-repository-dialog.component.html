@@ -30,7 +30,7 @@
   <mat-form-field class="field" color="accent">
     <mat-label>Repository</mat-label>
     <mat-select [panelClass]="'full-select-options'" formControlName="Branch">
-      <mat-option *ngFor="let branch of select.value?.Branches"
+      <mat-option *ngFor="let branch of getBranches(select.value)"
                   [value]="branch">
         {{branch.Name }}
       </mat-option>
@@ -39,7 +39,7 @@
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
     <button class="create" mat-button type="submit" [disabled]="!Form.valid">
       {{'Add'}}
       <mat-icon>arrow_forward</mat-icon>

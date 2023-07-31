@@ -19,13 +19,17 @@
         <ng-container matColumnDef="Branch">
           <th *matHeaderCellDef mat-header-cell>Branch</th>
           <td *matCellDef="let model" mat-cell>
-            {{model['Branch']['Name']}}
+            {{model['Branch'] ? model['Branch']['Name'] : '' }}
+            <button *ngIf="!model['Branch']"  (click)="$event.preventDefault();EditRepository(model)" mat-icon-button>
+              <mat-icon>edit</mat-icon>
+            </button>
           </td>
         </ng-container>
 
         <ng-container matColumnDef="Action">
           <th *matHeaderCellDef mat-header-cell>Action</th>
           <td *matCellDef="let model" mat-cell>
+
             <button (click)="$event.stopPropagation();deleteRepository(model)" color="warn" mat-icon-button>
               <mat-icon>delete_forever</mat-icon>
             </button>
@@ -56,7 +60,7 @@
 
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
 
     <button class="create-button" mat-button
             matBadgePosition="before"

@@ -38,15 +38,14 @@
       <!-- ImageName Column -->
       <ng-container matColumnDef="ImageName">
         <th *matHeaderCellDef mat-header-cell>ImageName</th>
-        <td *matCellDef="let model" mat-cell
-            [style.background]="model['ImageNameDraft'] && model['ImageName']!=model['ImageNameDraft'] ? 'brown' : 'none'">
-          <input matInput [value]="model['ImageName']" (input)="model['ImageNameDraft'] = $event.target.value">
+        <td *matCellDef="let model" mat-cell (click)="selection.toggle(model)">
+          {{model['ImageName']}}
         </td>
       </ng-container>
       <!-- LastImageTag Column -->
       <ng-container matColumnDef="LastImageTag">
         <th *matHeaderCellDef mat-header-cell>LastImageTag</th>
-        <td *matCellDef="let model" mat-cell>
+        <td *matCellDef="let model" mat-cell (click)="selection.toggle(model)">
           {{model['LastImageTag']}}
         </td>
       </ng-container>
@@ -156,13 +155,13 @@
 
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
 
     <button class="create-button" mat-button
             [disabled]="!selectionAdapters.hasValue() && !selectionApplications.hasValue()"
             [matBadge]="selectionAdapters.selected.length+selectionApplications.selected.length"
             matBadgePosition="before"
-            type="submit"            >
+            type="submit">
       Add
     </button>
   </div>
