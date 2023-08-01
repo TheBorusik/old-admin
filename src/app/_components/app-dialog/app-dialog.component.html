@@ -4473,7 +4473,40 @@
     </mat-form-field>
   </ng-template>
 
-  <ng-template #select let-action='action' let-async='async' let-control='control' let-fullValue='fullValue'
+  <ng-template #selectWithManuallyAddableOptions
+               let-control='control'
+               let-label='label'
+               let-options='options'
+               let-fullValue='fullValue'
+               let-prop='prop'
+               let-tooltip='tooltip'
+               let-withoutDash='withoutDash'
+               let-propName='propName'>
+    <mat-form-field class="field" color="accent">
+      <mat-label>{{label}}</mat-label>
+      <mat-select #select [formControlName]="control">
+        <mat-form-field style="width: 100%; padding: 5px 10px;">
+          <mat-label>Add option</mat-label>
+          <input matInput #newOption type="text" (keydown)="$event.stopPropagation()"
+                 (keyup.enter)="addOptionManual(control, options, newOption?.value, prop); newOption.value = ''; select.close();" >
+          <mat-icon (click)="addOptionManual(control, options, newOption?.value, prop); newOption.value = ''; select.close();" matSuffix>done_outline</mat-icon>
+        </mat-form-field>
+        <mat-option *ngFor="let option of options" [matTooltip]="tooltip? tooltip + ': ' + option[tooltip] : ''"
+                    [value]="fullValue ? option : (prop ? option[prop] : option)"
+                    matTooltipClass="full-content-tooltip primary-tooltip"
+                    matTooltipPosition="after">
+          {{prop ? option[prop] : option === null ? '------' : option}}
+          {{ withoutDash ? (propName ? ' ' + option[propName] : null) : (propName ? ' - ' + option[propName] : null)}}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+  </ng-template>
+
+  <ng-template #select
+               let-action='action'
+               let-async='async'
+               let-control='control'
+               let-fullValue='fullValue'
                let-label='label'
                let-multiple='multiple'
                let-searchable='searchable'
@@ -4682,6 +4715,7 @@
                   control: field.control,
                   fullValue: field.fullValue,
                   searchable: field.searchable,
+                  manualInput: field.manualInput,
                   prop: field.prop,
                   withoutDash: field.withoutDash,
                   propName: field.propName,
@@ -4707,14 +4741,15 @@
                   field.type === 'boolean' ? boolean : (
                   field.type === 'toggle' ? toggle : (
                   field.type === 'select' ? select : (
-                  field.type === 'date'? date : (
-                  field.type === 'period'? period: (
-                  field.type === 'number'? number : (
-                  field.type === 'long'? number : (
-                  field.type === 'file'? fileInput : (
-                  field.type === 'fileControl'? fileControl : (
-                  field.type === 'autocomplete'? autocompleteInput :(
-                  field.type === 'monaco'? monaco : null))))))))))))))">
+                  field.type === 'date' ? date : (
+                  field.type === 'period' ? period: (
+                  field.type === 'number' ? number : (
+                  field.type === 'long' ? number : (
+                  field.type === 'file' ? fileInput : (
+                  field.type === 'fileControl' ? fileControl : (
+                  field.type === 'autocomplete' ? autocompleteInput : (
+                  field.type === 'selectWithManuallyAddableOptions' ? selectWithManuallyAddableOptions : (
+                  field.type === 'monaco' ? monaco : null)))))))))))))))">
     </ng-container>
   </div>
 

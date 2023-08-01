@@ -1,0 +1,139 @@
+<div class="route-component" style="height: calc(100% - 50px);">
+  <h1 class="component-title">System - Bin List</h1>
+  <form [formGroup]="BinListFilter" class="form"
+        style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Bin</mat-label>
+      <input autocapitalize="off"
+             formControlName="Bin"
+             matInput
+             type="number">
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Countries</mat-label>
+      <mat-select formControlName="Countries" multiple>
+        <mat-option *ngFor="let country of Countries" [value]="country">{{country}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Countries2 Iso</mat-label>
+      <mat-select formControlName="Countries2Iso" multiple>
+        <mat-option *ngFor="let country of Countries2Iso" [value]="country">{{country}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+      <mat-label>Countries3 Iso</mat-label>
+      <mat-select formControlName="Countries3Iso" multiple>
+        <mat-option *ngFor="let country of Countries3Iso" [value]="country">{{country}}</mat-option>
+      </mat-select>
+    </mat-form-field>
+    <button (click)="getBinList()"
+            [disabled]="BinListFilter.invalid || message === 'Getting Data...'"
+            color="accent" mat-flat-button
+            style="margin: 0 5px; flex: 1; min-width: 95px;">
+      <mat-icon style="padding-right: 5px">get_app</mat-icon>
+      Get
+    </button>
+  </form>
+
+  <div class="tab-action">
+    <mat-form-field appearance="fill" class="field" color="accent">
+      <mat-label>Search</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input (keyup)="applyFilter($event)"
+             [disabled]="message === 'Getting Data...'"
+             autocapitalize="off"
+             autocomplete="search"
+             id="search"
+             matInput>
+    </mat-form-field>
+  </div>
+  <div class="action-buttons">
+    <h4 *ngIf="message" class="data-message">{{message}}</h4>
+    <button (click)="addBin()" [disabled]="message === 'Getting Data...'"
+            mat-button
+            matTooltip="Add New Bin"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon style="padding-right: 5px">add_box</mat-icon>
+    </button>
+  </div>
+  <div class="table-wrapper">
+    <table [dataSource]="dataSource" mat-table multiTemplateDataRows>
+      <ng-container matColumnDef="Bin">
+        <th *matHeaderCellDef mat-header-cell>Bin</th>
+        <td *matCellDef="let bin" mat-cell> {{bin['Bin'] ? bin['Bin'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="Brand">
+        <th *matHeaderCellDef mat-header-cell>Brand</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['Brand'] ? bin['Brand'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="BankName">
+        <th *matHeaderCellDef mat-header-cell>Bank Name</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['BankName'] ? bin['BankName'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="CountryIso">
+        <th *matHeaderCellDef mat-header-cell>Country Iso</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['CountryIso'] ? bin['CountryIso'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="CountryIso2">
+        <th *matHeaderCellDef mat-header-cell>Country2 Iso</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['Country2Iso'] ? bin['Country2Iso'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="CountryIso3">
+        <th *matHeaderCellDef mat-header-cell>Country3 Iso</th>
+        <td
+          *matCellDef="let bin">{{bin['Country3Iso'] ? bin['Country3Iso'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="Country">
+        <th *matHeaderCellDef mat-header-cell>Country</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['Country'] ? bin['Country'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="BinType">
+        <th *matHeaderCellDef mat-header-cell>Bin Type</th>
+        <td *matCellDef="let bin" mat-cell> {{bin['BinType'] ? bin['BinType'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="BinLevel">
+        <th *matHeaderCellDef mat-header-cell>Bin Level</th>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['BinLevel'] ? bin['BinLevel'] : '------'}}</td>
+      </ng-container>
+      <ng-container matColumnDef="Action">
+        <th *matHeaderCellDef mat-header-cell></th>
+        <td *matCellDef="let bin" mat-cell style="height: 48px; justify-content: flex-end">
+          <button (click)="editBin(bin)" color="primary"
+                  mat-icon-button
+                  matTooltip="Edit"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="left">
+            <mat-icon>edit_note</mat-icon>
+          </button>
+          <button (click)="deleteBin(bin)" color="primary"
+                  mat-icon-button
+                  matTooltip="Delete"
+                  matTooltipClass="full-content-tooltip primary-tooltip">
+            <mat-icon>delete_note</mat-icon>
+          </button>
+        </td>
+      </ng-container>
+      <tr *matHeaderRowDef="dataSourceColumns" mat-header-row></tr>
+      <tr
+        *matRowDef="let row; columns: dataSourceColumns" mat-row>
+      </tr>
+    </table>
+  </div>
+  <mat-paginator #paginator
+                 (page)="!paginator.hasNextPage()? getBinList(true): null"
+                 [pageSizeOptions]="[5, 10, 15, 25, 100]"
+                 [pageSize]="pageSize"
+                 [showFirstLastButtons]="true"
+                 style="position: sticky; bottom: 0; z-index: 1;">
+  </mat-paginator>
+</div>
+
+
