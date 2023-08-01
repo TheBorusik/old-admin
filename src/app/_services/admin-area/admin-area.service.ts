@@ -860,8 +860,15 @@ export interface HistoryData {
 }
 
 export interface BinInfo {
-  Bin: string;
+  Bin: number;
   BankName: string;
+  Brand: string,
+  CountryIso: string,
+  Country2Iso: string,
+  Country3Iso: number,
+  Country: string,
+  BinType: string,
+  BinLevel: string;
 }
 
 export interface BprTemplate {
@@ -4021,6 +4028,82 @@ export class AdminAreaService {
       this.ws.Command(Command.DeleteEmailTemplate, {Id})
         .then(result => {
           resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  // endregion
+
+  // region Bin List
+
+  getBinListRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetBinListRelatedData, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  getAddOrUpdateBinListRelatedData(): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetAddOrUpdateBinListRelatedData, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  getBinList(Filter: any, Count: number, AfterBin?: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.GetBinList, {Filter, AfterBin, Count})
+        .then(result => {
+          resolve(result.Bins);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  deleteBin(Bin: number): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.DeleteBin, {Bin})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  addBin(BinInfo: BinInfo): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.AddBin, BinInfo)
+        .then(result => {
+          resolve(result.Bin);
+        })
+        .catch(error => {
+          reject(error);
+        });
+    });
+  }
+
+  updateBin(BinInfo: BinInfo): Promise<any> {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.UpdateBin, BinInfo)
+        .then(result => {
+          resolve(result.Bin);
         })
         .catch(error => {
           reject(error);

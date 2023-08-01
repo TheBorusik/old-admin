@@ -121,6 +121,7 @@ import { AddScriptDialogComponent } from './_components/root/system/releases.nex
 import { AddSystemDialogComponent } from './_components/root/system/releases.next/add-system-dialog/add-system-dialog.component';
 import { PushDialogComponent } from './_components/root/system/releases.next/push-dialog/push-dialog.component';
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
+import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 
 @NgModule({
   declarations: [
@@ -208,6 +209,7 @@ import {EmailTemplatesComponent} from "./_components/root/gateway/email-template
     AddSystemDialogComponent,
     PushDialogComponent,
     EmailTemplatesComponent,
+    BinListComponent,
   ],
   imports: [
     BrowserModule,

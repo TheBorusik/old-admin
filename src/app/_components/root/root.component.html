@@ -9,16 +9,17 @@
     <button (click)="app.MenuActive = 'system'"
             *ngIf="this.app.AuthId === 1 ||
             app.Permissions.includes(487) ||
-    app.Permissions.includes(488) ||
-    app.Permissions.includes(491)||
-    app.Permissions.includes(943) ||
-    app.Permissions.includes(993) ||
-    app.Permissions.includes(572) ||
-    app.Permissions.includes(704) ||
-    app.Permissions.includes(604) ||
-    app.Permissions.includes(489) ||
-    app.Permissions.includes(490) ||
-    app.Permissions.includes(491)" [class.active]="app.MenuActive === 'system'"
+            app.Permissions.includes(488) ||
+            app.Permissions.includes(491)||
+            app.Permissions.includes(943) ||
+            app.Permissions.includes(993) ||
+            app.Permissions.includes(572) ||
+            app.Permissions.includes(704) ||
+            app.Permissions.includes(604) ||
+            app.Permissions.includes(489) ||
+            app.Permissions.includes(490) ||
+            app.Permissions.includes(491) ||
+            app.Permissions.includes(1705)" [class.active]="app.MenuActive === 'system'"
             color="accent"
             mat-flat-button>
       <mat-icon>architecture</mat-icon>
@@ -138,6 +139,14 @@
         <span *ngIf="app.MenuActiveItem === 'users'" class="marker"></span>
         <mat-icon>people</mat-icon>
         <span *ngIf="!app.collapsedMenu">Users</span>
+      </button>
+      <button (click)="navigation('/home/system/bin_list', 'system', 'bin_list')"
+              *ngIf="this.app.AuthId === 1 || app.Permissions.includes(1705)"
+              [class.active]="app.MenuActiveItem === 'bin_list'" color="accent"
+              mat-flat-button>
+        <span *ngIf="app.MenuActiveItem === 'bin_list'" class="marker"></span>
+        <mat-icon>credit_card</mat-icon>
+        <span *ngIf="!app.collapsedMenu">Bin list</span>
       </button>
     </div>
     <!--  endregion  -->

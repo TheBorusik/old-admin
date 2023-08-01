@@ -59,6 +59,7 @@ export interface Filed {
   propName: string,
   withoutDash: boolean,
   searchable: boolean,
+  manualInput: boolean,
   min: number,
   max: number,
   action: void,
@@ -1818,6 +1819,13 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   visible(Option, Prop, PropName, SearchValue) {
     const Value = PropName ? Option[PropName] : Prop ? Option[Prop] : Option;
     return Value.toLowerCase().includes(SearchValue.toLowerCase()) ? '' : 'none';
+  }
+
+  addOptionManual(control, options, value, prop) {
+    value = value.trim();
+    if(!value) return;
+    options.unshift(prop ? {[prop]: value} : value);
+    this.FormGroup.get(control).setValue(value);
   }
 
   // endregion

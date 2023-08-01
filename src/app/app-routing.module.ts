@@ -59,6 +59,7 @@ import {TurnoversComponent} from './_components/root/finance/turnovers/turnovers
 import {FileBindingsComponent} from './_components/root/system/file-bindings/file-bindings.component';
 import {ReleasesNextComponent} from "./_components/root/system/releases.next/releases.next.component";
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
+import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 // endregion
 
 const routes: Routes = [
@@ -115,6 +116,9 @@ const routes: Routes = [
           },
           {
             path: 'roles', component: RolesComponent,
+          },
+          {
+            path: 'bin_list', component: BinListComponent,
           },
         ]
       },

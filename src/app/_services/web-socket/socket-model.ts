@@ -479,6 +479,15 @@ export enum Command {
   DeleteEmailTemplate = 'AdminArea.EmailTemplates.Delete',
   // endregion
 
+  // region Bin List
+  GetBinList = 'System.BinList.GetListFiltered',
+  GetBinListRelatedData = 'System.BinList.GetRelatedData',
+  GetAddOrUpdateBinListRelatedData = 'System.BinList.AddOrUpdate.GetRelatedData',
+  DeleteBin = 'System.BinList.Delete',
+  AddBin = 'System.BinList.Add',
+  UpdateBin = 'System.BinList.Update',
+  // endregion
+
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',
   GetBinInfo = 'AdminArea.Cards.BinInfo.Get',
