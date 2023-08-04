@@ -69,7 +69,7 @@
             </mat-form-field>
             <span *ngIf="model['ImageTags'].length>1 && !data.Release['IsBlocked']"
                   style="align-self: center;margin-left: 10px;color:#ffc107">+{{ model['ImageTags'].length - 1}}</span>
-            <mat-checkbox style="margin-left: 10px; align-self: center;" #disabledCheckbox (change)="!disabledCheckbox.checked ? model['ImageTag']=model['ImageTags'][0] : model['ImageTag']"></mat-checkbox>
+            <mat-checkbox [checked]="model['ImageTag'] > model['ImageTags'][model['ImageTags'].length-1] || model['ImageTag'] < model['ImageTags'][0]" style="margin-left: 10px; align-self: center;" #disabledCheckbox (change)="!disabledCheckbox.checked ? model['ImageTag']=model['ImageTags'][0] : model['ImageTag']"></mat-checkbox>
 
           </div>
         </td>
