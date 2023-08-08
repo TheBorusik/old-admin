@@ -11,17 +11,18 @@
 
   <div class="tab-action" style="position: sticky; top: 25px; z-index: 2;">
     <mat-form-field appearance="fill" class="field" color="accent">
-      <mat-label>Filter fee groups...</mat-label>
+      <mat-label>Filter fee merchants...</mat-label>
       <label for="search"></label>
       <mat-icon matPrefix>search</mat-icon>
       <input autocapitalize="off"
              autocomplete="search"
              #search
              id="search"
+             (keyup)="filterFeeMerchants($event)"
              matInput>
     </mat-form-field>
-    <button (click)="this.app.exportAsExcelFile(dataSource.filteredData, 'CommonFees')"
-            [disabled]="dataSource.filteredData.length <= 0 || message === 'Getting Common Fees...'"
+    <button (click)="this.app.exportAsExcelFile(feeMerchantsSource.filteredData, 'CommonFees')"
+            [disabled]="feeMerchantsSource.filteredData.length <= 0 || message === 'Getting Common Fees...'"
             class="export-button"
             mat-button>
       <img alt="" src="../../../../../assets/icons/export.svg">
@@ -29,7 +30,7 @@
     </button>
   </div>
   <div class="expand-action-buttons">
-    <button (click)="getFees()" [disabled]="message === 'Getting Fee Groups...'"
+    <button (click)="getFeesMerchants()" [disabled]="message === 'Getting Fee Groups...'"
             mat-button
             matTooltip="Get Common Fees"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -48,49 +49,28 @@
             style="margin: 0 5px">
       <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>
-    <mat-checkbox
-      (change)="expandAll=$event.checked"
-      labelPosition="before"
-      [checked]="expandAll"
-      style="margin-left: 10px">Expand All
-    </mat-checkbox>
-    <button (click)="$event.stopPropagation(); getFees(search.value)"
-            [disabled]="search.value===''"
-            color="accent"
-            mat-button
-            matTooltip="Filter"
-            style="margin: 0 5px">
-      Filter <mat-icon style="padding-right: 5px">filter_alt</mat-icon>
-    </button>
-    <button (click)="$event.stopPropagation(); getFees();search.value=''"
-            color="primary"
-            mat-button
-            matTooltip="Clear Filter"
-            style="margin: 0 5px">
-      Clear Filter <mat-icon style="padding-right: 5px">filter_alt_off</mat-icon>
-    </button>
     <span class="delimiter"></span>
   </div>
 
-  <table [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
+  <table [dataSource]="feeMerchantsSource" mat-table matSort multiTemplateDataRows>
     <!-- Id Column -->
     <ng-container matColumnDef="Id">
       <th *matHeaderCellDef mat-header-cell> MercId</th>
-      <td *matCellDef="let feeGroupMerchant" mat-cell>
+      <td *matCellDef="let feeMerchant" mat-cell>
         <div style="display: flex; margin-left: 10px; user-select: text">
-          {{feeGroupMerchant['Merchant']['Id']}}
+          {{feeMerchant['Id']}}
         </div>
       </td>
     </ng-container>
     <!-- Name Column -->
     <ng-container matColumnDef="Name">
       <th *matHeaderCellDef mat-header-cell> Name</th>
-      <td *matCellDef="let feeGroupMerchant" mat-cell> {{feeGroupMerchant['Merchant']['Name']}} </td>
+      <td *matCellDef="let feeMerchant" mat-cell> {{feeMerchant['Name']}} </td>
     </ng-container>
     <!-- Email Column -->
     <ng-container matColumnDef="Email">
       <th *matHeaderCellDef mat-header-cell> Email</th>
-      <td *matCellDef="let feeGroupMerchant" mat-cell> {{feeGroupMerchant['Merchant']['Email']}} </td>
+      <td *matCellDef="let feeMerchant" mat-cell> {{feeMerchant['Email']}} </td>
     </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
@@ -106,14 +86,19 @@
 
       </td>
     </ng-container>
-    <!-- Expanded Content Column -->
+    Expanded Content Column
     <ng-container matColumnDef="expandedDetail">
-      <td *matCellDef="let feeGroupMerchant" [attr.colspan]="feeGroupMerchantColumns.length" mat-cell>
-        <div [@detailExpand]="(feeGroupMerchant === expandedFeeGroupMerchant || expandAll) ? 'expanded' : 'collapsed'"
+      <td *matCellDef="let feeMerchant" [attr.colspan]="feeGroupMerchantColumns.length" mat-cell>
+        <div [@detailExpand]="(feeMerchant === expandedFeeMerchant) ? 'expanded' : 'collapsed'"
              class="element-detail form"
-             style="margin:0">
-          <table [dataSource]="feeGroupMerchant.FeeGroups" mat-table matSort multiTemplateDataRows
-                 style="margin-left: 20px">
+             style="margin:0;display: grid;justify-content: stretch">
+
+          <mat-form-field>
+            <mat-label>Filter Fee Groups</mat-label>
+            <input matInput (keyup)="filterFeeGroups($event)"/>
+          </mat-form-field>
+
+          <table [dataSource]="feeGroupSource" mat-table matSort multiTemplateDataRows                >
             <!-- Id Column -->
             <ng-container matColumnDef="Id">
               <th *matHeaderCellDef mat-header-cell> ID</th>
@@ -300,7 +285,7 @@
             </ng-container>
 
             <tr *matHeaderRowDef="feeGroupColumns" mat-header-row></tr>
-            <tr (click)="expandFee(expandedFeeGroup === feeGroup ? null : feeGroup)"
+            <tr (click)="expandFeeGroup(expandedFeeGroup === feeGroup ? null : feeGroup)"
                 *matRowDef="let feeGroup; columns: feeGroupColumns;"
                 [class.expand-element]="feeGroup === expandedFeeGroup"
                 class="element"
@@ -309,18 +294,22 @@
                 [class.expand-element]="feeGroup === expandedFeeGroup"
                 class="detail-row" mat-row style="height: 0"></tr>
           </table>
+
+          <mat-paginator #groupspaginator (page)="setGroupsPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+                         [showFirstLastButtons]="true"
+                         style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
         </div>
       </td>
     </ng-container>
 
     <tr *matHeaderRowDef="feeGroupMerchantColumns" mat-header-row></tr>
-    <tr (click)="expandFeeGroupMerchant(expandedFeeGroupMerchant === feeGroupMerchant ? null : feeGroupMerchant)"
+    <tr (click)="expandFeeGroupMerchant(expandedFeeMerchant === feeGroupMerchant ? null : feeGroupMerchant)"
         *matRowDef="let feeGroupMerchant; columns: feeGroupMerchantColumns;"
-        [class.expand-element]="feeGroupMerchant === expandedFeeGroupMerchant"
+        [class.expand-element]="feeGroupMerchant === expandedFeeMerchant"
         class="element"
         mat-row></tr>
     <tr *matRowDef="let feeGroupMerchant; columns: ['expandedDetail']"
-        [class.expand-element]="feeGroupMerchant === expandedFeeGroupMerchant"
+        [class.expand-element]="feeGroupMerchant === expandedFeeMerchant"
         class="detail-row" mat-row style="height: 0"></tr>
   </table>
 

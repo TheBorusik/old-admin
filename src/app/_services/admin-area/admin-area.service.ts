@@ -157,7 +157,12 @@ export interface GateAccess {
 }
 
 export interface FeeGroupMerchant {
-  Merchant: Merchant;
+
+  Id: number;
+  Name: string;
+  Email: string;
+
+  // Merchant: Merchant;
   FeeGroups: FeeGroup[]
 }
 
@@ -1106,7 +1111,7 @@ export interface EmailTemplate {
   Name: string,
   Subject: string;
   Body: string;
-  Data: {FiledNames: string[]}
+  Data: { FiledNames: string[] }
 }
 
 @Injectable({
@@ -1620,12 +1625,40 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
+
+  // Получить список мерчантов комиссий
+  getFeesMerchants(filter: string = null): Promise<Merchant[]> {
+    return new Promise<Merchant[]>((resolve, reject) => {
+      this.ws.Command("Developer.Execute", {
+        SaveManual: true,
+        InitialData: {},
+        ProcessName: "Configuration.Fees.Merchants.GetAll",
+        SaveCompleted: true
+      })
+        .then(result => resolve(result.Merchants))
+        .catch(error => reject(error))
+
+      // this.ws.Command(Command.FeeGroupGetAll, {Filter: filter})
+      //   .then(result => resolve(result.FeeGroupMerchants))
+      //   .catch(error => reject(error));
+    });
+  }
+
   // Получить список групп комиссий
-  getFeeGroups(filter: string = null): Promise<FeeGroupMerchant[]> {
-    return new Promise<FeeGroupMerchant[]>((resolve, reject) => {
-      this.ws.Command(Command.FeeGroupGetAll, {Filter: filter})
-        .then(result => resolve(result.FeeGroupMerchants))
-        .catch(error => reject(error));
+  getFeeGroups(mercId: number): Promise<FeeGroup[]> {
+    return new Promise<FeeGroup[]>((resolve, reject) => {
+      this.ws.Command("Developer.Execute", {
+        SaveManual: true,
+        InitialData: {MercId: mercId},
+        ProcessName: "Configuration.FeeGroup.GetAll",
+        SaveCompleted: true
+      })
+        .then(result => resolve(result.FeeGroups))
+        .catch(error => reject(error))
+
+      //   this.ws.Command(Command.FeeGroupGetAll, {MercId: mercId})
+      //     .then(result => resolve(result.FeeGroups))
+      //     .catch(error => reject(error));
     });
   }
 
@@ -3151,7 +3184,11 @@ export class AdminAreaService {
       CardBanks: { Name: string }[];
       BinList: { Bin: number; BankName: string }[];
     }>((resolve, reject) => {
-      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {MercId, PaymentRouteId: Route.Id, PaymentRouteRuleId: RuleId}).then(result => {
+      this.ws.Command(Command.GetPaymentRouteRuleRelatedData, {
+        MercId,
+        PaymentRouteId: Route.Id,
+        PaymentRouteRuleId: RuleId
+      }).then(result => {
         resolve(result);
       }).catch(error => {
         reject(error);

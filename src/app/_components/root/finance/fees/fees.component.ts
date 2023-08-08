@@ -31,24 +31,29 @@ import {map, startWith} from 'rxjs/operators';
   ]
 })
 export class FeesComponent implements OnInit {
-
-
-  feeGroupMerchants: FeeGroupMerchant[] = [];
+  feeMerchants: Merchant[] = [];
   feeGroups: FeeGroup[] = [];
   feeRates: FeeRate[] = [];
-  dataSource = new MatTableDataSource<FeeGroupMerchant>(this.feeGroupMerchants);
+
+  feeGroupSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
+
+  feeMerchantsSource = new MatTableDataSource<Merchant>(this.feeMerchants);
   feeGroupMerchantColumns = ['Id', 'Name', 'Email', 'Action'];
   feeGroupColumns = ['Id', 'Operation', 'FeeType', 'TerminalId', 'Gate', 'Currency', 'Status', 'Action'];
   feeRateColumns = ['Rate', 'Rounding', 'EndDate', 'Amount', 'CardBin', 'CardBrand', 'CardCountry',
     'CardBank', 'CardType', 'CardCategory', 'Action'
   ];
-  expandedFeeGroupMerchant: FeeGroupMerchant | null;
+  expandedFeeMerchant: Merchant | null;
   expandedFeeGroup: FeeGroup | null;
   message: string;
+
+  groupsPaginator: MatPaginator;
+  groupsPaginatorPageIndex: number;
+  groupsPageSize: number;
   paginator: MatPaginator;
   paginatorPageIndex: number;
   pageSize: number;
-  expandAll: boolean;
+
 
   constructor(public app: AppService, private admin: AdminAreaService, public dialog: MatDialog) {
     this.app.MenuActive = 'finance';
@@ -56,19 +61,30 @@ export class FeesComponent implements OnInit {
     this.app.getStorage('FeesPageSize').then(result => {
       this.pageSize = result ? Number(result) : 10;
     });
-    this.expandAll = false;
-
-
+    this.app.getStorage('FeesGroupsPageSize').then(result => {
+      this.groupsPageSize = result ? Number(result) : 10;
+    });
   }
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
     if (this.paginator) {
       this.pageSize = this.paginator.pageSize;
-      this.dataSource.paginator = this.paginator;
+      this.feeMerchantsSource.paginator = this.paginator;
       this.app.setStorage('FeesPageSize', this.paginator.pageSize);
       if (this.paginator.pageIndex > 0) {
         this.paginatorPageIndex = this.paginator.pageIndex;
+      }
+    }
+  }
+
+  @ViewChild('groupspaginator', {static: false}) set GroupPaginator(paginator: MatPaginator) {
+    this.groupsPaginator = paginator;
+    if (this.groupsPaginator) {
+      this.feeGroupSource.paginator = this.groupsPaginator;
+      this.app.setStorage('FeesGroupsPageSize', this.groupsPaginator.pageSize);
+      if (this.groupsPaginator.pageIndex > 0) {
+        this.groupsPaginatorPageIndex = this.paginator.pageIndex;
       }
     }
   }
@@ -77,28 +93,43 @@ export class FeesComponent implements OnInit {
     this.app.navigate('home/finance/fees');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
-        this.getFees();
+        this.getFeesMerchants();
         clearInterval(interval);
       }
     }, 100);
   }
 
-  getFees(filter?: string): void {
-    this.message = 'Getting Fee Groups...';
-    this.admin.getFeeGroups(filter).then(result => {
-      this.feeGroupMerchants = result;
-      this.dataSource = new MatTableDataSource<FeeGroupMerchant>(this.feeGroupMerchants);
-      if (this.expandedFeeGroupMerchant) {
-        this.expandedFeeGroupMerchant = this.feeGroupMerchants.find(x => x.Merchant.Id == this.expandedFeeGroupMerchant.Merchant.Id)
-      }
-      this.dataSource.paginator = this.paginator;
-    }).catch(error => this.message = error).finally(() => this.message = null);
+  filterFeeGroups(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.feeGroupSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  filterFeeMerchants(event: Event) {
+    const filterValue = (event.target as HTMLInputElement).value;
+    this.feeMerchantsSource.filter = filterValue.trim().toLowerCase();
+  }
+
+  getFeesMerchants(filter?: string): void {
+    this.message = 'Getting Fee Merchants...';
+    this.admin.getFeesMerchants()
+      .then(merchants => {
+        this.feeMerchants = merchants;
+        this.feeMerchantsSource = new MatTableDataSource<Merchant>(this.feeMerchants);
+        // if (this.expandedFeeGroupMerchant) {
+        //   this.expandedFeeGroupMerchant = this.feeGroupMerchants.find(x => x.Merchant.Id == this.expandedFeeGroupMerchant.Merchant.Id)
+        // }
+        this.feeMerchantsSource.paginator = this.paginator;
+      })
+      .catch(error => this.message = error)
+      .finally(() => this.message = null);
   }
 
   getFeeRates(feeGroup: FeeGroup): void {
-    this.admin.getFeeRates(feeGroup).then(result => {
-      this.feeRates = result.sort((a, b) => a.Order > b.Order ? 1 : -1);
-    }).catch(error => this.message = error)
+    this.admin.getFeeRates(feeGroup)
+      .then(result => {
+        this.feeRates = result.sort((a, b) => a.Order > b.Order ? 1 : -1);
+      })
+      .catch(error => this.message = error)
       .finally(() => this.message = null);
   }
 
@@ -118,7 +149,7 @@ export class FeesComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(success => {
       if (success) {
-        this.getFees();
+        this.getFeesMerchants();
       }
     });
   }
@@ -134,7 +165,7 @@ export class FeesComponent implements OnInit {
 
     dialogRef.afterClosed().subscribe(success => {
       if (success) {
-        this.getFees();
+        this.getFeesMerchants();
       }
     });
   }
@@ -170,15 +201,29 @@ export class FeesComponent implements OnInit {
     });
   }
 
-  expandFeeGroupMerchant(feeGroupMerchant: FeeGroupMerchant | null) {
-    if (!this.expandAll) {
-      this.expandedFeeGroupMerchant = feeGroupMerchant;
-      this.feeGroups = feeGroupMerchant?.FeeGroups;
+  expandFeeGroupMerchant(merchant: Merchant | null) {
+    if (!merchant) {
+      this.expandedFeeMerchant = null;
+      this.feeGroups = [];
       this.feeRates = [];
+      this.feeGroupSource.data = [];
+      this.feeGroupSource.filter = "";
+    } else {
+      this.admin.getFeeGroups(merchant.Id)
+        .then(feeGroups => {
+          this.expandedFeeMerchant = merchant;
+          this.feeGroups = feeGroups;
+          this.feeGroupSource.data = this.feeGroups;
+          this.feeGroupSource.filter = "";
+          this.feeRates = [];
+        })
+        .catch(error => this.message = error)
+        .finally(() => this.message = null);
+
     }
   }
 
-  expandFee(feeGroup: FeeGroup | null) {
+  expandFeeGroup(feeGroup: FeeGroup | null) {
     this.feeRates = [];
     this.getFeeRates(feeGroup);
     this.expandedFeeGroup = feeGroup;
@@ -187,6 +232,11 @@ export class FeesComponent implements OnInit {
   setPageSize() {
     this.pageSize = this.paginator.pageSize;
     this.app.setStorage('FeesPageSize', this.paginator.pageSize);
+  }
+
+  setGroupsPageSize() {
+    this.groupsPageSize = this.groupsPaginator.pageSize;
+    this.app.setStorage('FeesGroupsPageSize', this.groupsPaginator.pageSize);
   }
 
   getRateView = (feeRate: FeeRate) => {
@@ -276,7 +326,7 @@ export class FeesComponent implements OnInit {
           start: [new Date(new Date().getFullYear(), new Date().getMonth(), (new Date().getDate() - 2)), Validators.required],
           end: [new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate()), Validators.required]
         }),
-        TerminalIds: [[], Validators.required],
+        TerminalAccessIds: [[], Validators.required],
         FeeNames: [[]],
       });
       const filteredTerminals = dialog.componentInstance.FormGroup.get('MercId').valueChanges
@@ -304,7 +354,7 @@ export class FeesComponent implements OnInit {
           {
             type: 'select',
             label: 'Terminals',
-            control: 'TerminalIds',
+            control: 'TerminalAccessIds',
             options: filteredTerminals,
             async: true,
             multiple: true,
