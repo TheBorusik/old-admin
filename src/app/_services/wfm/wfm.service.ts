@@ -87,7 +87,7 @@ export interface StageData {
   SessionDiff: object,
   Elapsed: string,
   ManualControlCause: object
-  Childes?: StageData[];
+  Children?: StageData[];
 }
 
 export interface TransformStage extends StageData {
@@ -121,6 +121,7 @@ export interface ProcessInfo {
   Version: string,
   Priority: number,
   Stages: StageData[],
+  HasStages: boolean;
   LastStageIndex: number,
   Status: string,
   StatusTimestamp: string,
@@ -235,6 +236,20 @@ export class WfmService {
   }
 
   // region WFM Configurator
+
+  getStageContext(stageIndex: number, processId: number): Promise<object> {
+    return new Promise<object>((resolve, reject) => {
+      this.ws.Command(Command.WFMGetStageContext, {
+        ProcessId: processId,
+        StageIndex: stageIndex
+      }).then(result => {
+        resolve(result.Context);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
 
   // Получить список процессов WFM
   getWfmProcesses(dataFilter?: string): Promise<Process[]> {
@@ -1268,10 +1283,11 @@ export class WfmService {
   }
 
   // Получить детальную информаию по мануальному процессу
-  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string): Promise<ProcessInfo> {
+  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string, StageIndex?: number): Promise<ProcessInfo> {
     return new Promise<ProcessInfo>((resolve, reject) => {
       const Payload = {
-        ProcessId
+        ProcessId,
+        StartIndex : StageIndex
       };
       Type === 'Corrupted' ? Payload[TimeStamp] = TimeStamp : null;
       switch (Type) {
@@ -1284,7 +1300,7 @@ export class WfmService {
           break;
         }
         case 'Completed': {
-          Type = 'WFM.GetCompletedProcessDetail2';
+          Type = 'WFM.GetCompletedProcessDetail2_1';
           break;
         }
       }

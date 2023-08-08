@@ -263,11 +263,11 @@ export class ViewerComponent implements OnInit, AfterViewInit {
               Type: 'Obsolete',
               Name: 'Previous',
               Index: result.length,
-              Childes: result.map((p, i) => ({
+              Children: result.map((p, i) => ({
                 Type: 'Obsolete',
                 Index: i + 1,
                 Name: p.ProcessId.toString(),
-                Childes: p.Stages
+                Children: p.Stages
               }) as StageData)
             };
             this.wfm.ProcessChildViews = [previous] as StageData[];

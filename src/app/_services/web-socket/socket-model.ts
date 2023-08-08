@@ -82,6 +82,7 @@ export enum Command {
   // endregion
 
   // region WFM
+  WFMGetStageContext = 'WFM.GetStageContext',
   WFMProcessesGet = 'WFM.GetProcesses',
   WFMRestartProcess = 'WFM.RestartProcess',
   WFMRestartProcess2 = 'WFM.RestartProcess2',
