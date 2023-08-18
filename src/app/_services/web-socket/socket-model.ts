@@ -222,6 +222,7 @@ export enum Command {
   FeeCommonUpdate = 'AdminArea.Fee.Common.Update',
   FeeCommonRelatedData = 'AdminArea.Fee.Common.GetRelatedData',
 
+  FeeMerchantsGetAll = 'AdminArea.Fees.Merchants.GetAll',
   FeeGroupGetAll = 'AdminArea.FeeGroup.GetAll',
   FeeGroupGetByTerminal = 'AdminArea.FeeGroup.GetByTerminal',
   FeeGroupAdd = 'AdminArea.FeeGroup.Add',

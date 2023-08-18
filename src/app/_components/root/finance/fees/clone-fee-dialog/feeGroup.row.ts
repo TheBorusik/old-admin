@@ -3,6 +3,7 @@ import {FeeRateRow} from './feeRate.row';
 
 export class FeeGroupRow implements FeeGroup {
   Id: number;
+  MercId: number;
   Operation: string;
   FeeType: string;
   Currency: string;

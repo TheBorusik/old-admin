@@ -157,17 +157,15 @@ export interface GateAccess {
 }
 
 export interface FeeGroupMerchant {
-
   Id: number;
   Name: string;
   Email: string;
-
-  // Merchant: Merchant;
-  FeeGroups: FeeGroup[]
+  HasRates: boolean;
 }
 
 export interface FeeGroup {
   Id: number;
+  MercId: number;
   TerminalId: number;
   Gate: string;
   Currency: string;
@@ -1625,41 +1623,22 @@ export class AdminAreaService {
       .catch(error => reject(error))
   );
 
-
   // Получить список мерчантов комиссий
-  getFeesMerchants(filter: string = null): Promise<Merchant[]> {
-    return new Promise<Merchant[]>((resolve, reject) => {
-      this.ws.Command("Developer.Execute", {
-        SaveManual: true,
-        InitialData: {},
-        ProcessName: "Configuration.Fees.Merchants.GetAll",
-        SaveCompleted: true
-      })
+  getFeesMerchants(): Promise<FeeGroupMerchant[]> {
+    return new Promise<FeeGroupMerchant[]>((resolve, reject) => {
+      this.ws.Command(Command.FeeMerchantsGetAll, {})
         .then(result => resolve(result.Merchants))
         .catch(error => reject(error))
-
-      // this.ws.Command(Command.FeeGroupGetAll, {Filter: filter})
-      //   .then(result => resolve(result.FeeGroupMerchants))
-      //   .catch(error => reject(error));
     });
   }
 
   // Получить список групп комиссий
   getFeeGroups(mercId: number): Promise<FeeGroup[]> {
     return new Promise<FeeGroup[]>((resolve, reject) => {
-      this.ws.Command("Developer.Execute", {
-        SaveManual: true,
-        InitialData: {MercId: mercId},
-        ProcessName: "Configuration.FeeGroup.GetAll",
-        SaveCompleted: true
-      })
-        .then(result => resolve(result.FeeGroups))
-        .catch(error => reject(error))
-
-      //   this.ws.Command(Command.FeeGroupGetAll, {MercId: mercId})
-      //     .then(result => resolve(result.FeeGroups))
-      //     .catch(error => reject(error));
-    });
+        this.ws.Command(Command.FeeGroupGetAll, {MercId: mercId})
+          .then(result => resolve(result.FeeGroups))
+          .catch(error => reject(error))
+      });
   }
 
   getFeeGroupsByTerminal(terminalId): Promise<FeeGroup[]> {

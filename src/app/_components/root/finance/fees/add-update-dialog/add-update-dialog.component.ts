@@ -3,7 +3,12 @@ import {MAT_DIALOG_DATA, MatDialogRef} from '@angular/material/dialog';
 import {AppService} from '../../../../../_services/app/app.service';
 import {CrudService} from '../../../../../_services/crud/crud.service';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
-import {AdminAreaService, FeeCondition, FeeGroup, FeeRate,} from '../../../../../_services/admin-area/admin-area.service';
+import {
+  AdminAreaService,
+  FeeCondition,
+  FeeGroup,
+  FeeRate,
+} from '../../../../../_services/admin-area/admin-area.service';
 import {MatSelect} from '@angular/material/select';
 import {MatOption} from '@angular/material/core';
 
@@ -44,6 +49,7 @@ export class AddUpdateDialogComponent implements OnInit {
               public data: AddUpdateFeeDialogData) {
 
     let endDate = data.feeRate?.Conditions.find(x => x.PropName == 'EndDate')?.Value;
+    let startDate = data.feeRate?.Conditions.find(x => x.PropName == 'StartDate')?.Value;
 
     this.Form = this.formBuilder.group({
       Rate: [data.feeRate?.Rate, Validators.required],
@@ -55,9 +61,11 @@ export class AddUpdateDialogComponent implements OnInit {
       Fix: [data.feeRate?.Fix],
       FixMode: [data.feeRate?.FixMode ?? 'N'],
       RoundingMode: [data.feeRate?.RoundingMode ?? 'Round', Validators.required],
-      RoundingDigit: [data.feeRate?.RoundingDigit ?? 2, Validators.required],
+      RoundingDigit: [data.feeRate?.RoundingDigit ?? 5, Validators.required],
       Comment: [data.feeRate?.Comment],
-      EndDate: [data.feeRate?.Conditions.find(x => x.PropName == 'EndDate')?.Value],
+      StartDate: [startDate],
+      StartTime: [this.getTimespan(startDate)],
+      EndDate: [endDate],
       EndTime: [this.getTimespan(endDate)],
       LeftAmount: [],
       LeftOperator: ['<='],
@@ -152,6 +160,7 @@ export class AddUpdateDialogComponent implements OnInit {
         Max, MaxMode,
         Fix, FixMode,
         RoundingMode, RoundingDigit,
+        StartDate, StartTime,
         EndDate, EndTime,
         LeftAmount, LeftOperator,
         RightAmount, RightOperator,
@@ -172,6 +181,15 @@ export class AddUpdateDialogComponent implements OnInit {
           Value: this.combineDate(EndDate, EndTime)
         });
       }
+      if (StartDate) {
+        conditions.push({
+          PropName: 'StartDate',
+          Operator: 'greater',
+          Value: this.combineDate(StartDate, StartTime)
+        });
+      }
+
+
       if (LeftAmount) {
         conditions.push({PropName: 'Amount', Operator: LeftOperator == '<' ? 'more' : 'moreEqual', Value: LeftAmount});
       }
@@ -305,9 +323,9 @@ export class AddUpdateDialogComponent implements OnInit {
     });
   };
 
-  combineDate(endDate: string, endTime: string) {
-    let times = endTime.split(':').map(x => Number.parseInt(x));
-    let date = new Date(endDate);
+  combineDate(dateValue: string, timeValue: string) {
+    let times = timeValue.split(':').map(x => Number.parseInt(x));
+    let date = new Date(dateValue);
     return new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), times[0], times[1], times[2]));
   }
 

@@ -49,6 +49,10 @@
             style="margin: 0 5px">
       <mat-icon style="padding-right: 5px">content_copy</mat-icon>
     </button>
+    <mat-checkbox
+      (change)="filterHasRates($event.checked);"
+      style="margin-left: 10px">Show only with rates
+    </mat-checkbox>
     <span class="delimiter"></span>
   </div>
 
@@ -72,11 +76,16 @@
       <th *matHeaderCellDef mat-header-cell> Email</th>
       <td *matCellDef="let feeMerchant" mat-cell> {{feeMerchant['Email']}} </td>
     </ng-container>
+    <!-- HasRates -->
+    <ng-container matColumnDef="HasRates">
+      <th *matHeaderCellDef mat-header-cell> HasRates</th>
+      <td *matCellDef="let feeMerchant" mat-cell> {{feeMerchant['HasRates']}} </td>
+    </ng-container>
     <!-- Action Column -->
     <ng-container matColumnDef="Action">
       <th *matHeaderCellDef mat-header-cell></th>
       <td *matCellDef="let merchant" mat-cell>
-        <button (click)="$event.stopPropagation(); addFeeGroup(merchant['Merchant']['Id'])"
+        <button (click)="$event.stopPropagation(); addFeeGroup(merchant['Id'])"
                 mat-flat-button
                 style="margin: 0 5px; background: #28a745!important">
           <mat-icon style="margin: 0 5px;">trending_up</mat-icon>
@@ -92,13 +101,13 @@
         <div [@detailExpand]="(feeMerchant === expandedFeeMerchant) ? 'expanded' : 'collapsed'"
              class="element-detail form"
              style="margin:0;display: grid;justify-content: stretch">
-
           <mat-form-field>
             <mat-label>Filter Fee Groups</mat-label>
-            <input matInput (keyup)="filterFeeGroups($event)"/>
+            <input matInput (keyup)="filterFeeGroups($event)"
+                   placeholder="Поиск осуществляется по всем колонкам , можно искать по нескольким параметрам использую разделитель + . Регистр не учитывается "/>
           </mat-form-field>
 
-          <table [dataSource]="feeGroupSource" mat-table matSort multiTemplateDataRows                >
+          <table [dataSource]="feeGroupSource" mat-table matSort multiTemplateDataRows>
             <!-- Id Column -->
             <ng-container matColumnDef="Id">
               <th *matHeaderCellDef mat-header-cell> ID</th>
@@ -191,10 +200,15 @@
                       <th *matHeaderCellDef mat-header-cell>Rounding</th>
                       <td *matCellDef="let feeRate" mat-cell> {{getRoundingView(feeRate)}} </td>
                     </ng-container>
+                    <!-- StartDate -->
+                    <ng-container matColumnDef="StartDate">
+                      <th *matHeaderCellDef mat-header-cell>StartDate</th>
+                      <td *matCellDef="let feeRate" mat-cell> {{getDateView(feeRate, 'StartDate')}} </td>
+                    </ng-container>
                     <!-- EndDate -->
                     <ng-container matColumnDef="EndDate">
                       <th *matHeaderCellDef mat-header-cell>EndDate</th>
-                      <td *matCellDef="let feeRate" mat-cell> {{getEndDateView(feeRate)}} </td>
+                      <td *matCellDef="let feeRate" mat-cell> {{getDateView(feeRate, 'EndDate')}} </td>
                     </ng-container>
                     <!-- EndDate -->
                     <ng-container matColumnDef="Amount">
@@ -293,14 +307,16 @@
             <tr *matRowDef="let feeGroup; columns: ['expandedDetail']"
                 [class.expand-element]="feeGroup === expandedFeeGroup"
                 class="detail-row" mat-row style="height: 0"></tr>
+
           </table>
 
-          <mat-paginator #groupspaginator (page)="setGroupsPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
-                         [showFirstLastButtons]="true"
-                         style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+
+
         </div>
       </td>
     </ng-container>
+
+
 
     <tr *matHeaderRowDef="feeGroupMerchantColumns" mat-header-row></tr>
     <tr (click)="expandFeeGroupMerchant(expandedFeeMerchant === feeGroupMerchant ? null : feeGroupMerchant)"
@@ -314,7 +330,8 @@
   </table>
 
 
-  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
+
+  <mat-paginator #paginator (page)="setPageSize()" [pageSizeOptions]="[5, 10, 15, 25]" [pageSize]="pageSize"
                  [showFirstLastButtons]="true"
                  style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
 </div>
