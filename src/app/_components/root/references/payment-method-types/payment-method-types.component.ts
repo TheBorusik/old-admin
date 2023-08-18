@@ -771,7 +771,7 @@ export class PaymentMethodTypesComponent implements AfterViewInit {
           type: 'select',
           label: 'Type',
           control: 'Type',
-          options: ['string', 'number', 'date', 'select', 'password', 'mask'],
+          options: ['string', 'number', 'date', 'select', 'password', 'mask','phoneNumber'],
           action: setSelectors,
         },
         {
