@@ -7,7 +7,6 @@ import {ViewerComponent} from '../viewer.component';
   styleUrls: ['./view-filter.component.scss']
 })
 export class ViewFilterComponent {
-
   constructor(@Inject(ViewerComponent) public viewer: ViewerComponent) {
   }
 
