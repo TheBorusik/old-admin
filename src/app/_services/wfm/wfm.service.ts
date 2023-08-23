@@ -76,6 +76,11 @@ export interface ProcessData {
   CurrentStageIndex: number
 }
 
+export interface StageNode {
+  Data: StageData,
+  Children: StageNode[]
+}
+
 export interface StageData {
   Index: number,
   StageIndex: number;
@@ -87,7 +92,7 @@ export interface StageData {
   SessionDiff: object,
   Elapsed: string,
   ManualControlCause: object
-  Childes?: StageData[];
+  Children?: StageData[];
 }
 
 export interface TransformStage extends StageData {
@@ -120,7 +125,8 @@ export interface ProcessInfo {
   Name: string,
   Version: string,
   Priority: number,
-  Stages: StageData[],
+  Stages: StageNode[],
+  HasStages: boolean;
   LastStageIndex: number,
   Status: string,
   StatusTimestamp: string,
@@ -221,7 +227,7 @@ export class WfmService {
   public COMPLETED_PROCESS_DATA: ViewProcess[] = [];
   public CompletedCount: number;
   public ProcessView: ProcessInfo;
-  public ProcessChildViews: StageData[];
+  public ProcessChildViews: StageNode[];
   public ProcessViewName: string;
   public ProcessType: string;
   public ProcessFilters = new Array<ProcessFilter>();
@@ -235,6 +241,22 @@ export class WfmService {
   }
 
   // region WFM Configurator
+
+  getStageInfo(stageIndex: number, processId: number, subject: string): Promise<object> {
+    return new Promise<object>((resolve, reject) => {
+      this.ws.Command(Command.WFMGetStageContext, {
+        ProcessId: processId,
+        StageIndex: stageIndex,
+        Subject: subject,
+        Tab: this.viewerSelectTab
+      }).then(result => {
+        resolve(result.Data);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
 
   // Получить список процессов WFM
   getWfmProcesses(dataFilter?: string): Promise<Process[]> {
@@ -1268,10 +1290,11 @@ export class WfmService {
   }
 
   // Получить детальную информаию по мануальному процессу
-  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string): Promise<ProcessInfo> {
+  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string, StageIndex?: number): Promise<ProcessInfo> {
     return new Promise<ProcessInfo>((resolve, reject) => {
       const Payload = {
-        ProcessId
+        ProcessId,
+        StartIndex: StageIndex
       };
       Type === 'Corrupted' ? Payload[TimeStamp] = TimeStamp : null;
       switch (Type) {
@@ -1288,7 +1311,7 @@ export class WfmService {
           break;
         }
       }
-      this.ws.Command(Type, Payload)
+      this.ws.Command(Type, Payload, null, "00:02:00")
         .then(result => {
           result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString('RU');
           resolve(result.ProcessInfo);

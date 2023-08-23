@@ -1,6 +1,6 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {Process, StageData, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process,  StageNode, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ViewerComponent} from '../viewer.component';
 import {NestedTreeControl} from '@angular/cdk/tree';
@@ -11,10 +11,10 @@ import {NestedTreeControl} from '@angular/cdk/tree';
   styleUrls: ['./process-info.component.scss']
 })
 export class ProcessInfoComponent implements OnInit, OnDestroy {
-  treeControl = new NestedTreeControl<StageData>(node => node.Childes);
-  treeRepeatsControl = new NestedTreeControl<StageData>(node => node.Childes);
-  stageDataSource = new MatTableDataSource<StageData>([]);
-  stageRepeatsDataSource = new MatTableDataSource<StageData>([]);
+  treeControl = new NestedTreeControl<StageNode>(node => node.Children);
+  treeRepeatsControl = new NestedTreeControl<StageNode>(node => node.Children);
+  stageDataSource = new MatTableDataSource<StageNode>([]);
+  stageRepeatsDataSource = new MatTableDataSource<StageNode>([]);
   displayedColumns: string[] = [
     'Index', 'Name',
     'Elapsed', 'Additional',
@@ -28,21 +28,20 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
       });
     }
   }
-
-  hasChild = (_: number, node: StageData) => !!node.Childes && node.Childes.length > 0;
+  hasChild = (_: number, node: StageNode) => !!node.Children && node.Children.length > 0;
 
   ngOnInit(): void {
     if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
-      this.stageDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessView.Stages);
+      this.stageDataSource = new MatTableDataSource<StageNode>(this.wfm.ProcessView.Stages);
       this.treeControl.dataNodes = this.wfm.ProcessView.Stages;
     }
     if (this.wfm.ProcessChildViews) {
-      this.stageRepeatsDataSource = new MatTableDataSource<StageData>(this.wfm.ProcessChildViews);
+      this.stageRepeatsDataSource = new MatTableDataSource<StageNode>(this.wfm.ProcessChildViews);
       this.treeRepeatsControl.dataNodes = this.wfm.ProcessChildViews;
     }
   }
 
-  showContext(context: object, title?: string, subtitle?: string) {
+  showInfo(context: object, title?: string, subtitle?: string) {
     this.app.dialogue('CodeMirror', 'code',
       title, subtitle, null, {
         CodeMirror: JSON.stringify(context, null, 2),
@@ -50,6 +49,20 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
         height: '70%',
         disableClose: false
       });
+  }
+
+  showStageInfo(stageIndex: number, subject: string, title?: string, subtitle?: string) {
+    this.wfm.getStageInfo(stageIndex, this.wfm.ProcessView.ProcessId, subject).then(context => {
+      this.app.dialogue('CodeMirror', 'code',
+        title, subtitle, null, {
+          CodeMirror: JSON.stringify(context, null, 2),
+          width: '70%',
+          height: '70%',
+          disableClose: false
+        });
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
+    });
   }
 
   showProcessConfigure(name: string, version: string) {
@@ -75,6 +88,18 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.viewer.updateTable();
     }, 100);
+  }
+
+  getNextStages() {
+    const lastStage = [...this.wfm.ProcessView.Stages].pop();
+    this.wfm.GetProcessDetail('Completed', this.wfm.ProcessView.ProcessId, null, lastStage.Data.StageIndex).then(result => {
+      const stages = [...this.wfm.ProcessView.Stages];
+      stages.push(...result.Stages);
+      this.wfm.ProcessView.Stages = stages;
+      this.wfm.ProcessView.HasStages = result.HasStages;
+      this.stageDataSource = new MatTableDataSource<StageNode>(this.wfm.ProcessView.Stages);
+      this.treeControl.dataNodes = this.wfm.ProcessView.Stages;
+    })
   }
 
   ngOnDestroy() {
