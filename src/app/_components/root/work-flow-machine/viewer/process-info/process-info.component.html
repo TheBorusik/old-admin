@@ -17,7 +17,7 @@
     </h1>
     <span class="delimiter"></span>
     <div class="component-action" style="flex-wrap: wrap; justify-content: flex-end">
-      <button (click)="showContext(wfm.ProcessView.Context, wfm.ProcessView.Name, 'Context')"
+      <button (click)="showInfo(wfm.ProcessView.Context, wfm.ProcessView.Name, 'Context')"
               *ngIf="wfm.ProcessView.Context" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
@@ -25,21 +25,21 @@
 
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.InitObject, wfm.ProcessView.Name, 'Init Object')"
+      <button (click)="showInfo(wfm.ProcessView.InitObject, wfm.ProcessView.Name, 'Init Object')"
               *ngIf="wfm.ProcessView.InitObject" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Init Object
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.InitSession, wfm.ProcessView.Name, 'Init Session')"
+      <button (click)="showInfo(wfm.ProcessView.InitSession, wfm.ProcessView.Name, 'Init Session')"
               *ngIf="wfm.ProcessView.InitSession" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
         Init Session
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
-      <button (click)="showContext(wfm.ProcessView.Session, wfm.ProcessView.Name, 'Session')"
+      <button (click)="showInfo(wfm.ProcessView.Session, wfm.ProcessView.Name, 'Session')"
               *ngIf="wfm.ProcessView.Session" class="border-button"
               mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
@@ -47,7 +47,7 @@
         <mat-icon class="icon">keyboard_arrow_right</mat-icon>
       </button>
       <button
-        (click)="showContext(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Name, 'Manual Control Cause')"
+        (click)="showInfo(wfm.ProcessView.ManualControlCause, wfm.ProcessView.Name, 'Manual Control Cause')"
         *ngIf="wfm.ProcessView.ManualControlCause" class="border-button"
         mat-button>
         <mat-icon class="icon">keyboard_arrow_left</mat-icon>
@@ -89,14 +89,15 @@
     </button>
   </div>
 
-  <ng-template #jsonViewButton let-background="background" let-name="name" let-title="title" let-value="value">
-    <button (click)="showContext(value, name, title)"
+  <ng-template #jsonViewButton let-background="background" let-name="name" let-title="title" let-stageIndex="stageIndex"
+               let-subject="subject">
+    <button (click)="showStageInfo(stageIndex,subject, name, title)"
             [style.background-color]="background ? background : ''"
             class="border-button"
-            mat-button>
-      <mat-icon class="icon">keyboard_arrow_left</mat-icon>
+            mat-button style="padding: 10px">
+      <!--      <mat-icon class="icon">keyboard_arrow_left</mat-icon>-->
       {{title}}
-      <mat-icon class="icon">keyboard_arrow_right</mat-icon>
+      <!--      <mat-icon class="icon">keyboard_arrow_right</mat-icon>-->
     </button>
   </ng-template>
 
@@ -126,8 +127,8 @@
                let-icon="icon"
                let-index="index"
                let-tooltip="tooltip"
-               let-value="value">
-    <button (click)="viewer.restartProcessWithNewData(value,index)"
+               let-subject="subject">
+    <button (click)="viewer.restartProcessWithNewData(index, subject)"
             *ngIf="(app.AuthId === 1 || app.Permissions.includes(43) )"
             [disabled]="disabled"
             [style.color]="disabled ? '': color"
@@ -160,44 +161,41 @@
     </div>
     <div class="tree-content" style="flex: 1">
       <!--COMMON-->
-
-      <button (click)="showStageContext(stage['StageIndex'],stage[''])"
-              class="border-button"
-              mat-button>
-        <mat-icon class="icon">keyboard_arrow_left</mat-icon>
-        Context
-        <mat-icon class="icon">keyboard_arrow_right</mat-icon>
-      </button>
-
-
-      <!--      <ng-container-->
-      <!--        [ngTemplateOutletContext]="{title:'Stage',name:'Stage',value:stage}"-->
-      <!--        [ngTemplateOutlet]="jsonViewButton">-->
-      <!--      </ng-container>-->
-      <!--      <ng-container-->
-      <!--        [ngTemplateOutletContext]="{title:'Context',name:stage['Name'],value:stage['Context']}"-->
-      <!--        [ngTemplateOutlet]="jsonViewButton">-->
-      <!--      </ng-container>-->
       <ng-container
-        [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],value:stage['ContextDiff']}"
+        [ngTemplateOutletContext]="{title:'Context',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Context'}"
         [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
+
       <ng-container
-        [ngTemplateOutletContext]="{title:'Session',name:stage['Name'],value:stage['Session']}"
+        [ngTemplateOutletContext]="{title:'Session',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Session'}"
         [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
-      <ng-container
-        [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],value:stage['SessionDiff']}"
-        [ngTemplateOutlet]="jsonViewButton">
-      </ng-container>
+
 
       <!--TRANSFORM-->
-      <ng-container *ngIf="stage['Type']==='Transform'"></ng-container>
+      <ng-container *ngIf="stage['Type']==='Transform'">
+        <ng-container
+          [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],stageIndex:stage['ResultIndex'] ? stage['StageIndex'] : stage['ResultIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+      </ng-container>
 
       <!--EVENT-->
       <ng-container *ngIf="stage['Type']==='Event'">
         <ng-container
-          [ngTemplateOutletContext]="{title:'Event',name:stage['Name'],value:stage['Event']}"
+          [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Event',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Event'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
       </ng-container>
@@ -205,12 +203,30 @@
       <!--CRUD-->
       <ng-container *ngIf="stage['Type']==='CRUD'">
         <ng-container
-          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],value:stage['Command']}"
+          [ngTemplateOutletContext]="{title:'ContextBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
         <ng-container
-          *ngIf="stage['Result']"
-          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'ContextAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'SessionAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Command'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],stageIndex:stage['ResultIndex'],subject:'Result'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
       </ng-container>
@@ -218,12 +234,30 @@
       <!--COMMAND-->
       <ng-container *ngIf="stage['Type']==='Command'">
         <ng-container
-          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],value:stage['Command']}"
+          [ngTemplateOutletContext]="{title:'ContextBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
         <ng-container
-          *ngIf="stage['Result']"
-          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'ContextAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'SessionAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Command',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Command'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],stageIndex:stage['ResultIndex'],subject:'Result'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
       </ng-container>
@@ -231,12 +265,30 @@
       <!--SUB-->
       <ng-container *ngIf="stage['Type']==='SubStart'">
         <ng-container
-          [ngTemplateOutletContext]="{title:'InitObject',name:stage['Name'],value:stage['Sub']}"
+          [ngTemplateOutletContext]="{title:'ContextBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
         <ng-container
-          *ngIf="stage['Result']"
-          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'ContextAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionBeforeDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'SessionAfterDiff',name:stage['Name'],stageIndex: stage['ResultIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'InitObject',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'InitObject'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          *ngIf="stage['ResultIndex']"
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],stageIndex:stage['ResultIndex'],subject:'Result'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
       </ng-container>
@@ -244,13 +296,21 @@
       <!--FINAL-->
       <ng-container *ngIf="stage['Type']==='Final'">
         <ng-container
-          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],value:stage['Result']}"
+          [ngTemplateOutletContext]="{title:'ContextDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'ContextDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'SessionDiff',name:stage['Name'],stageIndex: stage['StageIndex'],subject:'SessionDiff'}"
+          [ngTemplateOutlet]="jsonViewButton">
+        </ng-container>
+        <ng-container
+          [ngTemplateOutletContext]="{title:'Result',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'Result'}"
           [ngTemplateOutlet]="jsonViewButton">
         </ng-container>
       </ng-container>
 
       <ng-container *ngIf="stage['ManualControlCause']"
-                    [ngTemplateOutletContext]="{title:'Manual Control Cause',name:stage['Name'],value:stage['ManualControlCause'],background:'red'}"
+                    [ngTemplateOutletContext]="{title:'Manual Control Cause',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'ManualControlCause'}"
                     [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
     </div>
@@ -274,11 +334,11 @@
       <!--CRUD-->
       <ng-container *ngIf="stage['Type']==='CRUD'">
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],subject: 'Command' ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],subject: 'Result'  ,icon:'reply',color:'#0089ed',disabled:!stage['ResultIndex']}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
@@ -290,11 +350,11 @@
       <!--COMMAND-->
       <ng-container *ngIf="stage['Type']==='Command'">
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],value: stage['Command'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart command with new data',name:stage['ProcessName'],subject: 'Command' ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],value: stage['Result']  ,icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart result with new data',name:stage['ProcessName'],subject: 'Result'  ,icon:'reply',color:'#0089ed',disabled:!stage['ResultIndex']}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
@@ -306,11 +366,11 @@
       <!--SUB-->
       <ng-container *ngIf="stage['Type']==='SubStart'">
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],value: stage['Sub'] ,icon:'send',color:'#0FD334'}"
+          [ngTemplateOutletContext]="{index:stage['StageIndex'],tooltip:'Restart sub with new data',name:stage['ProcessName'],subject: 'InitObject'  ,icon:'send',color:'#0FD334'}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
-          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart sub result with new data',name:stage['ProcessName'],value: stage['Result'],icon:'reply',color:'#0089ed',disabled:!stage['Result']}"
+          [ngTemplateOutletContext]="{index:stage['ResultIndex'],tooltip:'Restart sub result with new data',name:stage['ProcessName'],value: stage['Result'],icon:'reply',color:'#0089ed',disabled:!stage['ResultIndex']}"
           [ngTemplateOutlet]="restartWithNewButton">
         </ng-container>
         <ng-container
@@ -318,9 +378,9 @@
           [ngTemplateOutlet]="restartButton">
         </ng-container>
       </ng-container>
-
       <!--FINAL-->
       <ng-container *ngIf="stage['Type']==='Final'">
+
         <ng-container
           [ngTemplateOutletContext]="{stage:stage,tooltip:'Restart stage',name:stage['ProcessName'],icon:'replay'}"
           [ngTemplateOutlet]="restartButton">
@@ -331,7 +391,7 @@
     <div class="tree-content">
       <button
         (click)="showProcessConfigure(stage['ProcessName'],stage['ProcessVersion'])"
-        *ngIf="(app.AuthId === 1 || app.Permissions.includes(43)) && stage['ProcessName'] !== wfm.ProcessView.Name"
+        *ngIf="(app.AuthId === 1 || app.Permissions.includes(43)) && stage['Type'] == 'SubStart'"
         mat-icon-button
         matTooltip="Configure process {{stage['ProcessName']}} - {{stage['ProcessVersion']}}"
         matTooltipClass="full-content-tooltip primary-tooltip">
@@ -347,7 +407,7 @@
     <mat-tree-node *matTreeNodeDef="let stage" class="tree-node" matTreeNodeToggle>
       <li class="mat-tree-node">
         <ng-container
-          [ngTemplateOutletContext]="{stage:stage['Item'] ?? {},repeatable:false}"
+          [ngTemplateOutletContext]="{stage:stage['Data'] ?? {},repeatable:false}"
           [ngTemplateOutlet]="stageContent">
         </ng-container>
       </li>
@@ -355,14 +415,15 @@
     <mat-nested-tree-node *matTreeNodeDef="let stage; when: hasChild">
       <li class="tree-list">
         <div class="mat-tree-node">
-          <button [attr.aria-label]="'Toggle ' + stage['Item']['Index']" class="mat-tree-toggle" mat-icon-button
+          <button [attr.aria-label]="'Toggle ' + stage['Data'] ? stage['Data']['Index'] : null" class="mat-tree-toggle"
+                  mat-icon-button
                   matTreeNodeToggle>
             <mat-icon class="mat-icon-rtl-mirror">
               {{treeControl.isExpanded(stage) ? 'expand_more' : 'chevron_right'}}
             </mat-icon>
           </button>
           <ng-container
-            [ngTemplateOutletContext]="{stage:stage['Item'] ?? {},repeatable:false}"
+            [ngTemplateOutletContext]="{stage:stage['Data'] ?? {},repeatable:false}"
             [ngTemplateOutlet]="stageContent">
           </ng-container>
         </div>
@@ -377,7 +438,7 @@
     <mat-tree-node *matTreeNodeDef="let stage" class="tree-node" matTreeNodeToggle>
       <li class="mat-tree-node">
         <ng-container
-          [ngTemplateOutletContext]="{stage:stage['Item'] ?? {},repeatable:wfm.viewerSelectTab === 'Manual',stagesCount : stageDataSource.data.length}"
+          [ngTemplateOutletContext]="{stage:stage['Data'] ?? {},repeatable:wfm.viewerSelectTab === 'Manual',stagesCount : stageDataSource.data.length}"
           [ngTemplateOutlet]="stageContent">
         </ng-container>
       </li>
@@ -385,14 +446,14 @@
     <mat-nested-tree-node *matTreeNodeDef="let stage; when: hasChild">
       <li class="tree-list">
         <div class="mat-tree-node">
-          <button [attr.aria-label]="'Toggle ' + stage['Item']['Index']" class="mat-tree-toggle" mat-icon-button
+          <button [attr.aria-label]="'Toggle ' + stage['Data']['Index']" class="mat-tree-toggle" mat-icon-button
                   matTreeNodeToggle>
             <mat-icon class="mat-icon-rtl-mirror">
               {{treeControl.isExpanded(stage) ? 'expand_more' : 'chevron_right'}}
             </mat-icon>
           </button>
           <ng-container
-            [ngTemplateOutletContext]="{stage:stage['Item'] ?? {},repeatable:wfm.viewerSelectTab === 'Manual'}"
+            [ngTemplateOutletContext]="{stage:stage['Data'] ?? {},repeatable:wfm.viewerSelectTab === 'Manual'}"
             [ngTemplateOutlet]="stageContent">
           </ng-container>
         </div>

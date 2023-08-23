@@ -5,7 +5,14 @@ import {MatSort} from '@angular/material/sort';
 import {FormArray, FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {MatPaginator} from '@angular/material/paginator';
 import {SelectionModel} from '@angular/cdk/collections';
-import {FilterInfo, ProcessFilter, ProcessTypes, StageData, ViewProcess, WfmService} from '../../../../_services/wfm/wfm.service';
+import {
+  FilterInfo,
+  ProcessFilter,
+  ProcessTypes,
+  StageNode,
+  ViewProcess,
+  WfmService
+} from '../../../../_services/wfm/wfm.service';
 
 @Component({
   selector: 'app-viewer',
@@ -45,18 +52,21 @@ export class ViewerComponent implements OnInit, AfterViewInit {
       this.app.dataSort(this.manualDataSource);
     }
   }
+
   @ViewChild('idleSort', {static: false}) set IdleSort(sort: MatSort) {
     if (sort) {
       this.idleDataSource.sort = sort;
       this.app.dataSort(this.idleDataSource);
     }
   }
+
   @ViewChild('corruptedSort', {static: false}) set CorruptedSort(sort: MatSort) {
     if (sort) {
       this.corruptedDataSource.sort = sort;
       this.app.dataSort(this.corruptedDataSource);
     }
   }
+
   @ViewChild('completedSort', {static: false}) set CompletedSort(sort: MatSort) {
     if (sort) {
       this.completedDataSource.sort = sort;
@@ -260,17 +270,22 @@ export class ViewerComponent implements OnInit, AfterViewInit {
         this.wfm.GetChildsProcessDetail(type, result.ProcessId).then(result => {
           if (result.length > 0) {
             let previous = {
-              Type: 'Obsolete',
-              Name: 'Previous',
-              Index: result.length,
-              Children: result.map((p, i) => ({
+              Data: {
                 Type: 'Obsolete',
-                Index: i + 1,
-                Name: p.ProcessId.toString(),
+                Name: 'Previous',
+                Index: result.length,
+              },
+              Children: result.map((p, i) => ({
+                Data: {
+                  Type: 'Obsolete',
+                  Index: i + 1,
+                  Name: p.ProcessId.toString(),
+                },
                 Children: p.Stages
-              }) as StageData)
-            };
-            this.wfm.ProcessChildViews = [previous] as StageData[];
+              }))
+            }
+
+            this.wfm.ProcessChildViews = [previous] as StageNode[]
           }
           this.app.navigate('/home/wfm/viewer', id);
         });
@@ -320,33 +335,39 @@ export class ViewerComponent implements OnInit, AfterViewInit {
     });
   }
 
-  restartProcessWithNewData(data, stageIndex) {
-    const dialog = this.app.dialogue('EditCodeMirror', 'launch',
-      'BAG', 'Payload', null, {
-        CodeMirror: JSON.stringify(data, null, 2),
-        width: '70%',
-        height: '70%',
-        Submit: 'Resend Data'
-      });
+  restartProcessWithNewData(stageIndex, subject) {
+    this.wfm.getStageInfo(stageIndex, this.wfm.ProcessView.ProcessId, subject).then(data => {
 
-    dialog.afterClosed().subscribe(() => {
-      if (dialog.componentInstance.Submit) {
-        const Data = JSON.parse(dialog.componentInstance.additional['CodeMirror']);
-        this.wfm.RestartProcessWithNewData(this.wfm.ProcessView.ProcessId, stageIndex, Data).then(result => {
-          if (result === 'Success') {
-            switch (this.wfm.viewerSelectTab) {
-              case 'Manual' : {
-                this.getProcesses('Manual', false, 101);
-                this.app.navigate('/home/wfm/viewer/');
-                this.wfm.ProcessView = null;
-                this.wfm.ProcessViewName = null;
+      const dialog = this.app.dialogue('EditCodeMirror', 'launch',
+        'BAG', 'Payload', null, {
+          CodeMirror: JSON.stringify(data, null, 2),
+          width: '70%',
+          height: '70%',
+          Submit: 'Resend Data'
+        });
+
+      dialog.afterClosed().subscribe(() => {
+        if (dialog.componentInstance.Submit) {
+          const Data = JSON.parse(dialog.componentInstance.additional['CodeMirror']);
+          this.wfm.RestartProcessWithNewData(this.wfm.ProcessView.ProcessId, stageIndex, Data).then(result => {
+            if (result === 'Success') {
+              switch (this.wfm.viewerSelectTab) {
+                case 'Manual' : {
+                  this.getProcesses('Manual', false, 101);
+                  this.app.navigate('/home/wfm/viewer/');
+                  this.wfm.ProcessView = null;
+                  this.wfm.ProcessViewName = null;
+                }
               }
             }
-          }
-        }).catch(() => {
-        });
-      }
+          }).catch(() => {
+          });
+        }
+      });
+    }).catch(reject => {
+      this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+
   }
 
   getFilters() {

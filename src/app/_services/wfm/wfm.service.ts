@@ -76,6 +76,11 @@ export interface ProcessData {
   CurrentStageIndex: number
 }
 
+export interface StageNode {
+  Data: StageData,
+  Children: StageNode[]
+}
+
 export interface StageData {
   Index: number,
   StageIndex: number;
@@ -120,7 +125,7 @@ export interface ProcessInfo {
   Name: string,
   Version: string,
   Priority: number,
-  Stages: StageData[],
+  Stages: StageNode[],
   HasStages: boolean;
   LastStageIndex: number,
   Status: string,
@@ -222,7 +227,7 @@ export class WfmService {
   public COMPLETED_PROCESS_DATA: ViewProcess[] = [];
   public CompletedCount: number;
   public ProcessView: ProcessInfo;
-  public ProcessChildViews: StageData[];
+  public ProcessChildViews: StageNode[];
   public ProcessViewName: string;
   public ProcessType: string;
   public ProcessFilters = new Array<ProcessFilter>();
@@ -237,13 +242,15 @@ export class WfmService {
 
   // region WFM Configurator
 
-  getStageContext(stageIndex: number, processId: number): Promise<object> {
+  getStageInfo(stageIndex: number, processId: number, subject: string): Promise<object> {
     return new Promise<object>((resolve, reject) => {
       this.ws.Command(Command.WFMGetStageContext, {
         ProcessId: processId,
-        StageIndex: stageIndex
+        StageIndex: stageIndex,
+        Subject: subject,
+        Tab: this.viewerSelectTab
       }).then(result => {
-        resolve(result.Context);
+        resolve(result.Data);
       }).catch(error => {
         reject(error);
       });
@@ -1287,7 +1294,7 @@ export class WfmService {
     return new Promise<ProcessInfo>((resolve, reject) => {
       const Payload = {
         ProcessId,
-        StartIndex : StageIndex
+        StartIndex: StageIndex
       };
       Type === 'Corrupted' ? Payload[TimeStamp] = TimeStamp : null;
       switch (Type) {
@@ -1300,11 +1307,11 @@ export class WfmService {
           break;
         }
         case 'Completed': {
-          Type = 'WFM.GetCompletedProcessDetail2_1';
+          Type = 'WFM.GetCompletedProcessDetail2';
           break;
         }
       }
-      this.ws.Command(Type, Payload)
+      this.ws.Command(Type, Payload, null, "00:02:00")
         .then(result => {
           result.ProcessInfo.RegisterTimestamp = new Date(result.ProcessInfo.RegisterTimestamp).toLocaleString('RU');
           resolve(result.ProcessInfo);
