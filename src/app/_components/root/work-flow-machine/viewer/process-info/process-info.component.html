@@ -310,7 +310,7 @@
       </ng-container>
 
       <ng-container *ngIf="stage['ManualControlCause']"
-                    [ngTemplateOutletContext]="{title:'Manual Control Cause',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'ManualControlCause'}"
+                    [ngTemplateOutletContext]="{title:'Manual Control Cause',name:stage['Name'],stageIndex:stage['StageIndex'],subject:'ManualControlCause',background:'red'}"
                     [ngTemplateOutlet]="jsonViewButton">
       </ng-container>
     </div>
@@ -462,7 +462,6 @@
         </ul>
       </li>
     </mat-nested-tree-node>
-
   </mat-tree>
 
   <button *ngIf="wfm.ProcessView.HasStages" class="mat-tree-toggle" mat-icon-button (click)="getNextStages()">
