@@ -15,9 +15,7 @@ export interface Repository {
   Description: string;
   Branches: RepositoryBranch[]
   Service: AdapterInfo
-
 }
-
 
 export interface RepositoryBranch {
   Name: number;
@@ -37,7 +35,6 @@ export interface Service {
   Branch: RepositoryBranch
 }
 
-
 export interface DialogData {
 }
 
@@ -46,6 +43,7 @@ export interface DialogData {
   templateUrl: './join-releases-dialog.component.html',
   styleUrls: ['./join-releases-dialog.component.scss']
 })
+
 export class JoinReleasesDialogComponent implements OnInit {
   public pending: boolean;
   dataSource: MatTableDataSource<Release>
@@ -59,7 +57,6 @@ export class JoinReleasesDialogComponent implements OnInit {
               @Inject(MAT_DIALOG_DATA)
               public data: DialogData
   ) {
-
     this.dataSource = new MatTableDataSource();
     this.selection = new SelectionModel<Release>(true, []);
   }
@@ -86,14 +83,17 @@ export class JoinReleasesDialogComponent implements OnInit {
   isAllSelected() {
     const numSelected = this.selection.selected.length;
     const numRows = this.dataSource.data.length;
+
     return numSelected === numRows;
   }
 
   toggleAllRows() {
     if (this.isAllSelected()) {
       this.selection.clear();
+
       return;
     }
+
     this.selection.select(...this.dataSource.data);
   }
 
@@ -101,7 +101,7 @@ export class JoinReleasesDialogComponent implements OnInit {
     if (!row) {
       return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
     }
+
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.Id}`;
   }
-
 }

@@ -4,16 +4,14 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../../_services/app/app.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 
-
 export interface RepositoryConflict {
   ServiceName: string,
-  Branches: string[]
+  MergeRequests: string[]
 }
 
 export interface DialogData {
   Repositories: Repository[];
   RepositoryConflicts: RepositoryConflict[]
-
 }
 
 @Component({
@@ -36,35 +34,30 @@ export class AddRepositoryDialogComponent implements OnInit {
 
     this.Form = this.formBuilder.group({
       Repository: [repository, Validators.required],
-      Branch: [null, Validators.required]
+      MergeRequest: [null, Validators.required]
     });
-
   }
 
-  getBranches(repository: Repository) {
-    const branches = repository && this.data.RepositoryConflicts
-      ? this.data.RepositoryConflicts.find(x => x.ServiceName == repository.Service.ServiceName).Branches
-      : [];
-
-    return repository?.Branches.filter(x => !branches.some(y => x.Name == y)) ?? [];
+  getMergeRequests(repository: Repository) {
+    return repository?.MergeRequests ?? [];
   }
 
   onSubmit() {
     if (this.Form.valid) {
-      const {Repository, Branch} = this.Form.value;
+      const { Repository, MergeRequest } = this.Form.value;
+      let r = Object.assign({}, Repository);
+      delete r.MergeRequests;
       this.dialogRef.close({
-        Service: Repository.Service,
-        Branch: Branch
+        Repository: r,
+        MergeRequest: MergeRequest
       })
     }
   }
 
   filterRepositories(repositories: Repository[], search: string) {
-    return repositories.filter(x => x.Service.ServiceName.toLowerCase().includes(search.toLowerCase()))
+    return repositories.filter(x => x.Name.toLowerCase().includes(search.toLowerCase()))
   }
 
   ngOnInit(): void {
-
   }
-
 }

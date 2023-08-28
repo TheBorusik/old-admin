@@ -7,7 +7,6 @@ import {Release} from "../../_components/root/system/releases/releases.component
 export interface DatabaseSchema {
   Name: string
   Tables: TableSchema  []
-
 }
 
 export const CustomTable: TableSchema = {Name: "custom", Model: "Script"}
@@ -18,8 +17,6 @@ export interface TableSchema {
   Columns?: ColumnSchema[]
   GetModelsCommand?: CommandSchema
   GetScriptCommand?: CommandSchema
-
-
 }
 
 export interface ColumnSchema {
@@ -37,11 +34,10 @@ export interface CommandSchema {
 @Injectable({
   providedIn: 'root'
 })
+
 export class ReleasesService {
   constructor(private ws: WebSocketService, public app: AppService) {
-
   }
-
 
   getTimespentsFile = (sprint: string): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
@@ -55,6 +51,7 @@ export class ReleasesService {
       .then(result => resolve(result.FileUrl))
       .catch(error => reject(error))
   );
+
   getTaskTimespents = (task: string): Promise<any[]> => new Promise<any[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
@@ -67,6 +64,7 @@ export class ReleasesService {
       .then(result => resolve(result.TimeSpents))
       .catch(error => reject(error))
   );
+
   getDatabases = (): Promise<DatabaseSchema[]> => new Promise<DatabaseSchema[]>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
@@ -170,11 +168,22 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
+  isReleaseReadyToBuild = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+    this.ws.Command("AdminArea.Releases.Validate", {
+      Release: release
+    }, false, "00:01:00"
+    )
+      .then(result => {
+        resolve(result.Release)
+      })
+      .catch(error => reject(error))
+  );
+
   buildRelease = (release: Release, message: string): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("AdminArea.Releases.Build", {
         Release: release,
         Message: message
-      }, false, "00:02:00"
+      }, false, "00:06:00"
     )
       .then(result => {
         resolve(result.Release)
@@ -210,13 +219,13 @@ export class ReleasesService {
       .catch(error => reject(error))
   );
 
-  deleteRelease = (release: Release): Promise<Release> => new Promise<Release>((resolve, reject) =>
+  deleteRelease = (releaseId: number): Promise<Release> => new Promise<Release>((resolve, reject) =>
     this.ws.Command("Developer.Execute", {
       SaveManual: true,
       InitialData: {
-        Release: release
+        Id: releaseId
       },
-      ProcessName: "AdminArea.Releases.Next.Delete",
+      ProcessName: "AdminArea.Releases.Delete",
       SaveCompleted: true
     })
       .then(result => resolve(result.Release))

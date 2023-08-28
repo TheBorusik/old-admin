@@ -3,16 +3,14 @@
       [ngClass]="{'form':true,'block': pending }" class="form">
   <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
     <mat-icon class="icon">plus</mat-icon>
-    Select Repository and Branch
+    Select Repository and MergeRequest
   </h2>
 
   <mat-form-field class="field" color="accent">
     <mat-label>Repository</mat-label>
-    <mat-select #select (closed)="search.value=''" (opened)="search.focus()" formControlName="Repository"
-                placeholder="any">
+    <mat-select #select (closed)="search.value=''" (opened)="search.focus()" formControlName="Repository" placeholder="any">
       <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
-        <mat-form-field appearance="none" class="field" color="accent"
-                        style="padding: 0 10px;width:100%;">
+        <mat-form-field appearance="none" class="field" color="accent" style="padding: 0 10px;width:100%;">
           <input #search autocomplete="off" matInput placeholder="Input for search..." type="text">
           <button (click)="search.value=''" *ngIf="search.value" aria-label="Clear" mat-icon-button matSuffix>
             <mat-icon>close</mat-icon>
@@ -21,18 +19,17 @@
       </div>
       <mat-option *ngFor="let repository of filterRepositories(data.Repositories,search.value)"
                   [value]="repository">
-        {{repository.Service.ServiceName }}
+        {{repository.Name }}
       </mat-option>
     </mat-select>
   </mat-form-field>
 
-
   <mat-form-field class="field" color="accent">
-    <mat-label>Repository</mat-label>
-    <mat-select [panelClass]="'full-select-options'" formControlName="Branch">
-      <mat-option *ngFor="let branch of getBranches(select.value)"
-                  [value]="branch">
-        {{branch.Name }}
+    <mat-label>MergeRequest</mat-label>
+    <mat-select [panelClass]="'full-select-options'" formControlName="MergeRequest">
+      <mat-option *ngFor="let mergeRequest of getMergeRequests(select.value)"
+                  [value]="mergeRequest">
+        {{mergeRequest.Name }}
       </mat-option>
     </mat-select>
   </mat-form-field>
@@ -45,6 +42,6 @@
       <mat-icon>arrow_forward</mat-icon>
     </button>
   </div>
+
   <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
 </form>
-

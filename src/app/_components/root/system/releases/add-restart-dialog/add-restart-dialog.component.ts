@@ -18,7 +18,7 @@ export class AddRestartDialogComponent implements OnInit {
   AdaptersSource: MatTableDataSource<AdapterInfo>
   ApplicationsSource: MatTableDataSource<AdapterInfo>
 
-  dataColumns = ['select', 'AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+  dataColumns = ['select', 'AdapterType', 'ServiceName'];
 
   selectionAdapters: SelectionModel<any>;
   selectionApplications: SelectionModel<any>;

@@ -8,19 +8,19 @@
       <table [dataSource]="dataSource" mat-table style="width: 100%">
 
         <!-- ServiceName Column -->
-        <ng-container matColumnDef="ServiceName">
-          <th *matHeaderCellDef mat-header-cell>ServiceName</th>
+        <ng-container matColumnDef="Repository">
+          <th *matHeaderCellDef mat-header-cell>Repository</th>
           <td *matCellDef="let model" mat-cell>
-            {{model['Service']['ServiceName']}}
+            {{model['Repository'] ? model['Repository']['Name'] : '' }}
           </td>
         </ng-container>
 
         <!-- ServiceName Column -->
-        <ng-container matColumnDef="Branch">
-          <th *matHeaderCellDef mat-header-cell>Branch</th>
+        <ng-container matColumnDef="MergeRequest">
+          <th *matHeaderCellDef mat-header-cell>Merge request</th>
           <td *matCellDef="let model" mat-cell>
-            {{model['Branch'] ? model['Branch']['Name'] : '' }}
-            <button *ngIf="!model['Branch']"  (click)="$event.preventDefault();EditRepository(model)" mat-icon-button>
+            {{model['MergeRequest'] ? model['MergeRequest']['Name'] : '' }}
+            <button *ngIf="!model['MergeRequest']" (click)="$event.preventDefault();EditRepository(model)" mat-icon-button>
               <mat-icon>edit</mat-icon>
             </button>
           </td>
@@ -36,11 +36,8 @@
           </td>
         </ng-container>
 
-
         <tr *matHeaderRowDef="dataColumns;sticky:true" mat-header-row></tr>
-        <tr *matRowDef="let release; columns: dataColumns;" mat-row
-            style="cursor: pointer"
-        ></tr>
+        <tr *matRowDef="let release; columns: dataColumns;" mat-row style="cursor: pointer"></tr>
       </table>
       <div style="display: flex;justify-content: center; width: 100%;margin-top: 10px;">
         <button (click)="$event.preventDefault();$event.stopPropagation();AddRepository()"
@@ -57,18 +54,11 @@
     </div>
   </div>
 
-
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
     <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
-
-    <button class="create-button" mat-button
-            matBadgePosition="before"
-            type="submit">
-      Add
-    </button>
+    <button class="create-button" mat-button matBadgePosition="before" type="submit">Add</button>
   </div>
 
   <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
-
 </form>

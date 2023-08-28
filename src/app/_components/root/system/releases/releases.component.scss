@@ -26,5 +26,20 @@
 
 .mat-button-toggle-checked {
   background: var(--bs-success);
-  color: white;
+  color: white !important;
 }
+
+.infinity-rotate{
+    animation: spin 2s linear infinite;    
+}
+
+@keyframes spin {
+    100% {transform: rotate(360deg)}
+}
+
+.element {
+    .mat-cell{    
+        color: gray;
+        padding-right: 10px !important;
+    }  
+} 

@@ -9,34 +9,23 @@ import {AddRepositoryDialogComponent} from "./add-repository-dialog/add-reposito
 
 export interface Repository {
   Id: number;
-  Path: number;
-  Name: number;
+  Name: string;
   Namespace: string;
   Description: string;
-  Branches: RepositoryBranch[]
+  MergeRequests: MergeRequest[]
   Service: AdapterInfo
-
 }
 
-
-export interface RepositoryBranch {
+export interface MergeRequest {
+  IID: string;
   Name: string;
-  Url: string;
-  Commit: RepositoryBranchCommit;
-}
-
-export interface RepositoryBranchCommit {
-  Id: string;
-  Url: number;
-  Title: number;
-  Message: string;
+  Url: string;  
 }
 
 export interface Service {
-  Service: AdapterInfo,
-  Branch: RepositoryBranch
+  Repository: Repository,
+  MergeRequest: MergeRequest
 }
-
 
 export interface DialogData {
   Services: Service[]
@@ -54,7 +43,7 @@ export class AddSystemDialogComponent implements OnInit {
 
   dataSource: MatTableDataSource<Service>
 
-  dataColumns = ['ServiceName', 'Branch', 'Action'];
+  dataColumns = ['Repository', 'MergeRequest', 'Action'];
 
 
   constructor(public dialogRef: MatDialogRef<AddSystemDialogComponent>,
@@ -74,7 +63,7 @@ export class AddSystemDialogComponent implements OnInit {
     this.releaseService.getRepositories()
       .then(repositories => {
         this.Repositories = repositories.sort((a, b) => {
-          return (a.Service.ServiceName < b.Service.ServiceName) ? -1 : 1
+          return (a.Name < b.Name) ? -1 : 1
         });
       })
       .finally(() => this.pending = false)
@@ -87,9 +76,9 @@ export class AddSystemDialogComponent implements OnInit {
   }
 
   AddRepository() {
-
+    // skip added service
     const repositories = this.Repositories.filter(x => {
-      return !this.dataSource.data.some(y => y.Service.ServiceName == x.Service.ServiceName)
+      return !this.dataSource.data.some(y => y.Repository.Name == x.Name) 
     });
 
     const dialogRef = this.dialog.open(AddRepositoryDialogComponent, {
@@ -109,7 +98,7 @@ export class AddSystemDialogComponent implements OnInit {
 
   EditRepository(service: Service) {
     const repositories = this.Repositories.filter(x => {
-      return x.Service.ServiceName == service.Service.ServiceName
+      return x.Name == service.Repository.Name
     });
 
     const conflicts = this.data.Release.Conflicts['StackConflicts'];
@@ -123,15 +112,14 @@ export class AddSystemDialogComponent implements OnInit {
     dialogRef.afterClosed().subscribe(newService => {
       if (newService) {
         const services = [...this.dataSource.data];
-        const editServices = services.find(x=>x.Service.ServiceName == service.Service.ServiceName);
-        editServices.Branch = newService.Branch;
+        const editServices = services.find(x=>x.Repository.Name == service.Repository.Name);
+        editServices.MergeRequest = newService.MergeRequest;
         this.dataSource.data = services;
       }
     })
   }
 
   deleteRepository(service: Service) {
-    this.dataSource.data = this.dataSource.data.filter(x => x.Service.ServiceName != service.Service.ServiceName)
+    this.dataSource.data = this.dataSource.data.filter(x => x.Repository.Name != service.Repository.Name)
   }
-
 }

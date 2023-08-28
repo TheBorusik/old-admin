@@ -13,11 +13,11 @@
 .form {
   display: grid;
   grid-template-rows: min-content  1fr min-content;
-  height: 80vh;
+  height: 85vh;
 }
 
 .table-wrapper {
-  max-height: 50vh;
+  max-height: 68vh;
   overflow: auto;
 }
 
@@ -38,8 +38,11 @@
   grid-column-gap: 10px;
 }
 
-
 .branch {
   display: grid;
   grid-template-columns: min-content 1fr;
+}
+
+.jira-ticket-number{
+    padding-right: 5px;
 }

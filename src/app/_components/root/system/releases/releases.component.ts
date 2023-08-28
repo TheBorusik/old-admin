@@ -23,9 +23,7 @@ export interface BaseReleaseData {
   Applications: any[];
 }
 
-
 export type StageType = ScriptStage | StackStage | RestartStage;
-
 
 export type ScriptStage = {
   Type: 'SCRIPT';
@@ -38,7 +36,6 @@ export type StackStage = {
   Order: number;
   Services: Service[]
 }
-
 
 export type RestartStage = {
   Type: 'RESTART';
@@ -63,11 +60,11 @@ export interface Script {
 }
 
 
-export type ReleaseStates = 'DRAFT' | 'CODE_REVIEW' | 'APPROVED' | 'RELEASED' | 'BLOCK_FOR_BUILD'
+export type ReleaseStates = 'DRAFT' | 'CODE_REVIEW' | 'APPROVED' | 'RELEASED' | 'BUILDING' | 'JOINED'
 export type Actions =
   'RELEASE.ADD' |
   'RELEASE.DELETE' |
-  'RELEASE.VIEW' |
+  'RELEASE.STRUCTURE' |
   'RELEASE.CODE_REVIEW' |
   'RELEASE.LOCK' |
   'RELEASE.UNLOCK' |
@@ -100,6 +97,9 @@ export interface Release {
   ReleaseData: ReleaseData;
   ReleaseStructure: object;
   BaseReleaseData: BaseReleaseData;
+  PipelineErrors?: string[];
+  Builded: string;
+  inprogress: boolean;
 }
 
 @Component({
@@ -143,13 +143,13 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     this.app.MenuActive = 'system';
     this.app.MenuActiveItem = 'releases';
     this.dataSource = new MatTableDataSource<Release>();
-    this.releaseColumns = ['Id', 'Version', 'State', 'Jira', 'CreatedBy', 'ApprovedBy', 'Conflicts', 'Action'];
+    this.releaseColumns = ['Id', 'Version', 'State', 'Jira', 'CreatedBy', 'ApprovedBy', 'Conflicts', 'Builded', 'Action'];
     this.stageColumns = ['Order', 'Type', 'Action'];
     this.itemColumns = ['Order', 'Database', 'Table', 'Model', 'Info', 'Action'];
-    this.systemColumns = ['ServiceName', 'Branch', 'BranchUrl'];
-    this.restartColumns = ['AdapterType', 'ServiceName', 'ImageName', 'ImageTag'];
+    this.systemColumns = ['RepositoryName', 'MergeRequest', 'MergeRequestUrl'];
+    this.restartColumns = ['AdapterType', 'ServiceName'];
     this.modelsColumns = [];
-    this.RELEASES = [];
+    this.RELEASES = [];    
   }
 
   ngOnInit(): void {
@@ -220,6 +220,9 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   searchRelease(taskNumber: string) {
+    if (taskNumber.length == 0)
+      return;
+
     this.loading = true;
     this.releasesService.searchRelease(taskNumber)
       .then(releases => {
@@ -260,11 +263,12 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     });
 
     dialogRef.afterClosed().subscribe(result => {
-      if (result) {
+      if (result.Releases) {
         this.releasesService.joinReleases(result.Releases)
           .then(release => {
-            this.RELEASES.push(release);
-            this.dataSource.data = this.sortReleases(this.RELEASES);
+//            this.RELEASES.push(release);
+//            this.dataSource.data = this.sortReleases(this.RELEASES);
+              this.getAllReleases();
           })
           .catch(e => console.log(e))
           .finally(() => this.loading = false);
@@ -334,10 +338,11 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
 
   deleteRelease(release: Release) {
     this.loading = true;
-    this.releasesService.deleteRelease(release)
+    this.releasesService.deleteRelease(release.Id)
       .then(_ => {
-        this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.dataSource.data = this.sortReleases(this.RELEASES);
+//        this.RELEASES = this.RELEASES.filter(x => x != release);
+//        this.dataSource.data = this.sortReleases(this.RELEASES);
+        this.getAllReleases();
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -358,16 +363,48 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       .finally(() => this.loading = false);
   }
 
-  buildRelease(release: Release) {
+  // check is release ready to build
+  verifyRelease(release: Release) {
+    this.loading = true;
+    this.releasesService.isReleaseReadyToBuild(release)
+      .then(result => {                
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+        if (result.PipelineErrors?.length > 0) {
+          this.app.say("warn", `Release ID=${release.Id} is not ready.`)
+        }
+        else {
+          this.app.say("primary", `Release ID=${result.Id} is ready.`)
+        }
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
 
-    const dialogRef = this.dialog.open(PushDialogComponent, {
+  buildRelease(release: Release) {
+    this.loading = true;
+    release.inprogress = true;
+    this.releasesService.buildRelease(release, '')
+      .then(result => {
+        this.RELEASES = this.RELEASES.filter(x => x != release);
+        this.RELEASES.push(result);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
+        if (result.Version) {
+          this.app.say("primary", `Release ${result.Version} pushed.`)
+        }
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+
+ /*   const dialogRef = this.dialog.open(PushDialogComponent, {
       width: '35%',
       panelClass: 'dialog',
       data: {
         JiraTaskUrl: release.Jira
       }
     });
-
+    
     dialogRef.afterClosed().subscribe(success => {
       if (success) {
         const dialog = this.app.dialogue('Templates', 'not_started',
@@ -405,10 +442,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
           }
         });
       }
-
-    });
-
-
+    });*/
   }
 
   makeReleaseFile(release: Release) {
@@ -441,7 +475,6 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       this.modelsColumns = Object.keys(stageItem.Models[0]);
     }
   }
-
 
   expandStage(stage: StageType) {
     this.expandedStage = stage;
@@ -520,9 +553,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
         this.updateRelease(release);
       }
     });
-
   }
-
 
   deleteStage(release: Release, stage: StageType) {
     let stages = [...release.ReleaseData.Stages];
@@ -575,6 +606,9 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
 
   toCodeReview(release: Release) {
     release.State = release.State === 'DRAFT' ? 'CODE_REVIEW' : 'DRAFT';
+    if (release.State == 'DRAFT') {
+      release.Conflicts = null;
+    }
     this.updateRelease(release);
   }
 
@@ -662,7 +696,6 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
         this.updateRelease(release);
       }
     })
-
   }
 
   editRestart(release: Release, stage: RestartStage) {
@@ -692,16 +725,26 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     });
   }
 
+  showPipelineErrors(release: Release) {
+    this.app.dialogue('CodeMirror', 'launch', 'Release', 'Pipeline Errors', null, {
+      CodeMirror: JSON.stringify(release.PipelineErrors, null, 4),
+      Language: 'json',
+      width: '70%',
+      height: '70%',
+      Submit: 'OK'
+    });
+  }
+
   getScriptColor(name: string) {
     switch (name) {
       case 'observer':
-        return 'peru';
+        return '#FDEDB9';
       case 'auth':
-        return 'brown';
+        return '#E9C0BA';
       case 'backpay':
-        return '#1C5E2E';
+        return '#F0F3C8';
       case 'wfmconfig':
-        return '#07548e';
+        return '#CCDCEC';
       default:
         return 'none'
     }
@@ -712,7 +755,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       case 'SCRIPT':
         return '#569CD6';
       case 'STACK':
-        return 'darkslateblue';
+        return '#C6D8FF';
       case 'RESTART':
         return 'forestgreen';
 
@@ -726,11 +769,11 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
       case 'DRAFT':
         return '';
       case 'CODE_REVIEW':
-        return 'darkslateblue'
+        return '#BAE1FF'//'#C6D8FF'
       case 'APPROVED':
-        return '#195c874a'
+        return '#FFFADD'//'#195c874a'
       case 'RELEASED':
-        return '#19877c4a';
+        return '#C6F8E5'//'#19877c4a';
       default:
         return 'none'
     }
@@ -744,12 +787,12 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
         return release.State == "DRAFT";
       case 'RELEASE.CODE_REVIEW' :
         return release.State == "DRAFT" || release.State == "CODE_REVIEW";
-      case 'RELEASE.VIEW' :
-        return release.State == "APPROVED";
+      case 'RELEASE.STRUCTURE' :
+        return release.State == "APPROVED" && release.Builded;
       case 'RELEASE.LOCK' :
         return release.State == "CODE_REVIEW" && !release.Conflicts
       case 'RELEASE.UNLOCK' :
-        return release.State == "APPROVED";
+        return release.State == "APPROVED" || release.State == "BUILDING";
       case 'RELEASE.UP' :
         let up = this.RELEASES.some(x => x.State == "APPROVED" && x.Version > release.Version);
         return release.State == "APPROVED" && up;
@@ -758,9 +801,9 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
         return release.State == "APPROVED" && down;
       case 'RELEASE.JOIN' :
         return release.State == "RELEASED";
-      case 'RELEASE.PUSH' :
-        let push = this.RELEASES.some(x => x.State == "APPROVED" && x.Version < release.Version);
-        return release.State == "APPROVED" && !push;
+      case 'RELEASE.PUSH':
+        //let push = this.RELEASES.some(x => x.State == "APPROVED" && x.Version < release.Version);
+        return release.State == "APPROVED"; //&& !push;
       case 'RELEASE.GET_FILE' :
         return release.FileId != null;
       case 'RELEASE.MAKE_FILE' :
@@ -785,6 +828,4 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   getJiraTaskName(url: string) {
     return url.split(";").map(x => x.substring(x.length - 4));
   }
-
-
 }
