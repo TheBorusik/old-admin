@@ -86,11 +86,15 @@ export class EmailTemplatesComponent implements OnInit, AfterViewInit {
       ],
       [
         {
-          type: 'textarea',
+          type: 'monaco',
           label: 'Body',
           control: 'Body',
-          rows: 5
-        },
+          options: {
+            theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+            language: 'html',
+            readOnly: false
+          }
+        }
       ],
       [
         {
@@ -147,11 +151,15 @@ export class EmailTemplatesComponent implements OnInit, AfterViewInit {
       ],
       [
         {
-          type: 'textarea',
+          type: 'monaco',
           label: 'Body',
           control: 'Body',
-          rows: 5
-        },
+          options: {
+            theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
+            language: 'html',
+            readOnly: false
+          }
+        }
       ],
       [
         {
