@@ -49,7 +49,7 @@ import {BillingComponent} from './_components/root/finance/billing/billing.compo
 import {
   PaymentRoutesDetailComponent
 } from './_components/root/gateway/payment-routes/payment-routes-detail/payment-routes-detail.component';
-import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
+import {PaymentFormsComponent} from './_components/root/gateway/payment-forms/payment-forms.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {ReleasesComponent} from './_components/root/system/releases/releases.component';
@@ -143,7 +143,7 @@ const routes: Routes = [
             path: 'payment_links', component: PaymentLinksComponent
           },
           {
-            path: 'checkout_pages', component: CheckoutPagesComponent,
+            path: 'payment_forms', component: PaymentFormsComponent,
           },
           {
             path: 'fraud', component: FraudComponent,

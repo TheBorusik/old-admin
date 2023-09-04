@@ -203,13 +203,13 @@
         <mat-icon>link</mat-icon>
         <span *ngIf="!app.collapsedMenu">Links</span>
       </button>
-      <button (click)="navigation('home/gateway/checkout_pages', 'gateway', 'checkout_pages')"
+      <button (click)="navigation('home/gateway/payment_forms', 'gateway', 'payment_forms')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(916)"
-              [class.active]="app.MenuActiveItem === 'checkout_pages'" color="accent"
+              [class.active]="app.MenuActiveItem === 'payment_forms'" color="accent"
               mat-flat-button>
-        <span *ngIf="app.MenuActiveItem === 'checkout_pages'" class="marker"></span>
+        <span *ngIf="app.MenuActiveItem === 'payment_forms'" class="marker"></span>
         <mat-icon>web</mat-icon>
-        <span *ngIf="!app.collapsedMenu">Checkout Pages</span>
+        <span *ngIf="!app.collapsedMenu">Payment Forms</span>
       </button>
       <button (click)="navigation('/home/gateway/fraud', 'gateway', 'fraud')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(495)"

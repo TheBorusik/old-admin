@@ -101,7 +101,7 @@ import {CloneFeeDialogComponent} from './_components/root/finance/fees/clone-fee
 import {PaymentMethodTypesComponent} from './_components/root/references/payment-method-types/payment-method-types.component';
 import {BillingComponent} from './_components/root/finance/billing/billing.component';
 import {GateTransactionsComponent} from './_components/root/gateway/transactions/gate-transactions/gate-transactions.component';
-import {CheckoutPagesComponent} from './_components/root/gateway/checkout-pages/checkout-pages.component';
+import {PaymentFormsComponent} from './_components/root/gateway/payment-forms/payment-forms.component';
 import {PaymentLinksComponent} from './_components/root/gateway/payment-links/payment-links.component';
 import {IndicatorsComponent} from './_components/root/system/indicators/indicators.component';
 import {MatProgressBarModule} from '@angular/material/progress-bar';
@@ -190,7 +190,7 @@ import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.com
     PaymentMethodTypesComponent,
     BillingComponent,
     GateTransactionsComponent,
-    CheckoutPagesComponent,
+    PaymentFormsComponent,
     PaymentLinksComponent,
     IndicatorsComponent,
     CatalogsComponent,
