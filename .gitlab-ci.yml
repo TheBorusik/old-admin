@@ -1,5 +1,5 @@
 include:
-  - project: 'bro/sal3/tools/deployupdate'
+  - project: 'bro/sal3/tools/deploy'
     file: '/templates/dev-nodejs-pipeline.yml'
 
 variables:
