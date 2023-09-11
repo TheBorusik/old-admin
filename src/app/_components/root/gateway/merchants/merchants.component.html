@@ -77,6 +77,13 @@
             matTooltipClass="full-content-tooltip primary-tooltip"
             matTooltipPosition="left"> {{merchant['Name']}} </td>
       </ng-container>
+      <!-- Company Column -->
+      <ng-container matColumnDef="Company">
+        <th *matHeaderCellDef mat-header-cell>Company name</th>
+        <td *matCellDef="let merchant" mat-cell matTooltip="{{merchant['Company']}}"
+            matTooltipClass="full-content-tooltip primary-tooltip"
+            matTooltipPosition="left"> {{merchant['Company']}} </td>
+      </ng-container>
       <!-- Phone Column -->
       <ng-container matColumnDef="Phone">
         <th *matHeaderCellDef mat-header-cell>Phone</th>
