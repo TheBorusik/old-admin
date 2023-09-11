@@ -31,7 +31,6 @@ import {WebSocketService} from '../../../../_services/web-socket/web-socket.serv
 import {Currency, ReferencesService, Type} from '../../../../_services/references/references.service';
 import {MatSort} from '@angular/material/sort';
 import {EventTypes} from '../../../../_services/web-socket/socket-model';
-import {map, startWith} from 'rxjs/operators';
 
 @Component({
   selector: 'app-merchants',
@@ -47,14 +46,13 @@ import {map, startWith} from 'rxjs/operators';
   ],
 })
 export class MerchantsComponent implements OnInit, OnDestroy {
-  ClickListen;
   eventSub: SubscriptionLike;
 
   menuTopLeftPosition = {x: '0', y: '0'};
   RightClickListen;
 
   MERCHANTS: Merchant[] = [];
-  displayedColumns = ['Id', 'Name', 'Phone', 'Email', 'Action'];
+  displayedColumns = ['Id', 'Name', 'Company', 'Phone', 'Email', 'Action'];
   ticketColumns = ['Id', 'Website', 'Reason', 'Created', 'Status', 'Action'];
   websiteColumns = ['AuthId', 'Name', 'SuccessUrl', 'FailedUrl', 'Action'];
   methodColumns = ['Id', 'PermissionId', 'ApiUrl', 'Method', 'PaymentMethod', 'Operation', 'Action'];
@@ -172,7 +170,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
   @ViewChild(MatSort) sort: MatSort;
 
   constructor(private formBuilder: FormBuilder, public dialog: MatDialog, public app: AppService, public admin: AdminAreaService, private references: ReferencesService,
-              private auth: AuthAdapterService, public authAdapter: AuthAdapterService, private ws: WebSocketService) {
+              private auth: AuthAdapterService, private ws: WebSocketService) {
     this.app.MenuActive = 'gateway';
     this.app.MenuActiveItem = 'merchants';
     this.app.getStorage('MerchantPageSize').then(result => {
