@@ -1335,7 +1335,7 @@
                 </div>
               </mat-expansion-panel>
               <!-- endregion -->
-              <!-- region checkout-->
+              <!-- region payment forms-->
               <mat-expansion-panel #checkout (afterExpand)="getAllCheckoutPage(expandedMerchant.Id)"
                                    [class.collapsed]="!checkout.expanded"
                                    [expanded]="false">
@@ -1344,11 +1344,11 @@
                     <mat-icon
                       [style]="checkout.expanded? 'transform: rotate(270deg)' : ''">{{checkout.expanded ? 'reply' : 'web'}}</mat-icon>
                     <span>
-                      Checkout Pages
+                      Payment Forms
                     </span>
                   </mat-panel-title>
                   <mat-panel-description>
-                    Checkout Pages for Merchant
+                    Payment Forms for Merchant
                     <span class="delimiter"></span>
                     <button (click)="$event.stopPropagation(); addCheckoutPage(expandedMerchant.Id);" color="accent"
                             mat-flat-button
@@ -1360,7 +1360,7 @@
                 </mat-expansion-panel-header>
                 <div *ngIf="checkout.expanded" class="tab-action" style="width: 100%">
                   <mat-form-field appearance="fill" class="field" color="accent">
-                    <mat-label>Search Checkout Page</mat-label>
+                    <mat-label>Search Payment Form</mat-label>
                     <mat-icon matPrefix>search</mat-icon>
                     <input #searchCheckout
                            (keyup)="applyCheckoutFilter($event)"
@@ -1380,7 +1380,7 @@
                   <table [dataSource]="expandedMerchant.CheckoutSource" mat-table>
                     <!-- Name Column -->
                     <ng-container matColumnDef="Name">
-                      <th *matHeaderCellDef mat-header-cell>Checkout Name</th>
+                      <th *matHeaderCellDef mat-header-cell>Payment Form Name</th>
                       <td *matCellDef="let checkout" mat-cell>
                         <div style="display: flex; margin-left: 10px; user-select: text">
                           <mat-icon

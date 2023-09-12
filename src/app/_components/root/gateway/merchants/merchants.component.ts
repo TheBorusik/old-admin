@@ -1932,7 +1932,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   // endregion
 
-  // region Checkout Page
+  // region Payment Form
   getAllCheckoutPage(MercId: number) {
     this.admin.getAllCheckoutPage(MercId).then(result => {
       result.sort((a, b) => {
@@ -1959,7 +1959,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
       const dialog = this.app.dialogue('Templates', 'add_circle',
-        'Add Checkout Page', null, null, {
+        'Add Payment Form', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Create'
@@ -2068,7 +2068,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
       const dialog = this.app.dialogue('Templates', 'edit_note',
-        'Edit Checkout Page', null, null, {
+        'Edit Payment Form', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Save'
@@ -2277,7 +2277,7 @@ export class MerchantsComponent implements OnInit, OnDestroy {
 
   deleteCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete a Checkout Page "${CheckoutPage.Id} - ${CheckoutPage.Name}" ?`, null,
+      `Do you want to delete a Payment Form "${CheckoutPage.Id} - ${CheckoutPage.Name}" ?`, null,
       null, {
         width: '40%',
         Theme: 'warn',

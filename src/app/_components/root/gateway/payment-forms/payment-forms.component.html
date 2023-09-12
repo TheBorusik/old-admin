@@ -1,12 +1,12 @@
 <div class="route-component">
   <div class="component-action">
-    <h1 class="component-title">Payment Gateway - Checkout Pages</h1>
+    <h1 class="component-title">Payment Gateway - Payment Forms</h1>
     <span class="delimiter"></span>
     <button (click)="addCheckoutPage(this.MerchantFilter.value.MercId)" [disabled]="MerchantFilter.invalid"
             color="accent"
             mat-flat-button style="margin: 0 5px;">
       <mat-icon>receipt</mat-icon>
-      New Checkout Page
+      New Payment Form
     </button>
   </div>
 
@@ -14,9 +14,17 @@
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
     <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
-      <mat-select (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)" formControlName="MercId">
-        <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
-          - {{merchant.Name}}</mat-option>
+      <mat-select (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)"
+                  (closed)="search.value=''" (opened)="search.focus()" formControlName="MercId">
+        <mat-form-field (keydown)="$event.stopPropagation()" style="padding: 5px 10px; width: 100%;">
+          <input #search matInput placeholder="Search merchant" type="text">
+          <button (click)="search.value=''" *ngIf="search.value" aria-label="Clear" mat-icon-button matSuffix>
+            <mat-icon>close</mat-icon>
+          </button>
+        </mat-form-field>
+        <mat-option *ngFor="let merchant of (Merchants | search : ['Id', 'Name'] : search.value)" [value]="merchant.Id">
+          {{merchant.Id}} - {{merchant.Name}}
+        </mat-option>
       </mat-select>
       <mat-error *ngIf="MerchantFilter.get('MercId').hasError('required')">
         Field is <strong>required</strong>
@@ -46,7 +54,7 @@
     <table #sort="matSort" [dataSource]="dataSource" mat-table matSort multiTemplateDataRows>
       <!-- Name Column -->
       <ng-container matColumnDef="Name">
-        <th *matHeaderCellDef mat-header-cell>Checkout Name</th>
+        <th *matHeaderCellDef mat-header-cell>Payment Form Name</th>
         <td *matCellDef="let checkout" mat-cell>
           <div style="display: flex; margin-left: 10px; user-select: text">
             <mat-icon style="margin-right: 10px">web</mat-icon>

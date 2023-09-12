@@ -6,11 +6,11 @@ import {MatPaginator} from '@angular/material/paginator';
 import {AppService} from '../../../../_services/app/app.service';
 
 @Component({
-  selector: 'app-checkout-pages',
-  templateUrl: './checkout-pages.component.html',
-  styleUrls: ['./checkout-pages.component.scss']
+  selector: 'app-payment-forms',
+  templateUrl: './payment-forms.component.html',
+  styleUrls: ['./payment-forms.component.scss']
 })
-export class CheckoutPagesComponent implements AfterViewInit {
+export class PaymentFormsComponent implements AfterViewInit {
   displayedColumns = ['Name', 'Website', 'PaymentMethods', 'Action'];
   dataSource = new MatTableDataSource<CheckoutPage>([]);
   Merchants: Merchant[];
@@ -26,7 +26,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
 
   constructor(public app: AppService, public admin: AdminAreaService, private formBuilder: FormBuilder) {
     this.app.MenuActive = 'gateway';
-    this.app.MenuActiveItem = 'checkout_pages';
+    this.app.MenuActiveItem = 'payment_forms';
     this.app.getStorage('CheckoutPageSize').then(result => {
       this.checkoutPageSize = result ? Number(result) : 5;
     });
@@ -41,7 +41,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
   }
 
   ngAfterViewInit() {
-    this.app.navigate('home/gateway/checkout_pages');
+    this.app.navigate('home/gateway/payment_forms');
     const interval = setInterval(() => {
       if (this.app.Authorized) {
         this.getReferences();
@@ -76,7 +76,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
       const dialog = this.app.dialogue('Templates', 'add_circle',
-        'Add Checkout Page', null, null, {
+        'Add Payment Form', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Create'
@@ -185,7 +185,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
       const dialog = this.app.dialogue('Templates', 'edit_note',
-        'Edit Checkout Page', null, null, {
+        'Edit Payment Form', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Save'
@@ -374,7 +374,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
     this.admin.getRelatedDataCheckoutPage(MercId).then(result => {
       this.CheckoutData = result;
       const dialog = this.app.dialogue('Templates', 'copy_all',
-        'Copy Checkout Page', null, null, {
+        'Copy Payment Form', null, null, {
           width: '40%',
           Theme: 'accent',
           Submit: 'Copy'
@@ -480,7 +480,7 @@ export class CheckoutPagesComponent implements AfterViewInit {
 
   deleteCheckoutPage(MercId: number, CheckoutPage: CheckoutPage) {
     const dialog = this.app.dialogue('Templates', 'delete_forever',
-      `Do you want to delete a Checkout Page "${CheckoutPage.Id} - ${CheckoutPage.Name}" ?`, null,
+      `Do you want to delete a Payment Form "${CheckoutPage.Id} - ${CheckoutPage.Name}" ?`, null,
       null, {
         width: '40%',
         Theme: 'warn',
