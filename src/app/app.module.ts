@@ -122,6 +122,7 @@ import { AddSystemDialogComponent } from './_components/root/system/releases.nex
 import { PushDialogComponent } from './_components/root/system/releases.next/push-dialog/push-dialog.component';
 import {EmailTemplatesComponent} from "./_components/root/gateway/email-templates/email-templates.component";
 import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
+import {SearchPipe} from "./pipes/search.pipe";
 
 @NgModule({
   declarations: [
@@ -210,6 +211,7 @@ import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.com
     PushDialogComponent,
     EmailTemplatesComponent,
     BinListComponent,
+    SearchPipe,
   ],
   imports: [
     BrowserModule,
