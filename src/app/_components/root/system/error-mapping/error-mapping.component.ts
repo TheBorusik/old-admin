@@ -153,11 +153,7 @@ export class ErrorMappingComponent implements OnInit {
       });
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        map.Patterns = map.Patterns.filter(x => x != pattern).reduce((arr, current, index) => {
-          current.Priority = index + 1;
-          arr.push(current);
-          return arr;
-        }, []);
+        map.Patterns = map.Patterns.filter(x => x != pattern);
         this.references.upsertGateErrorMapping(map)
           .then(() => {
             this.getGateErrorMapping();
@@ -287,6 +283,12 @@ export class ErrorMappingComponent implements OnInit {
       dialog.componentInstance.FormGroup.get('Message').setValue(map.Message);
       dialog.componentInstance.FormGroup.get('MapMessage').setValue(map.MapMessage);
     });
+    dialog.componentInstance.FormGroup.get('Priority').valueChanges.subscribe(value => {
+      const priorities = map.Patterns.filter(x => x != pattern).map(pattern => pattern.Priority);
+      if (priorities.includes(value)) {
+        dialog.componentInstance.FormGroup.get('Priority').setErrors({invalid: 'This priority already exists'})
+      }
+    });
     dialog.componentInstance.FormFields = [
       [
         {
@@ -327,28 +329,10 @@ export class ErrorMappingComponent implements OnInit {
     ];
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
-        let patterns = map.Patterns
         let newPattern = dialog.componentInstance.FormGroup.value;
-        if (pattern) {
-          patterns = patterns.filter(x => x != pattern);
-        }
-
-        patterns = patterns.sort((a, b) => a.Priority - b.Priority).reduce((result, current) => {
-          if (result.last.Priority == current.Priority) {
-            current.Priority = current.Priority + 1;
-            return {arr: [...result.arr, current], last: current}
-          } else {
-            return {arr: [...result.arr, current], last: result.last}
-          }
-        }, {arr: [], last: {Priority: newPattern.Priority}}).arr
-
+        let patterns = map.Patterns.filter(x => x != pattern);
         patterns.push(newPattern);
-
-        map.Patterns = patterns.sort((a, b) => a.Priority - b.Priority).reduce((arr, current, index) => {
-          current.Priority = index + 1;
-          arr.push(current);
-          return arr;
-        }, []);
+        map.Patterns = patterns;
 
         this.references.upsertGateErrorMapping(map)
           .then(() => {
@@ -450,6 +434,7 @@ export class ErrorMappingComponent implements OnInit {
           GateCode: dialog.componentInstance.FormGroup.get('GateCode').value,
           Message: dialog.componentInstance.FormGroup.get('Message').value,
           ClientMessage: dialog.componentInstance.FormGroup.get('ClientMessage').value,
+          Patterns: map?.Patterns
         } as ErrorMapping;
         this.references.upsertGateErrorMapping(ErrorMap)
           .then(() => {
