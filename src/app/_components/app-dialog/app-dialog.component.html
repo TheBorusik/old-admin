@@ -1465,26 +1465,6 @@
         {{SystemOperator.get('Phone').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field (click)="validation()" *ngIf="!additional['edit']" class="field"
-                    color="accent">
-      <mat-label>Password</mat-label>
-      <input (keyup)="validation()"
-             (paste)="validation()"
-             autocapitalize="off"
-             autocomplete="off"
-             formControlName="Password"
-             id="OperatorPassword"
-             matInput
-             pattern="^(?=.*[a-z]+)(?=.*[A-Z]+)(?=.*[!@#$%^&*]*)(?=.*[0-9]+).{8,32}$">
-      <mat-error *ngIf="SystemOperator.get('Password').hasError('required')">
-        Field is <strong>required</strong>
-      </mat-error>
-      <mat-error *ngIf="SystemOperator.get('Password').hasError('invalid')">
-        {{SystemOperator.get('Password').errors['invalid']}}
-      </mat-error>
-    </mat-form-field>
-  </div>
-  <div class="field-container">
     <mat-form-field *ngIf="!additional['edit']" appearance="standard" class="field"
                     color="accent">
       <mat-label>Role</mat-label>
