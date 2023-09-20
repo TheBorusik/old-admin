@@ -374,7 +374,6 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           Name: ['', Validators.required],
           Phone: [''],
           Email: ['', Validators.required],
-          Password: this.additional['edit'] ? [''] : ['', Validators.required],
           IgnoreGrantOptions: [false],
           IgnoreOwner: [false],
           RoleId: [458]
