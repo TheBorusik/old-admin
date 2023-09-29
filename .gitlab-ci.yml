@@ -5,3 +5,4 @@ include:
 variables:
   IMAGE_NAME: 'bro-admin'
   APP_VERSION: '3.1'
+  NODE_VERSION: '16.13.1'
