@@ -106,9 +106,11 @@ export class WebSocketService {
                   }, 100);
                 }
               }
-              this.app.pingInterval = setInterval(() => {
-                this.ping();
-              }, 5000);
+              this.app.pingWorker = new Worker(new URL('../../app.worker', import.meta.url));
+              this.app.pingWorker.onmessage = ({ data }) => {
+                if (data === 'ping') this.ping();
+              };
+              this.app.pingWorker.postMessage('setPingInterval');
               auth.unsubscribe();
             }
           });
@@ -146,9 +148,11 @@ export class WebSocketService {
                   this.app.navigate('/home');
                 }
               }
-              this.app.pingInterval = setInterval(() => {
-                this.ping();
-              }, 5000);
+              this.app.pingWorker = new Worker(new URL('../../app.worker', import.meta.url));
+              this.app.pingWorker.onmessage = ({ data }) => {
+                if (data === 'ping') this.ping();
+              };
+              this.app.pingWorker.postMessage('setPingInterval');
               reAuth.unsubscribe();
             }
           });
