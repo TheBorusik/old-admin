@@ -470,7 +470,7 @@ export class AppService implements OnDestroy {
   // Показать сообщение во всплывающем окне
   say(type?: string, message?: string, time?: number, vPos?: any, hPos?: any, action?: string) {
     if (!time) {
-      time = 3;
+      time = 5;
     }
     if (!vPos) {
       vPos = 'top';

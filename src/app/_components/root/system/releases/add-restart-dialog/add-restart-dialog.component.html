@@ -35,46 +35,6 @@
           {{model['ServiceName'] ? model['ServiceName'] : '------'}}
         </td>
       </ng-container>
-      <!-- ImageName Column -->
-      <ng-container matColumnDef="ImageName">
-        <th *matHeaderCellDef mat-header-cell>ImageName</th>
-        <td *matCellDef="let model" mat-cell
-            [style.background]="model['ImageNameDraft'] && model['ImageName']!=model['ImageNameDraft'] ? 'brown' : 'none'">
-          <input matInput [value]="model['ImageName']" (input)="model['ImageNameDraft'] = $event.target.value">
-        </td>
-      </ng-container>
-      <!-- LastImageTag Column -->
-      <ng-container matColumnDef="LastImageTag">
-        <th *matHeaderCellDef mat-header-cell>LastImageTag</th>
-        <td *matCellDef="let model" mat-cell>
-          {{model['LastImageTag']}}
-        </td>
-      </ng-container>
-      <!-- ImageTag Column -->
-      <ng-container matColumnDef="ImageTag">
-        <th *matHeaderCellDef mat-header-cell>ImageTag</th>
-        <td *matCellDef="let model" mat-cell style="display: flex; flex-direction: column;width: 100px"
-            [style.background]="model['ImageTag']>model['ImageTags'][0] ? 'brown' : 'none'">
-          <div style="display: flex;height:49px">
-            <mat-select *ngIf="!disabledCheckbox.checked" [panelClass]="'full-select-options'" [value]="model['ImageTag']"
-                        (selectionChange)="model['ImageTag']=$event.value" style="width: 50px">
-              <mat-option
-                *ngFor="let option of model['ImageTags']"
-                [value]="option">
-                {{option}}
-              </mat-option>
-            </mat-select>
-
-            <mat-form-field style="width: 40px" class="field" color="accent" *ngIf="disabledCheckbox.checked">
-              <input matInput type="number" [(ngModel)]="model['ImageTag']" name="ImageTag">
-            </mat-form-field>
-            <span *ngIf="model['ImageTags'].length>1 && !data.Release['IsBlocked']"
-                  style="align-self: center;margin-left: 10px;color:#ffc107">+{{ model['ImageTags'].length - 1}}</span>
-            <mat-checkbox [checked]="model['ImageTag'] > model['ImageTags'][model['ImageTags'].length-1] || model['ImageTag'] < model['ImageTags'][0]" style="margin-left: 10px; align-self: center;" #disabledCheckbox (change)="!disabledCheckbox.checked ? model['ImageTag']=model['ImageTags'][0] : model['ImageTag']"></mat-checkbox>
-
-          </div>
-        </td>
-      </ng-container>
       <!-- Action -->
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="width: 50px"></th>
@@ -156,13 +116,13 @@
 
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="cancel-button" mat-button [mat-dialog-close]="false">Cancel</button>
 
     <button class="create-button" mat-button
             [disabled]="!selectionAdapters.hasValue() && !selectionApplications.hasValue()"
             [matBadge]="selectionAdapters.selected.length+selectionApplications.selected.length"
             matBadgePosition="before"
-            type="submit"            >
+            type="submit">
       Add
     </button>
   </div>

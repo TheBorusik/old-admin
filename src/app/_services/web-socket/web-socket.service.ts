@@ -50,11 +50,11 @@ export class WebSocketService {
     });
   }
 
-  Command(Type, Payload, noLoader?: boolean, TTL?: string): Promise<any> {
+  Command(Type, Payload, noLoader?: boolean, ttl?: string): Promise<any> {
     const Command = new Request();
     Command.CorrelationId = `${Type}_${(Math.random() * (999)).toString()}`;
     Command.Payload.Type = Type;
-    Command.TTL = TTL;
+    Command.TTL = ttl;
     Command.Payload.Payload = Payload;
     this.sendMessage(Command, true, noLoader);
     return new Promise<any>((resolve, reject) => {

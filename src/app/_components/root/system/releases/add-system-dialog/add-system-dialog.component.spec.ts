@@ -1,6 +1,6 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
+import {ComponentFixture, TestBed} from '@angular/core/testing';
 
-import { AddSystemDialogComponent } from './add-system-dialog.component';
+import {AddSystemDialogComponent} from './add-system-dialog.component';
 
 describe('AddSystemDialogComponent', () => {
   let component: AddSystemDialogComponent;
@@ -8,9 +8,9 @@ describe('AddSystemDialogComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      declarations: [ AddSystemDialogComponent ]
+      declarations: [AddSystemDialogComponent]
     })
-    .compileComponents();
+      .compileComponents();
 
     fixture = TestBed.createComponent(AddSystemDialogComponent);
     component = fixture.componentInstance;

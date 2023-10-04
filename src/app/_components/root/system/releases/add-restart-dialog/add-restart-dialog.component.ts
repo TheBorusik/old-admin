@@ -1,30 +1,31 @@
 import {Component, Inject, OnInit} from '@angular/core';
 import {MatTableDataSource} from "@angular/material/table";
-import {AdapterInfo, AdminAreaService} from "../../../../../_services/admin-area/admin-area.service";
+import {AdapterInfo} from "../../../../../_services/admin-area/admin-area.service";
 import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../_services/app/app.service";
-import {Release} from "../releases.next.component";
+import {Release} from "../releases.component";
 import {ReleasesService} from "../../../../../_services/releases/releases.service";
 import {SelectionModel} from "@angular/cdk/collections";
 
+
 @Component({
-  selector: 'app-add-system-dialog',
-  templateUrl: './add-system-dialog.component.html',
-  styleUrls: ['./add-system-dialog.component.scss']
+  selector: 'app-add-restart-dialog',
+  templateUrl: './add-restart-dialog.component.html',
+  styleUrls: ['./add-restart-dialog.component.scss']
 })
-export class AddSystemDialogComponent implements OnInit {
+export class AddRestartDialogComponent implements OnInit {
   public pending: boolean;
   AdaptersSource: MatTableDataSource<AdapterInfo>
   ApplicationsSource: MatTableDataSource<AdapterInfo>
 
-  dataColumns = ['select', 'AdapterType', 'ServiceName', 'ImageName', 'LastImageTag', 'ImageTag'];
+  dataColumns = ['select', 'AdapterType', 'ServiceName'];
 
   selectionAdapters: SelectionModel<any>;
   selectionApplications: SelectionModel<any>;
   showOnlySelectedAdapters: boolean;
   showOnlySelectedApplications: boolean;
 
-  constructor(public dialogRef: MatDialogRef<AddSystemDialogComponent>,
+  constructor(public dialogRef: MatDialogRef<AddRestartDialogComponent>,
               public app: AppService,
               public releaseService: ReleasesService,
               @Inject(MAT_DIALOG_DATA)
@@ -54,7 +55,7 @@ export class AddSystemDialogComponent implements OnInit {
 
   ngOnInit(): void {
     this.pending = true;
-    this.releaseService.getSystem(this.data.Adapters, this.data.Applications)
+    this.releaseService.getServices()
       .then(result => {
         this.data.Adapters.forEach(selected => {
           const model = result.Adapters.filter(x => x.ServiceName == selected.ServiceName);
@@ -72,8 +73,8 @@ export class AddSystemDialogComponent implements OnInit {
 
   onSubmit() {
     this.dialogRef.close({
-      Adapters: this.selectionAdapters.selected,
-      Applications: this.selectionApplications.selected
+      Adapters: [...this.selectionAdapters.selected],
+      Applications: [...this.selectionApplications.selected]
     });
   }
 
@@ -90,6 +91,7 @@ export class AddSystemDialogComponent implements OnInit {
     }
     selection.select(...datasource.filteredData);
   }
+
   checkboxLabel(datasource: MatTableDataSource<any>, selection: SelectionModel<any>, row?: any): string {
     if (!row) {
       return `${this.isAllSelected(datasource, selection) ? 'deselect' : 'select'} all`;
