@@ -129,7 +129,6 @@ export class UsersComponent implements OnInit, AfterViewInit {
             Name: dialog.componentInstance.SystemOperator.get('Name').value,
             Email: dialog.componentInstance.SystemOperator.get('Email').value,
             PhoneNumber: dialog.componentInstance.tfa ? dialog.componentInstance.SystemOperator.get('Phone').value : null,
-            Password: dialog.componentInstance.SystemOperator.get('Password').value,
             RoleId: dialog.componentInstance.SystemOperator.get('RoleId').value,
             AdditionalData: JSON.parse(dialog.componentInstance.AdditionalData)
           };
