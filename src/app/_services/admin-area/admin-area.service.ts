@@ -1084,6 +1084,7 @@ export interface AdapterInfo {
   ServiceName: string;
   ImageName: string;
   ImageTag: string;
+  Build: string;
 }
 
 export interface Release {

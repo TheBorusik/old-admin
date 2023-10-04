@@ -1,0 +1,48 @@
+.spinner {
+  width: 100px;
+  height: 100px;
+  position: absolute;
+  left: 47%;
+  bottom: 47%;
+}
+
+.tab-body-class {
+  height: 100px;
+}
+
+.form {
+  display: grid;
+  grid-template-rows: min-content  1fr min-content;
+  height: 85vh;
+}
+
+.table-wrapper {
+  max-height: 68vh;
+  overflow: auto;
+}
+
+.tab-wrapper {
+  max-height: 50vh;
+}
+
+:host ::ng-deep .mat-badge-content {
+  position: relative;
+  left: unset !important;
+  top: unset !important;
+}
+
+.create-button {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  grid-column-gap: 10px;
+}
+
+.branch {
+  display: grid;
+  grid-template-columns: min-content 1fr;
+}
+
+.jira-ticket-number{
+    padding-right: 5px;
+}

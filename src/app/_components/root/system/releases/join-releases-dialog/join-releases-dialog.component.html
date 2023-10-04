@@ -1,0 +1,90 @@
+<form (ngSubmit)="onSubmit()"
+      [ngClass]="{'form':true,'block': pending }"
+      class="form">
+  <h1 class="component-title">JOIN RELEASES</h1>
+
+  <div class="tab-wrapper">
+    <div class="table-wrapper">
+      <table [dataSource]="dataSource" mat-table style="width: 100%">
+        <!-- Checkbox Column -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef style="width: 20px">
+            <mat-checkbox (change)=" toggleAllRows() "
+                          [checked]="selection.hasValue() && isAllSelected()"
+                          [indeterminate]="selection.hasValue() && !isAllSelected()"
+                          [aria-label]="checkboxLabel()">
+            </mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let release" style="width: 20px">
+            <mat-checkbox (click)="$event.stopPropagation()"
+                          (change)="$event ? selection.toggle(release) : null"
+                          [checked]="selection.isSelected(release)"
+                          [aria-label]="checkboxLabel(release)">
+            </mat-checkbox>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Id">
+          <th *matHeaderCellDef mat-header-cell style="width: 60px">Id</th>
+          <td *matCellDef="let release" mat-cell>
+            <div style="display: flex; margin-left: 10px; user-select: text">
+              {{release['Id']}}
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="State">
+          <th *matHeaderCellDef mat-header-cell style="width: 150px">State</th>
+          <td *matCellDef="let release" mat-cell>
+            {{release['State'] }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Version">
+          <th *matHeaderCellDef mat-header-cell style="width: 100px">Version</th>
+          <td *matCellDef="let release" mat-cell>
+            {{release['Version']}}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Jira">
+          <th *matHeaderCellDef mat-header-cell style="width: 250px">Jira</th>
+          <td *matCellDef="let release" mat-cell
+              style="width: 250px;">
+            <a *ngFor="let jira of getJiraTaskName(release['Jira'])"
+               href="https://jira.tlzdevstage.com/browse/BROPAY-{{jira}}" target="_blank"
+               (click)="$event.stopPropagation()"
+               class="jira-ticket-number"
+               rel="noopener noreferrer">{{jira}}</a>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="CreatedBy">
+          <th *matHeaderCellDef mat-header-cell style="width: 100px">CreatedBy</th>
+          <td *matCellDef="let release" mat-cell>
+            {{release['CreatedBy']}}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="ApprovedBy">
+          <th *matHeaderCellDef mat-header-cell style="width: 100px">ApprovedBy</th>
+          <td *matCellDef="let release" mat-cell>
+            {{release['ApprovedBy']}}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="Action">
+          <th *matHeaderCellDef mat-header-cell style="width: 100px">Action</th>
+          <td *matCellDef="let release" mat-cell>
+          </td>
+        </ng-container>
+        <tr *matHeaderRowDef="dataColumns;sticky:true" mat-header-row></tr>
+        <tr *matRowDef="let release; columns: dataColumns;" mat-row (click)="selection.toggle(release)"
+            style="cursor: pointer"
+        ></tr>
+      </table>
+    </div>
+  </div>
+
+  <div *ngIf="!pending" class="form-action">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close="true">Cancel</button>
+    <button class="create-button" mat-button type="submit" [disabled]="selection.selected.length<=1">Join</button>
+  </div>
+
+  <mat-spinner *ngIf="pending" class="spinner"></mat-spinner>
+
+</form>
