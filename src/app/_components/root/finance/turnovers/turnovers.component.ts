@@ -53,8 +53,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
   FilterForm: FormGroup;
   TurnOversSource = new MatTableDataSource<any>();
 
-  // TurnOverColumns = ['Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee', 'CreatedDate', 'Merchant', 'Website', 'Provider', 'Terminal', 'Operation', 'Currency', 'Status'];
-  TurnOverColumns = ['CreatedDate', 'Merchant', 'Website', 'Provider', 'Terminal', 'Operation', 'PaymentMethod', 'Currency', 'Status', 'Count', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
+  TurnOverColumns = ['CreatedDate', 'Merchant', 'Website', 'Provider', 'Terminal', 'Operation', 'PaymentMethod', 'Currency', 'Status', 'Count', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'ToolzoFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
   SummaryColumns = ['Count', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
   SummaryHeaderColumns = ['Summary', 'SummaryCount', 'SummaryAmount', 'SummaryTotalFee', 'SummaryPayerFee', 'SummaryAcquirerFee', 'SummaryAgentFee', 'SummaryGateFee', 'SummaryDeclineFee', 'SummaryMerchantFee', 'SummaryProcessingFee', 'SummaryChargebackFee', 'SummaryRollingReserveFee'];
   RelatedData: any;
@@ -355,6 +354,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
         PayerFee: x['PayerFee'],
         AcquirerFee: x['AcquirerFee'],
         AgentFee: x['AgentFee'],
+        ToolzoFee: x['ToolzoFee'],
         GateFee: x['GateFee'],
         DeclineFee: x['DeclineFee'],
         MerchantFee: x['MerchantFee'],

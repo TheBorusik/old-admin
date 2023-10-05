@@ -424,6 +424,15 @@
           </div>
         </td>
       </ng-container>
+      <!-- ToolzoFee-->
+      <ng-container matColumnDef="ToolzoFee">
+        <th *matHeaderCellDef mat-header-cell><span>ToolzoFee</span></th>
+        <td *matCellDef="let row">
+          <div class="fee">
+            {{  formatAmount(row['ToolzoFee'])}}
+          </div>
+        </td>
+      </ng-container>
       <!-- GateFee-->
       <ng-container matColumnDef="GateFee">
         <th *matHeaderCellDef mat-header-cell><span>GateFee</span></th>
