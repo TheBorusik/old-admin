@@ -209,7 +209,7 @@ export class FeesComponent implements OnInit {
       .then(feeGroups => {
         this.expandedFeeMerchant = merchant;
         this.feeGroups = feeGroups;
-        this.feeGroupSource.data = this.feeGroups;
+        this.feeGroupSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
         this.feeGroupSource.filter = "";
         this.feeRates = [];
       })
@@ -218,11 +218,12 @@ export class FeesComponent implements OnInit {
   }
 
   expandFeeGroupMerchant(merchant: Merchant | null) {
+    console.log(merchant)
     if (!merchant) {
       this.expandedFeeMerchant = null;
       this.feeGroups = [];
       this.feeRates = [];
-      this.feeGroupSource.data = [];
+      this.feeGroupSource = new MatTableDataSource<FeeGroup>(this.feeGroups);
       this.feeGroupSource.filter = "";
     } else {
       this.getFeeGroups(merchant);
