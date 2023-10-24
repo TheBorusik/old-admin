@@ -94,23 +94,25 @@
     >
     </mat-paginator>
 
-    <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
-            [disabled]="selection.selected.length==0"
-            (click)="this.showScript()">
-      View Script
-    </button>
+    <div class="buttons">
+      <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
+              [disabled]="selection.selected.length==0"
+              (click)="this.showScript()">
+        View Script
+      </button>
 
-    <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
-            [disabled]="selection.selected.length==0"
-            [matBadge]="selection.selected.length" matBadgePosition="before"
-            (click)="this.addScript()">
-      Add
-    </button>
+      <button *ngIf="selectedTable!=customTable" class="create-button" mat-button
+              [disabled]="selection.selected.length==0"
+              [matBadge]="selection.selected.length" matBadgePosition="before"
+              (click)="this.addScript()">
+        Add
+      </button>
 
-    <button *ngIf="selectedTable==customTable" class="create-button" mat-button [disabled]="!customScript"
-            (click)="this.addCustomScript()">
-      Add Custom Script
-    </button>
+      <button *ngIf="selectedTable==customTable" class="create-button" mat-button [disabled]="!customScript"
+              (click)="this.addCustomScript()">
+        Add Custom Script
+      </button>
+    </div>
   </div>
 
 </div>

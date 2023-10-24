@@ -20,7 +20,7 @@
           <th *matHeaderCellDef mat-header-cell>Merge request</th>
           <td *matCellDef="let model" mat-cell>
             {{model['MergeRequest'] ? model['MergeRequest']['Name'] : '' }}
-            <button *ngIf="!model['MergeRequest']" (click)="$event.preventDefault();EditRepository(model)" mat-icon-button>
+            <button *ngIf="!model['MergeRequest']" (click)="$event.preventDefault(); EditRepository(model)" mat-icon-button>
               <mat-icon>edit</mat-icon>
             </button>
           </td>
@@ -40,14 +40,14 @@
         <tr *matRowDef="let release; columns: dataColumns;" mat-row style="cursor: pointer"></tr>
       </table>
       <div style="display: flex;justify-content: center; width: 100%;margin-top: 10px;">
-        <button (click)="$event.preventDefault();$event.stopPropagation();AddRepository()"
+        <button *ngIf="!pending"
+                (click)="$event.preventDefault(); $event.stopPropagation(); AddRepository()"
                 mat-icon-button
                 matTooltip="Add Repository"
                 matTooltipClass="full-content-tooltip warn-tooltip"
                 matTooltipPosition="above"
                 style="text-align: center"
-                [style.color]="'var(--bs-success)'"
-        >
+                [style.color]="'var(--bs-success)'">
           <mat-icon>playlist_add</mat-icon>
         </button>
       </div>

@@ -183,7 +183,7 @@ export class ReleasesService {
     this.ws.Command("AdminArea.Releases.Build", {
         Release: release,
         Message: message
-      }, false, "00:06:00"
+      }, false, "00:15:00"
     )
       .then(result => {
         resolve(result.Release)

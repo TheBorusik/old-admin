@@ -106,7 +106,7 @@ export class WebSocketService {
                   }, 100);
                 }
               }
-              this.app.pingWorker = new Worker(new URL('../../app.worker', import.meta.url));
+              this.app.pingWorker = new Worker(new URL('../../ping.worker', import.meta.url));
               this.app.pingWorker.onmessage = ({ data }) => {
                 if (data === 'ping') this.ping();
               };
@@ -148,7 +148,7 @@ export class WebSocketService {
                   this.app.navigate('/home');
                 }
               }
-              this.app.pingWorker = new Worker(new URL('../../app.worker', import.meta.url));
+              this.app.pingWorker = new Worker(new URL('../../ping.worker', import.meta.url));
               this.app.pingWorker.onmessage = ({ data }) => {
                 if (data === 'ping') this.ping();
               };

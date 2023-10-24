@@ -30,16 +30,27 @@
 }
 
 .infinity-rotate{
-    animation: spin 2s linear infinite;    
+  animation: spin 2s linear infinite;
 }
 
 @keyframes spin {
-    100% {transform: rotate(360deg)}
+  100% {
+    transform: rotate(360deg)
+  }
 }
 
 .element {
-    .mat-cell{    
-        color: gray;
-        padding-right: 10px !important;
-    }  
-} 
+  .mat-cell {
+    color: gray;
+    padding-right: 10px !important;
+  }
+}
+
+.build-timer {
+  width: 45px;
+  color: #FF0000;
+  font-weight: 700;
+  text-align: center;
+}
+
+
