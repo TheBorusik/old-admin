@@ -428,7 +428,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit, OnDestroy {
   }
 
   buildRelease(release: Release) {
-    //this.loading = true;
+    this.loading = true;
     release.stateForAnimation = 'BUILDING';
     setTimeout(() => {
       release.State = 'BUILDING';
