@@ -26,9 +26,14 @@
 }
 
 .footer-action {
-  display: grid;
-  grid-template-columns: 1fr  min-content min-content;
-  justify-items: center;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  .buttons {
+    display: flex;
+    gap: 10px;
+  }
 }
 
 :host ::ng-deep .mat-badge-content {

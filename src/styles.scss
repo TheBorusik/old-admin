@@ -1031,6 +1031,11 @@ $BroAdmin-dark: mat.define-dark-theme((
           }
         }
 
+        .mat-mdc-table.releases-table .mat-mdc-row {
+          color: var(--mat-table-header-headline-color);
+          backface-visibility: hidden;
+        }
+
         .mat-table {
           width: 100%;
           background: inherit;
@@ -1125,10 +1130,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
           .mat-column-Action:not(.mat-header-cell) {
             @include FlexBox(row, flex-end, center, nowrap);
-
-            .mat-icon-button {
-              margin: 0 5px 0 0;
-            }
+            gap: 5px;
 
             .mat-button-wrapper {
               @include FlexBox(row, center, center, wrap);

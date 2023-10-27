@@ -1,14 +1,13 @@
-import {AfterViewInit, Component, OnInit, ViewChild} from '@angular/core';
+import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
 import {AppService} from "../../../../_services/app/app.service";
 import {MatDialog} from "@angular/material/dialog";
 import {AddScriptDialogComponent} from "./add-script-dialog/add-script-dialog.component";
 import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
-import {animate, state, style, transition, trigger} from "@angular/animations";
+import {animate, animation, keyframes, state, style, transition, trigger, useAnimation} from "@angular/animations";
 import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
 import {AddSystemDialogComponent, Service} from "./add-system-dialog/add-system-dialog.component";
-import {PushDialogComponent} from "./push-dialog/push-dialog.component";
 import {AdminAreaService} from "../../../../_services/admin-area/admin-area.service";
 import {AddRestartDialogComponent} from "./add-restart-dialog/add-restart-dialog.component";
 import {JoinReleasesDialogComponent} from "./join-releases-dialog/join-releases-dialog.component";
@@ -100,7 +99,19 @@ export interface Release {
   PipelineErrors?: string[];
   Builded: string;
   inprogress: boolean;
+  timer: string;
+  stateForAnimation: ReleaseStates;
 }
+
+const rowAnimation = animation([
+  animate('500ms cubic-bezier(0.455, 0.030, 0.515, 0.955)',
+    keyframes([
+      style({transform: 'rotateX(0deg)', offset: 0}),
+      style({transform: 'rotateX(-90deg)', offset: 0.5}),
+      style({transform: 'rotateX(0deg)', offset: 1})
+    ])
+  )
+]);
 
 @Component({
   selector: 'app-releases',
@@ -112,9 +123,16 @@ export interface Release {
       state('expanded', style({height: '*'})),
       transition('expanded <=> collapsed', animate('225ms cubic-bezier(0.4, 0.0, 0.2, 1)')),
     ]),
+    trigger('rowAnimation', [
+      transition('* => DRAFT', useAnimation(rowAnimation)),
+      transition('* => CODE_REVIEW', useAnimation(rowAnimation)),
+      transition('* => APPROVED', useAnimation(rowAnimation)),
+      transition('* => BUILDING', useAnimation(rowAnimation)),
+      transition('* => RELEASED', useAnimation(rowAnimation)),
+    ])
   ]
 })
-export class ReleasesComponent implements OnInit, AfterViewInit {
+export class ReleasesComponent implements OnInit, AfterViewInit, OnDestroy {
 
   monacoOption = {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
@@ -136,6 +154,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   restartColumns: string[];
 
   FilterStates: string[];
+  worker: Worker;
 
   @ViewChild('paginator', {static: false}) paginator: MatPaginator;
 
@@ -149,10 +168,14 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     this.systemColumns = ['RepositoryName', 'MergeRequest', 'MergeRequestUrl'];
     this.restartColumns = ['AdapterType', 'ServiceName'];
     this.modelsColumns = [];
-    this.RELEASES = [];    
+    this.RELEASES = [];
   }
 
   ngOnInit(): void {
+    this.worker = new Worker(new URL('../../../../build-release.worker', import.meta.url));
+    this.worker.onmessage = ({data}) => {
+      this.RELEASES.find(release => release.Id === data.releaseId).timer = data.time;
+    }
   }
 
   ngAfterViewInit(): void {
@@ -233,9 +256,19 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   getAllReleases() {
+    this.worker.postMessage({action: 'clear'});
+    this.RELEASES = [];
+    this.dataSource.data = [];
     this.loading = true;
     this.releasesService.getReleases(this.FilterStates)
       .then(releases => {
+        releases.forEach(release => {
+          if (release.State === 'BUILDING') {
+            release.inprogress = true;
+            release.timer = '00:00';
+            this.worker.postMessage({action: 'setBuildReleaseInterval', releaseId: release.Id});
+          }
+        })
         this.dataSource.data = this.sortReleases(releases);
       })
       .catch(e => console.log(e))
@@ -247,6 +280,13 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     const ids = this.RELEASES.map(x => x.Id)
     this.releasesService.getReleases(this.FilterStates, ids)
       .then(releases => {
+        releases.forEach(release => {
+          if (release.State === 'BUILDING') {
+            release.inprogress = true;
+            release.timer = '00:00';
+            this.worker.postMessage({action: 'setBuildReleaseInterval', releaseId: release.Id});
+          }
+        })
         this.RELEASES = this.RELEASES.concat(releases);
         this.dataSource.data = this.sortReleases(this.RELEASES);
       })
@@ -268,7 +308,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
           .then(release => {
 //            this.RELEASES.push(release);
 //            this.dataSource.data = this.sortReleases(this.RELEASES);
-              this.getAllReleases();
+            this.getAllReleases();
           })
           .catch(e => console.log(e))
           .finally(() => this.loading = false);
@@ -277,7 +317,6 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   addRelease(): void {
-
     const dialog = this.app.dialogue('Templates', 'not_started',
       'Insert JIRA task url', null, null, {
         width: '20%',
@@ -313,13 +352,20 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     });
   }
 
+  updateReleaseStatus(release: Release) {
+    this.releasesService.updateRelease({...release, State: release.State === 'DRAFT' ? 'CODE_REVIEW' : 'DRAFT'})
+      .then(updatedRelease => {
+        this.makeAnimationAndSetReleaseData(updatedRelease);
+      })
+      .catch(e => console.log(e))
+      .finally(() => this.loading = false);
+  }
+
   approveRelease(release: Release) {
     this.loading = true;
     this.releasesService.approveRelease(release)
       .then(result => {
-        this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.RELEASES.push(result);
-        this.dataSource.data = this.sortReleases(this.RELEASES);
+        this.makeAnimationAndSetReleaseData(result);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -328,8 +374,13 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   draftRelease(release: Release) {
     this.loading = true;
     this.releasesService.draftRelease(release)
-      .then(_ => {
-        this.getAllReleases();
+      .then((result) => {
+        if (release.inprogress) {
+          this.worker.postMessage({action: 'clearBuildReleaseInterval', releaseId: release.Id});
+          release.inprogress = false;
+          release.timer = null;
+        }
+        this.makeAnimationAndSetReleaseData(result);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -339,9 +390,7 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   deleteRelease(release: Release) {
     this.loading = true;
     this.releasesService.deleteRelease(release.Id)
-      .then(_ => {
-//        this.RELEASES = this.RELEASES.filter(x => x != release);
-//        this.dataSource.data = this.sortReleases(this.RELEASES);
+      .then(() => {
         this.getAllReleases();
       })
       .catch(e => console.log(e))
@@ -351,13 +400,10 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   updateRelease(release: Release) {
     this.loading = true;
     this.releasesService.updateRelease(release)
-      .then(updateRelease => {
-        release.Conflicts = updateRelease.Conflicts;
-        //
-        //
-        // this.RELEASES = this.RELEASES.filter(x => x.Id != release.Id);
-        // this.RELEASES.push(release);
-        // this.dataSource.data = this.sortReleases(this.RELEASES);
+      .then(updatedRelease => {
+        const currentRelease = this.RELEASES.find(release => release.Id === updatedRelease.Id);
+        Object.assign(currentRelease, updatedRelease);
+        this.dataSource.data = this.sortReleases(this.RELEASES);
       })
       .catch(e => console.log(e))
       .finally(() => this.loading = false);
@@ -367,14 +413,13 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   verifyRelease(release: Release) {
     this.loading = true;
     this.releasesService.isReleaseReadyToBuild(release)
-      .then(result => {                
-        this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.RELEASES.push(result);
+      .then(result => {
+        const currentRelease = this.RELEASES.find(release => release.Id === result.Id);
+        Object.assign(currentRelease, result);
         this.dataSource.data = this.sortReleases(this.RELEASES);
         if (result.PipelineErrors?.length > 0) {
           this.app.say("warn", `Release ID=${release.Id} is not ready.`)
-        }
-        else {
+        } else {
           this.app.say("primary", `Release ID=${result.Id} is ready.`)
         }
       })
@@ -384,65 +429,74 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
 
   buildRelease(release: Release) {
     this.loading = true;
-    release.inprogress = true;
+    release.stateForAnimation = 'BUILDING';
+    setTimeout(() => {
+      release.State = 'BUILDING';
+      release.inprogress = true;
+      release.timer = '00:00';
+      this.worker.postMessage({action: 'setBuildReleaseInterval', releaseId: release.Id});
+    }, 250);
     this.releasesService.buildRelease(release, '')
       .then(result => {
-        this.RELEASES = this.RELEASES.filter(x => x != release);
-        this.RELEASES.push(result);
-        this.dataSource.data = this.sortReleases(this.RELEASES);
+        this.makeAnimationAndSetReleaseData(result);
         if (result.Version) {
           this.app.say("primary", `Release ${result.Version} pushed.`)
         }
       })
       .catch(e => console.log(e))
-      .finally(() => this.loading = false);
+      .finally(() => {
+        this.worker.postMessage({action: 'clearBuildReleaseInterval', releaseId: release.Id});
+        this.loading = false;
+        release.inprogress = false;
+        release.timer = null;
+      });
 
- /*   const dialogRef = this.dialog.open(PushDialogComponent, {
-      width: '35%',
-      panelClass: 'dialog',
-      data: {
-        JiraTaskUrl: release.Jira
-      }
-    });
-    
-    dialogRef.afterClosed().subscribe(success => {
-      if (success) {
-        const dialog = this.app.dialogue('Templates', 'not_started',
-          'Write commit message for GitLab', null, null, {
-            width: '30%',
-            Theme: 'accent',
-            Submit: 'Push'
-          });
-        dialog.componentInstance.FormGroup = this.app.formBuilder.group({
-          Message: [null]
-        });
-        dialog.componentInstance.FormFields = [
-          [
-            {
-              type: 'input',
-              label: 'Commit Message',
-              control: 'Message'
-            },
-          ]
-        ];
+    /*   const dialogRef = this.dialog.open(PushDialogComponent, {
+         width: '35%',
+         panelClass: 'dialog',
+         data: {
+           JiraTaskUrl: release.Jira
+         }
+       });
 
-        dialog.afterClosed().subscribe(() => {
-          if (dialog.componentInstance.Submit) {
-            const message = dialog.componentInstance.FormGroup.value.Message;
-            this.loading = true;
-            this.releasesService.buildRelease(release, message)
-              .then(result => {
-                this.RELEASES = this.RELEASES.filter(x => x != release);
-                this.RELEASES.push(result);
-                this.dataSource.data = this.sortReleases(this.RELEASES);
-                this.app.say("primary", `Release ${result.Version} pushed.`)
-              })
-              .catch(e => console.log(e))
-              .finally(() => this.loading = false);
-          }
-        });
-      }
-    });*/
+       dialogRef.afterClosed().subscribe(success => {
+         if (success) {
+           const dialog = this.app.dialogue('Templates', 'not_started',
+             'Write commit message for GitLab', null, null, {
+               width: '30%',
+               Theme: 'accent',
+               Submit: 'Push'
+             });
+           dialog.componentInstance.FormGroup = this.app.formBuilder.group({
+             Message: [null]
+           });
+           dialog.componentInstance.FormFields = [
+             [
+               {
+                 type: 'input',
+                 label: 'Commit Message',
+                 control: 'Message'
+               },
+             ]
+           ];
+
+           dialog.afterClosed().subscribe(() => {
+             if (dialog.componentInstance.Submit) {
+               const message = dialog.componentInstance.FormGroup.value.Message;
+               this.loading = true;
+               this.releasesService.buildRelease(release, message)
+                 .then(result => {
+                   this.RELEASES = this.RELEASES.filter(x => x != release);
+                   this.RELEASES.push(result);
+                   this.dataSource.data = this.sortReleases(this.RELEASES);
+                   this.app.say("primary", `Release ${result.Version} pushed.`)
+                 })
+                 .catch(e => console.log(e))
+                 .finally(() => this.loading = false);
+             }
+           });
+         }
+       });*/
   }
 
   makeReleaseFile(release: Release) {
@@ -480,16 +534,14 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
     this.expandedStage = stage;
   }
 
-  expandRelease(release: Release) {
+  expandRelease(release: Release | null) {
     this.expandedRelease = release;
     if (release) {
       this.loading = true;
       this.releasesService.getReleaseDetails(release)
         .then(result => {
-          const releases = this.RELEASES.filter(x => x.Id != release.Id);
-          releases.push(result);
-          this.dataSource.data = this.sortReleases(releases);
-          this.expandedRelease = result;
+          Object.assign(release, result);
+          this.dataSource.data = this.sortReleases(this.RELEASES);
         })
         .catch(e => console.log(e))
         .finally(() => this.loading = false);
@@ -567,7 +619,6 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   addScript(release: Release, stage: ScriptStage) {
-
     const included = stage.Scripts.reduce((result, item) => {
       (result[item.Database] || (result[item.Database] = [])).push(item.Table.Name);
       return result;
@@ -602,14 +653,6 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
         height: '70%',
         Submit: 'Ok'
       });
-  }
-
-  toCodeReview(release: Release) {
-    release.State = release.State === 'DRAFT' ? 'CODE_REVIEW' : 'DRAFT';
-    if (release.State == 'DRAFT') {
-      release.Conflicts = null;
-    }
-    this.updateRelease(release);
   }
 
   viewScript(release: Release, stage: ScriptStage, item: Script) {
@@ -736,17 +779,32 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   getScriptColor(name: string) {
-    switch (name) {
-      case 'observer':
-        return '#FDEDB9';
-      case 'auth':
-        return '#E9C0BA';
-      case 'backpay':
-        return '#F0F3C8';
-      case 'wfmconfig':
-        return '#CCDCEC';
-      default:
-        return 'none'
+    if (this.app.AppMode === 'light-theme') {
+      switch (name) {
+        case 'observer':
+          return '#FDEDB9';
+        case 'auth':
+          return '#E9C0BA';
+        case 'backpay':
+          return '#F0F3C8';
+        case 'wfmconfig':
+          return '#CCDCEC';
+        default:
+          return 'none'
+      }
+    } else {
+      switch (name) {
+        case 'observer':
+          return '#513F03';
+        case 'auth':
+          return '#3C1913';
+        case 'backpay':
+          return '#42450F';
+        case 'wfmconfig':
+          return '#172A3D';
+        default:
+          return 'none'
+      }
     }
   }
 
@@ -765,17 +823,32 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
   }
 
   getReleaseColor(release: Release) {
-    switch (release.State) {
-      case 'DRAFT':
-        return '';
-      case 'CODE_REVIEW':
-        return '#BAE1FF'//'#C6D8FF'
-      case 'APPROVED':
-        return '#FFFADD'//'#195c874a'
-      case 'RELEASED':
-        return '#C6F8E5'//'#19877c4a';
-      default:
-        return 'none'
+    if (this.app.AppMode === 'light-theme') {
+      switch (release.State) {
+        case 'DRAFT':
+          return '';
+        case 'CODE_REVIEW':
+          return '#BAE1FF'//'#C6D8FF'
+        case 'APPROVED':
+          return '#FFFADD'//'#195c874a'
+        case 'RELEASED':
+          return '#C6F8E5'//'#19877c4a';
+        default:
+          return 'none'
+      }
+    } else {
+      switch (release.State) {
+        case 'DRAFT':
+          return '';
+        case 'CODE_REVIEW':
+          return '#1C333C'//'#C6D8FF'
+        case 'APPROVED':
+          return '#20427B'//'#195c874a'
+        case 'RELEASED':
+          return '#174741'//'#19877c4a';
+        default:
+          return 'none'
+      }
     }
   }
 
@@ -827,5 +900,18 @@ export class ReleasesComponent implements OnInit, AfterViewInit {
 
   getJiraTaskName(url: string) {
     return url.split(";").map(x => x.substring(x.length - 4));
+  }
+
+  makeAnimationAndSetReleaseData(updatedRelease: Release) {
+    const currentRelease = this.RELEASES.find(release => release.Id === updatedRelease.Id);
+    currentRelease.stateForAnimation = updatedRelease.State;
+    setTimeout(() => {
+      Object.assign(currentRelease, updatedRelease);
+      this.dataSource.data = this.sortReleases(this.RELEASES);
+    }, 250);
+  }
+
+  ngOnDestroy() {
+    this.worker.terminate();
   }
 }
