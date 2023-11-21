@@ -35,6 +35,6 @@ tr.element-row:not(.example-expanded-row):active {
   pointer-events: none;
 }
 
-::ng-deep .mat-paginator-page-size-label {
+::ng-deep .mat-mdc-paginator-page-size-label {
   width: 100% !important;
 }

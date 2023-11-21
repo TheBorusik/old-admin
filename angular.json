@@ -110,36 +110,10 @@
             "scripts": [],
             "webWorkerTsConfig": "tsconfig.worker.json"
           }
-        },
-        "lint": {
-          "builder": "@angular-devkit/build-angular:tslint",
-          "options": {
-            "tsConfig": [
-              "tsconfig.app.json",
-              "tsconfig.spec.json",
-              "e2e/tsconfig.json"
-            ],
-            "exclude": [
-              "**/node_modules/**"
-            ]
-          }
-        },
-        "e2e": {
-          "builder": "@angular-devkit/build-angular:protractor",
-          "options": {
-            "protractorConfig": "e2e/protractor.conf.js",
-            "devServerTarget": "ancestor-admin:serve"
-          },
-          "configurations": {
-            "production": {
-              "devServerTarget": "ancestor-admin:serve:production"
-            }
-          }
         }
       }
     }
   },
-  "defaultProject": "ancestor-admin",
   "cli": {
     "analytics": false
   }

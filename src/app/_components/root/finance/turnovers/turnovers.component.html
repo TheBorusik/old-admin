@@ -16,31 +16,31 @@
                   multiple (openedChange)="search.focus()"
       >
         <mat-select-trigger>
-          <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
-            <mat-chip *ngFor="let chip of form.get(control).value"
+          <mat-chip-listbox *ngIf="form.get(control).value?.length <= 3">
+            <mat-chip-option *ngFor="let chip of form.get(control).value"
                       (removed)="onChipRemove(chip, control, form)"
                       [removable]="true">
                   <span>
                     {{display(chip, selectNames)}}
                   </span>
               <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-          </mat-chip-list>
-          <mat-chip-list *ngIf="form.get(control).value?.length > 3">
-            <mat-chip *ngFor="let chip of form.get(control).value.slice(0,3)"
+            </mat-chip-option>
+          </mat-chip-listbox>
+          <mat-chip-listbox *ngIf="form.get(control).value?.length > 3">
+            <mat-chip-option *ngFor="let chip of form.get(control).value.slice(0,3)"
                       (removed)="onChipRemove(chip, control, form)"
                       [removable]="true">
                   <span>
                    {{display(chip, selectNames)}}
                   </span>
               <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-            <mat-chip>
+            </mat-chip-option>
+            <mat-chip-option>
                 <span>
                   + {{form.get(control).value.length - 3}}
                 </span>
-            </mat-chip>
-          </mat-chip-list>
+            </mat-chip-option>
+          </mat-chip-listbox>
         </mat-select-trigger>
         <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
           <button (click)="toggleAllSelection(chipSelect, false)"
@@ -61,11 +61,11 @@
         <mat-checkbox #show
                       indeterminate="false"
                       labelPosition="before"
-                      style="position: sticky;color: antiquewhite; height: 28px; text-align: center; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+                      style="position: sticky;color: antiquewhite; height: 34px; text-align: center; top: 36px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
           show only selected
         </mat-checkbox>
         <mat-form-field class="field" color="accent"
-                        style="position: sticky; top: 64px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
+                        style="position: sticky; top: 70px; background: inherit; width: 100%; padding: 0 10px; z-index: 5;">
           <input #search matInput placeholder="Search">
         </mat-form-field>
         <mat-option
@@ -96,7 +96,7 @@
                let-displayNames="displayNames"
                let-selectNames="selectNames"
                let-models="models">
-    <mat-form-field class="field" appearance="standard" style="height: 48px;max-width: 250px;">
+    <mat-form-field class="field" style="max-width: 250px;">
       <mat-label>{{label}}</mat-label>
       <mat-select #chipSelect (closed)="search.value = ''" [panelClass]="'full-select-options'"
                   [formControl]="form.get(control)" (openedChange)="search.focus()">
@@ -182,7 +182,7 @@
 
     <div [formGroup]="DateRange">
 
-      <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
+      <mat-form-field color="accent" style="width: 250px; flex: 0; text-align: center;">
         <mat-label>From</mat-label>
         <input matInput [matDatepickerFilter]="startFilter" [matDatepicker]="start" formControlName="start">
         <mat-datepicker-toggle matSuffix [for]="start"></mat-datepicker-toggle>
@@ -191,7 +191,7 @@
 
       <span> - </span>
 
-      <mat-form-field appearance="standard" color="accent" style="height:48px;width: 120px;flex: 0;text-align: center;">
+      <mat-form-field color="accent" style="width: 250px; flex: 0; text-align: center;">
         <mat-label>To</mat-label>
         <input matInput [matDatepickerFilter]="endFilter" [matDatepicker]="end" formControlName="end">
         <mat-datepicker-toggle matSuffix [for]="end"></mat-datepicker-toggle>
@@ -208,12 +208,12 @@
     <button (click)="getTurnOversGroupBy()"
             mat-flat-button
             color="accent"
-            style="flex: 1; align-self: stretch; justify-self: stretch">
+            style="flex: 1;">
       Get
     </button>
     <button (click)="resetData()"
             mat-flat-button
-            style="flex: 1; align-self: stretch; justify-self: stretch">
+            style="flex: 1;">
       Reset
     </button>
   </form>

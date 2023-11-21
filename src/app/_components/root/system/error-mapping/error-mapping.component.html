@@ -109,7 +109,7 @@
     <mat-tab label="Gate Errors">
       <form [formGroup]="GateFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select (selectionChange)="getGateErrorMapping()" formControlName="Gate">
             <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>

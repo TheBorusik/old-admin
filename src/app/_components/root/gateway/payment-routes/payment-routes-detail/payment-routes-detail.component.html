@@ -96,90 +96,90 @@
         <th *matHeaderCellDef mat-header-cell>Rules</th>
         <td *matCellDef="let element"
             style="display: flex; font-weight: 500; font-size: 14px; line-height: 19px; align-items: center">
-          <mat-chip-list style="margin: 10px; z-index: 9">
-            <mat-chip *ngIf="element.Rule['PaymentSystems'] && element.Rule['PaymentSystems'].length > 0" class="chips"
+          <mat-chip-listbox style="margin: 10px; z-index: 9">
+            <mat-chip-option *ngIf="element.Rule['PaymentSystems'] && element.Rule['PaymentSystems'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">Payment Systems ·</span>
               {{element.Rule['PaymentSystems'].length > 3 ?
               (element.Rule['PaymentSystems'][0] + ', ' + element.Rule['PaymentSystems'][1] + ', ' + element.Rule['PaymentSystems'][2] + '... + ' + (element.Rule['PaymentSystems'].length - 3))
               : element.Rule['PaymentSystems'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['CardTypes'] && element.Rule['CardTypes'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['CardTypes'] && element.Rule['CardTypes'].length > 0" class="chips"
                       style="background: #00D797;">
               <span class="chips-item">Card Types ·</span>
               {{element.Rule['CardTypes'].length > 3 ?
               (element.Rule['CardTypes'][0] + ', ' + element.Rule['CardTypes'][1] + ', ' + element.Rule['CardTypes'][2] + '... + ' + (element['CardTypes'].Rule.length - 3))
               : element.Rule['CardTypes'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['IPCountriesView'] && element.Rule['IPCountriesView'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['IPCountriesView'] && element.Rule['IPCountriesView'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">IP Countries ·</span>
               {{element.Rule['IPCountriesView'].length > 3 ?
               (element.Rule['IPCountriesView'][0] + ', ' + element.Rule['IPCountriesView'][1] + ', ' + element.Rule['IPCountriesView'][2] + '... + ' + (element.Rule['IPCountriesView'].length - 3))
               : element.Rule['IPCountriesView'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['BinCountriesView'] && element.Rule['BinCountriesView'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['BinCountriesView'] && element.Rule['BinCountriesView'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">BIN Countries ·</span>
               {{element.Rule['BinCountriesView'].length > 3 ?
               (element.Rule['BinCountriesView'][0] + ', ' + element.Rule['BinCountriesView'][1] + ', ' + element.Rule['BinCountriesView'][2] + '... + ' + (element.Rule['BinCountriesView'].length - 3))
               : element.Rule['BinCountriesView'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element['CardCategories'] && element['CardCategories'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element['CardCategories'] && element['CardCategories'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">Card Categories ·</span>
               {{element.Rule['CardCategories'].length > 3 ?
               (element.Rule['CardCategories'][0] + ', ' + element.Rule['CardCategories'][1] + ', ' + element.Rule['CardCategories'][2] + '... + ' + (element.Rule['CardCategories'].length - 3))
               : element.Rule['CardCategories'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['BinList'] && element.Rule['BinList'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['BinList'] && element.Rule['BinList'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">Bin List ·</span>
               {{element.Rule['BinList'].length > 3 ?
               (element.Rule['BinList'][0] + ', ' + element.Rule['BinList'][1] + ', ' + element.Rule['BinList'][2] + '... + ' + (element.Rule['BinList'].length - 3))
               : element.Rule['BinList'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['CardBanks'] && element.Rule['CardBanks'].length > 0" class="chips"
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['CardBanks'] && element.Rule['CardBanks'].length > 0" class="chips"
                       style="background: #00D797">
               <span class="chips-item">Card Banks ·</span>
               {{element.Rule['CardBanks'].length > 3 ?
               (element.Rule['CardBanks'][0] + ', ' + element.Rule['CardBanks'][1] + ', ' + element.Rule['CardBanks'][2] + '... + ' + (element.Rule['CardBanks'].length - 3))
               : element.Rule['CardBanks'].join(',').replaceAll(',', ', ')}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['MinAmount']" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['MinAmount']" class="chips" style="background: #00D797">
               <span class="chips-item">Min Amount ·</span> {{element.Rule['MinAmount']}} {{Route.Currency}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['MaxAmount']" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['MaxAmount']" class="chips" style="background: #00D797">
               <span class="chips-item">Max Amount ·</span> {{element.Rule['MaxAmount']}} {{Route.Currency}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['FixAmount']" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['FixAmount']" class="chips" style="background: #00D797">
               <span class="chips-item">Fix Amount ·</span> {{element.Rule['FixAmount']}} {{Route.Currency}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['CardCount']?.Success" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['CardCount']?.Success" class="chips" style="background: #00D797">
               <span class="chips-item">Success Card Count · </span>
               {{element.Rule['CardCount'].Success}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['CardCount']?.Failed" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['CardCount']?.Failed" class="chips" style="background: #00D797">
               <span class="chips-item">Failed Card Count · </span>
               {{element.Rule['CardCount'].Failed}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['CardCount']?.Period" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['CardCount']?.Period" class="chips" style="background: #00D797">
               <span class="chips-item">Card Count Period · </span>
               {{element.Rule['CardCount'].Period}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['TerminalCount']?.Success" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Success" class="chips" style="background: #00D797">
               <span class="chips-item">Success Terminal Count · </span>
               {{element.Rule['TerminalCount'].Success}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['TerminalCount']?.Failed" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Failed" class="chips" style="background: #00D797">
               <span class="chips-item">Failed Terminal Count · </span>
               {{element.Rule['TerminalCount'].Failed}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['TerminalCount']?.Period" class="chips" style="background: #00D797">
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Period" class="chips" style="background: #00D797">
               <span class="chips-item">Terminal Count Period · </span>
               {{element.Rule['TerminalCount'].Period}}
-            </mat-chip>
-            <mat-chip *ngIf="element.Rule['PaymentSystems']?.length <= 0
+            </mat-chip-option>
+            <mat-chip-option *ngIf="element.Rule['PaymentSystems']?.length <= 0
             && element.Rule['CardTypes']?.length <= 0
             && element.Rule['IPCountriesView']?.length <= 0
             && element.Rule['BinCountriesView']?.length <= 0
@@ -196,8 +196,8 @@
             && !element.Rule['TerminalCount']?.Failed
             && !element.Rule['TerminalCount']?.Period" class="chips" style="background: #00D797">
               No Rules
-            </mat-chip>
-          </mat-chip-list>
+            </mat-chip-option>
+          </mat-chip-listbox>
           <span class="delimiter"></span>
           <button (click)="editRules(element.Rule)"
                   color="primary"

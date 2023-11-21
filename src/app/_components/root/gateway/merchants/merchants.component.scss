@@ -26,7 +26,7 @@ td {
   }
 }
 
-.mat-table {
+.mat-mdc-table {
   overflow-x: scroll;
 }
 
@@ -35,7 +35,7 @@ td {
   align-items: center;
 }
 
-.accordion .mat-form-field + .mat-form-field {
+.accordion .mat-mdc-form-field + .mat-form-field {
   margin-left: 8px;
 }
 

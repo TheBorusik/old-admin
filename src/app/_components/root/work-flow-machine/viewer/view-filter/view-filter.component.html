@@ -34,7 +34,7 @@
         </ng-template>
         <div class="filter-fields">
           <form [formGroup]="viewer.FormGroup(i)" class="form" style="width: 100%">
-            <mat-form-field appearance="standard" class="field"
+            <mat-form-field class="field"
                             color="accent">
               <mat-label>Comparison Operator</mat-label>
               <mat-select formControlName="ComparisonOperator">
@@ -64,7 +64,7 @@
                 {{ProcessFilter.get('ComparisonOperator').errors['invalid']}}
               </mat-error>
             </mat-form-field>
-            <mat-form-field appearance="standard" class="field"
+            <mat-form-field class="field"
                             color="accent">
               <mat-label>Values</mat-label>
               <label for="Values"></label>
@@ -81,7 +81,7 @@
               </mat-error>
             </mat-form-field>
             <!--          <form [formGroup]="viewer.processFilterFormGroup" class="form">-->
-            <mat-form-field [formGroup]="viewer.processFilterFormGroup" appearance="standard" class="field"
+            <mat-form-field [formGroup]="viewer.processFilterFormGroup" class="field"
                             color="accent">
               <mat-label>Count</mat-label>
               <input autocapitalize="off"

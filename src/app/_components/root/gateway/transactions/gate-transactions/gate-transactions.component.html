@@ -1,6 +1,6 @@
 <form [formGroup]="TransactionsFilter" class="form"
       style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Gate</mat-label>
     <mat-select formControlName="Gate">
       <mat-option [value]="null">------</mat-option>
@@ -13,7 +13,7 @@
       {{TransactionsFilter.get('Gate').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Merchant</mat-label>
     <mat-select formControlName="MercId" (closed)="search.value=''" (opened)="search.focus()">
       <mat-form-field (keydown)="$event.stopPropagation()" style="padding: 5px 10px; width: 100%;">
@@ -34,7 +34,7 @@
       {{TransactionsFilter.get('MercId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Terminal</mat-label>
     <mat-select formControlName="TerminalId">
       <mat-option [value]="null">------</mat-option>
@@ -48,7 +48,7 @@
       {{TransactionsFilter.get('TerminalId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Transaction Id</mat-label>
     <input autocapitalize="off"
            formControlName="TransactionId"
@@ -61,7 +61,7 @@
       {{TransactionsFilter.get('TransactionId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>UID</mat-label>
     <input autocapitalize="off"
            formControlName="UId"
@@ -73,7 +73,7 @@
       {{TransactionsFilter.get('UId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Operation Id</mat-label>
     <input autocapitalize="off"
            formControlName="OperationId"
@@ -85,7 +85,7 @@
       {{TransactionsFilter.get('OperationId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Process ID</mat-label>
     <input autocapitalize="off"
            formControlName="ProcessId"
@@ -97,7 +97,7 @@
       {{TransactionsFilter.get('ProcessId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Continue Process ID</mat-label>
     <input autocapitalize="off"
            formControlName="ContinueProcessId"
@@ -109,7 +109,7 @@
       {{TransactionsFilter.get('ContinueProcessId').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Method Name</mat-label>
     <input autocapitalize="off"
            formControlName="MethodName"
@@ -121,7 +121,7 @@
       {{TransactionsFilter.get('MethodName').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Type</mat-label>
     <input autocapitalize="off"
            formControlName="Type"
@@ -133,7 +133,7 @@
       {{TransactionsFilter.get('Type').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Status</mat-label>
     <input autocapitalize="off"
            formControlName="Status"
@@ -145,7 +145,7 @@
       {{TransactionsFilter.get('Status').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Error Code</mat-label>
     <input autocapitalize="off"
            formControlName="ErrorCode"
@@ -157,7 +157,7 @@
       {{TransactionsFilter.get('ErrorCode').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Date</mat-label>
     <input [matDatepicker]="picker"
            autocapitalize="off"
@@ -174,7 +174,7 @@
       {{TransactionsFilter.get('TimeStamp').errors['invalid']}}
     </mat-error>
   </mat-form-field>
-  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
     <mat-label>Data Base</mat-label>
     <mat-select (selectionChange)="getTransactions(false)" [(ngModel)]="Completed"
                 [ngModelOptions]="{standalone: true}">
@@ -271,8 +271,7 @@
     <!-- ContinueProcessId Column -->
     <ng-container matColumnDef="ContinueProcessId">
       <th *matHeaderCellDef mat-header-cell>Continue Process ID</th>
-      <td
-        *matCellDef="let transaction">{{transaction['ContinueProcessId'] ? transaction['ContinueProcessId'] : '------'}}</td>
+      <td *matCellDef="let transaction" mat-cell>{{transaction['ContinueProcessId'] ? transaction['ContinueProcessId'] : '------'}}</td>
     </ng-container>
     <!-- MethodName Column -->
     <ng-container matColumnDef="MethodName">

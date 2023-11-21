@@ -4,7 +4,6 @@
 @import '@angular/material/theming';
 
 $mat-theme-ignore-duplication-warnings: true;
-//mat.$theme-ignore-duplication-warnings: true;
 
 @font-face {
   font-family: Manrope;
@@ -21,10 +20,12 @@ $mat-theme-ignore-duplication-warnings: true;
 // region Typography
 $custom-typography: mat.define-typography-config(
   $font-family: Manrope,
-  $headline: mat.define-typography-level(24px, 48px, 400),
-  $body-1: mat.define-typography-level(14px, 24px, 400)
+  $headline-5: mat.define-typography-level(24px, 48px, 400),
+  $body-2: mat.define-typography-level(14px, 24px, 400)
 );
-@include mat.core($custom-typography);
+
+@include mat.all-component-typographies($custom-typography);
+@include mat.core();
 
 $BroAdmin-light: mat.define-light-theme((
   color: (
@@ -77,12 +78,13 @@ $BroAdmin-dark: mat.define-dark-theme((
 }
 
 @mixin mat-slide-toggle($palette) {
-  .mat-slide-toggle {
+  .mat-mdc-slide-toggle {
     &.mat-checked {
+      /*TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version.*/
       .mat-slide-toggle-thumb {
         background-color: $palette;
       }
-
+      /*TODO(mdc-migration): The following rule targets internal classes of slide-toggle that may no longer apply for the MDC version.*/
       .mat-slide-toggle-bar {
         background-color: rgba($palette, 0.54);
       }
@@ -106,9 +108,9 @@ $BroAdmin-dark: mat.define-dark-theme((
   select:-webkit-autofill,
   select:-webkit-autofill:hover,
   select:-webkit-autofill:focus {
+    background: transparent;
     -webkit-text-fill-color: $text;
-    -webkit-box-shadow: 0 0 0 1000px rgba(0, 0, 0, 0) inset;
-    transition: background-color 5000s ease-in-out 0s;
+    transition: background-color 5000s ease-in-out 0s !important;
   }
   .full-select-options {
     max-height: 400px !important;
@@ -119,20 +121,39 @@ $BroAdmin-dark: mat.define-dark-theme((
 
   }
 
-  .mat-select-trigger {
-    height: 100%;
+  div.mat-mdc-select-panel {
+    padding: 0;
   }
-  .mat-chip.mat-standard-chip {
-    background-color: $text;
-    color: $background;
-    min-height: 24px;
 
-    .mat-chip-remove {
-      color: $background;
-      opacity: 1;
+  .mat-mdc-icon-button .text-icon{
+    color: $text;
+  }
+
+  .mat-mdc-icon-button.sm {
+    width: 24px;
+    height: 24px;
+    padding: 4px;
+
+    .mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    .mat-mdc-button-touch-target {
+      width: 24px;
+      height: 24px;
     }
   }
 
+  .mat-mdc-chip.mat-mdc-standard-chip {
+    background-color: $text;
+    min-height: 24px;
+
+    .mdc-evolution-chip__text-label, .mat-mdc-chip-remove {
+      color: $background;
+    }
+  }
 
   .primary-color {
     color: $primary;
@@ -199,7 +220,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-weight: 600;
         text-align: start;
         color: $text;
-
+        /*TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
         .mat-button-wrapper {
           @include FlexBox(row, space-between, center, nowrap);
         }
@@ -234,24 +255,28 @@ $BroAdmin-dark: mat.define-dark-theme((
     top: 61px;
   }
 
-  .full-content-tooltip {
-    font-size: 14px;
-    max-width: unset !important;
+  .mat-mdc-tooltip {
+    border-radius: 4px;
   }
 
-  .pre-tooltip {
+  .mat-mdc-tooltip.full-content-tooltip .mdc-tooltip__surface {
+    max-width: unset;
+    max-height: unset;
+  }
+
+  .mat-mdc-tooltip.pre-tooltip .mdc-tooltip__surface {
     white-space: pre;
   }
 
-  .warn-tooltip {
+  .mat-mdc-tooltip.warn-tooltip .mdc-tooltip__surface {
     background: $warn;
   }
 
-  .accent-tooltip {
+  .mat-mdc-tooltip.accent-tooltip .mdc-tooltip__surface{
     background: $accent;
   }
 
-  .primary-tooltip {
+  .mat-mdc-tooltip.primary-tooltip .mdc-tooltip__surface{
     background: $primary;
   }
 
@@ -291,42 +316,59 @@ $BroAdmin-dark: mat.define-dark-theme((
     }
   }
 
-  .primary-snack-bar.mat-snack-bar-container {
+  .primary-snack-bar.mat-mdc-snack-bar-container {
     border: 1px solid $primary;
     background: $primary;
   }
 
-  .accept-snack-bar.mat-snack-bar-container {
+  .accept-snack-bar.mat-mdc-snack-bar-container {
     border: 1px solid $accent;
     background: $accent;
   }
 
-  .warn-snack-bar.mat-snack-bar-container {
+  .warn-snack-bar.mat-mdc-snack-bar-container {
     border: 1px solid $warn;
     background: $warn;
   }
 
-  .mat-snack-bar-container {
+  .mat-mdc-snack-bar-container {
     max-width: 100%;
     color: white;
     transition: 0.5s;
+    border-radius: 4px;
+    margin: 24px;
 
-    .mat-simple-snackbar {
+    .mdc-snackbar__surface {
+      background: inherit;
+      min-width: auto;
+    }
+
+    .mat-mdc-simple-snack-bar {
       justify-content: center;
       font-size: 16px;
 
-      .mat-simple-snackbar-action {
+      .mdc-snackbar__label {
+        font-size: 16px;
+        line-height: 20px;
+        color: white;
+      }
+
+      .mat-mdc-snack-bar-action:not(:disabled) {
         color: white;
       }
     }
   }
 
   .dialog {
-    .mat-dialog-container {
+    .mat-mdc-dialog-container {
       max-width: 95vw !important;
       max-height: 95vh !important;
       padding: 0;
       border-radius: 0;
+
+      .code-title {
+        color: $text;
+      }
 
       .form-header {
         width: 100%;
@@ -342,6 +384,7 @@ $BroAdmin-dark: mat.define-dark-theme((
         font-weight: bold;
         line-height: 35px;
         background: $background;
+        color: $text;
         z-index: 5;
 
         .icon {
@@ -366,7 +409,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           margin-left: 10px;
 
           &:disabled {
-            background: inherit;
+            opacity: 0.1;
           }
         }
 
@@ -460,7 +503,7 @@ $BroAdmin-dark: mat.define-dark-theme((
     }
   }
 
-  .mat-fab, .mat-mini-fab {
+  .mat-mdc-fab, .mat-mdc-mini-fab {
     margin: 5px;
   }
 
@@ -491,6 +534,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
       .field {
         margin: 0 5px;
+        min-width: 200px;
       }
     }
 
@@ -504,13 +548,10 @@ $BroAdmin-dark: mat.define-dark-theme((
 
     .field {
       flex: 1;
-
-      .mat-form-field-flex {
-        border-radius: 0;
-      }
+      min-width: 250px;
     }
 
-    .mat-form-field {
+    .mat-mdc-form-field {
       width: 100%;
       line-height: 1.5;
     }
@@ -533,7 +574,7 @@ $BroAdmin-dark: mat.define-dark-theme((
     }
 
     .dialog-table {
-      .mat-row {
+      .mat-mdc-row {
         user-select: none;
 
         &:hover {
@@ -549,7 +590,7 @@ $BroAdmin-dark: mat.define-dark-theme((
     height: calc(100% - 20px);
     overflow: auto;
 
-    .mat-tab-header {
+    .mat-mdc-tab-header {
       position: sticky;
       top: 35px;
       background: $background;
@@ -693,7 +734,7 @@ $BroAdmin-dark: mat.define-dark-theme((
       //background: $background; //#1e1e1e;
       background: if($is-dark-theme, #1e1e1e, #fffffe);
 
-      .mat-button {
+      .mat-mdc-button {
         border-radius: 0;
         color: $text;
       }
@@ -747,9 +788,9 @@ $BroAdmin-dark: mat.define-dark-theme((
         }
       }
 
-      .mat-tab-group {
+      .mat-mdc-tab-group {
         width: 100%;
-
+        /*TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version.*/
         .mat-tab-label {
           opacity: 1;
 
@@ -864,7 +905,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           }
         }
 
-        .mat-flat-button {
+        .mat-mdc-unelevated-button {
           @include FlexBox(row, flex-start, center, nowrap);
           width: 100%;
           border-radius: 0;
@@ -883,7 +924,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           }
         }
 
-        .mat-flat-button.active {
+        .mat-mdc-unelevated-button.active {
           background: $accent;
           transition: 0.5s;
         }
@@ -899,8 +940,8 @@ $BroAdmin-dark: mat.define-dark-theme((
             @include animated;
             @include opacityUp;
             position: absolute;
-            left: -10px;
-            top: 0;
+            left: -53px;
+            top: -11px;
             width: 10px;
             height: 45px;
             background: rgba($accent, 0.7);
@@ -912,7 +953,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           height: 0;
           opacity: 0;
 
-          .mat-flat-button {
+          .mat-mdc-unelevated-button {
             height: 0;
             visibility: hidden;
             opacity: 0;
@@ -920,9 +961,8 @@ $BroAdmin-dark: mat.define-dark-theme((
         }
 
         .side-menu-expandable.show {
-          height: 135px;
 
-          .mat-flat-button {
+          .mat-mdc-unelevated-button {
             transition: 0.3s;
 
             &:disabled {
@@ -930,7 +970,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .mat-flat-button.active {
+          .mat-mdc-unelevated-button.active {
             background: rgba(240, 240, 240, 0.3);
             transition: 0.5s;
           }
@@ -949,7 +989,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           background-size: contain;
         }
 
-        .mat-flat-button {
+        .mat-mdc-unelevated-button {
           @include FlexBox(row, center, center, nowrap);
         }
       }
@@ -974,7 +1014,7 @@ $BroAdmin-dark: mat.define-dark-theme((
           background: $background;
           z-index: 10;
 
-          .mat-icon-button {
+          .mat-mdc-icon-button {
             @include Button(auto, 35px, $primary, $background, 0px);
             line-height: 35px;
           }
@@ -1004,12 +1044,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
           .field {
             flex: 1;
-            background: $background;
-            max-height: 50px;
-
-            .mat-form-field-flex {
-              border-radius: 0;
-            }
+            background: inherit;
           }
 
           .export-menu {
@@ -1036,20 +1071,20 @@ $BroAdmin-dark: mat.define-dark-theme((
           backface-visibility: hidden;
         }
 
-        .mat-table {
+        .mat-mdc-table {
           width: 100%;
           background: inherit;
 
-          .mat-row.element:hover {
+          .mat-mdc-row.element:hover {
             cursor: pointer;
             background: rgb($accent, 0.09);
           }
 
-          .mat-row:nth-child(2n - 1) {
+          .mat-mdc-row:nth-child(2n - 1) {
             background: rgb($primary, 0.06);
           }
 
-          .mat-row.expand-element {
+          .mat-mdc-row.expand-element {
             background: rgb($accent, 0.09);
 
             &:nth-child(2n - 1) {
@@ -1057,7 +1092,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .mat-row.clicked-element {
+          .mat-mdc-row.clicked-element {
             background: $accent;
 
             &:hover {
@@ -1072,7 +1107,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             align-items: flex-start;
             flex-wrap: wrap;
 
-            .detail-container .mat-card {
+            .detail-container .mat-mdc-card {
               background: rgb($primary, 0.06);
               white-space: pre-line;
             }
@@ -1091,7 +1126,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .mat-cell {
+          .mat-mdc-cell {
             user-select: text;
 
             .border-button {
@@ -1105,13 +1140,13 @@ $BroAdmin-dark: mat.define-dark-theme((
                 opacity: 0.5;
               }
             }
-
+            /*TODO(mdc-migration): The following rule targets internal classes of checkbox that may no longer apply for the MDC version.*/
             .mat-checkbox-checked.mat-accent.mat-checkbox-disabled .mat-checkbox-background, .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background {
               background-color: $accent;
             }
           }
 
-          .mat-cell:not(.mat-column-Additional):not(.mat-column-Action) {
+          .mat-mdc-cell:not(.mat-column-Additional):not(.mat-column-Action) {
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
@@ -1119,19 +1154,25 @@ $BroAdmin-dark: mat.define-dark-theme((
             min-width: 30px;
           }
 
-          .mat-cell, .mat-header-cell {
+          .mat-mdc-cell, .mat-mdc-header-cell {
             border: none;
             padding: 5px;
+            background: none;
           }
 
           .mat-column-Select {
             text-align: center;
           }
 
-          .mat-column-Action:not(.mat-header-cell) {
+          .mat-column-Action:not(.mat-mdc-header-cell) {
             @include FlexBox(row, flex-end, center, nowrap);
             gap: 5px;
 
+
+            .mat-mdc-icon-button {
+              margin: 0 5px 0 0;
+            }
+            /*TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
             .mat-button-wrapper {
               @include FlexBox(row, center, center, wrap);
             }
@@ -1150,10 +1191,10 @@ $BroAdmin-dark: mat.define-dark-theme((
             padding-right: 25px;
           }
 
-          .mat-column-Additional:not(.mat-header-cell) {
+          .mat-column-Additional:not(.mat-mdc-header-cell) {
             @include FlexBox(row, flex-start, center, wrap);
 
-            .mat-button {
+            .mat-mdc-button {
               padding: 0;
               margin: 5px;
 
@@ -1167,11 +1208,11 @@ $BroAdmin-dark: mat.define-dark-theme((
 
         .table-viewer-process {
 
-          .mat-cell {
+          .mat-mdc-cell {
             user-select: none;
           }
 
-          .mat-row:not(.line-accent):hover {
+          .mat-mdc-row:not(.line-accent):hover {
             cursor: pointer;
             background: rgb(0 0 0 / 0.1);
           }
@@ -1180,12 +1221,12 @@ $BroAdmin-dark: mat.define-dark-theme((
         .expand-action-buttons {
           @include FlexBox(row, flex-end, center, wrap);
 
-          .mat-button {
+          .mat-mdc-button {
             border-radius: 0;
             z-index: 5;
           }
 
-          .mat-fab, .mat-mini-fab {
+          .mat-mdc-fab, .mat-mdc-mini-fab {
             margin: 10px;
           }
         }
@@ -1460,7 +1501,7 @@ $BroAdmin-dark: mat.define-dark-theme((
 
             @include FlexBox(column, flex-start, center, nowrap);
 
-            .mat-radio-group {
+            .mat-mdc-radio-group {
               @include FlexBox(row, flex-start, center, nowrap);
 
               .theme-select {
@@ -1503,7 +1544,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                 padding: 0;
               }
             }
-
+            /*TODO(mdc-migration): The following rule targets internal classes of radio that may no longer apply for the MDC version.*/
             .mat-radio-label-content {
               @include FlexBox(row, center, center, nowrap);
               padding-right: 10px;
@@ -1529,16 +1570,16 @@ $BroAdmin-dark: mat.define-dark-theme((
               color: $accent;
             }
           }
-
+          /*TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version.*/
           .mat-tab-label:not(.mat-tab-disabled) {
             opacity: 1;
           }
-
+          /*TODO(mdc-migration): The following rule targets internal classes of tabs that may no longer apply for the MDC version.*/
           .mat-tab-label-content {
             font-weight: 600;
           }
 
-          .mat-select {
+          .mat-mdc-select {
             //height: 15px;
           }
 
@@ -1843,7 +1884,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                     height: 36px;
                     background: if($is-dark-theme, #1e1e1e, #fffffe);
 
-                    .mat-button {
+                    .mat-mdc-button {
                       border-radius: 0;
                       color: $warn;
                     }
@@ -1863,7 +1904,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             height: 100%;
             border-left: 1px solid rgba($card, 0.5);
 
-            .mat-button {
+            .mat-mdc-button {
               border-radius: 0;
             }
 
@@ -1872,7 +1913,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .mat-button {
+          .mat-mdc-button {
             border-radius: 0;
           }
 
@@ -1901,6 +1942,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                 @include FlexBox(row, flex-start, center, nowrap);
                 min-width: 250px;
                 min-height: 48px;
+                width: 100%;
 
                 .name {
                   font-weight: 600;
@@ -1984,7 +2026,7 @@ $BroAdmin-dark: mat.define-dark-theme((
             }
           }
 
-          .detail-container .mat-card {
+          .detail-container .mat-mdc-card {
             .chat-image {
               @include FlexBox(row, center, center, nowrap);
 
@@ -2220,6 +2262,7 @@ $BroAdmin-dark: mat.define-dark-theme((
                 align-self: flex-start;
 
                 .section {
+                  /*TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
                   .mat-button-wrapper {
                     @include FlexBox(row, space-between, center, nowrap);
                     width: 100%;
@@ -2246,12 +2289,13 @@ $BroAdmin-dark: mat.define-dark-theme((
                   min-height: 40px;
                   width: 100%;
                   background: $background;
+                  z-index: 1;
                 }
               }
 
               .include-info {
                 position: absolute;
-                bottom: 40px;
+                bottom: 55px;
                 right: 15px;
                 margin: 0 10px;
                 color: rgba($text, 0.5);

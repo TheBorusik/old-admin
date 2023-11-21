@@ -1,13 +1,14 @@
-.crud-models-select.mat-select-panel {
+.crud-models-select.mat-mdc-select-panel {
   max-height: 700px !important;
   height: 700px !important;
 }
 
+/* TODO(mdc-migration): The following rule targets internal classes of select that may no longer apply for the MDC version. */
 ::ng-deep .crud-models-select.mat-select-trigger {
   min-width: 700px !important;
 }
 
-::ng-deep .crud-models-select.mat-select-panel {
+::ng-deep .crud-models-select.mat-mdc-select-panel {
   max-height: 700px !important;
 }
 

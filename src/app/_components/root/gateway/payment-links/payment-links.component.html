@@ -5,7 +5,7 @@
   </div>
   <form [formGroup]="PaymentLinksFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
       <mat-select (selectionChange)="getWebsites()" (closed)="search.value=''" (opened)="search.focus()" formControlName="MercId">
         <mat-form-field (keydown)="$event.stopPropagation()" style="padding: 5px 10px; width: 100%;">
@@ -25,7 +25,7 @@
         {{PaymentLinksFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Website</mat-label>
       <mat-select formControlName="AuthId">
         <mat-option [value]="null">------</mat-option>
@@ -39,7 +39,7 @@
         {{PaymentLinksFilter.get('AuthId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="PaymentLinksDate.value.end"

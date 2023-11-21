@@ -11,7 +11,7 @@
 
   <h2>Параметры тарифа</h2>
 
-  <div style="display: grid; grid-auto-flow: column;grid-auto-columns: minmax(100px,auto); grid-column-gap: 10px;">
+  <div style="display: flex; gap: 10px; flex-wrap: wrap;">
 
     <mat-form-field class="field" color="accent">
       <mat-label>Rate</mat-label>
@@ -22,7 +22,7 @@
         matSuffix
         style="width: 40px; text-align: center;"
         type="button">
-        {{ Form.get('RateMode').value }}
+        <span class="text-icon">{{Form.get('RateMode').value}}</span>
       </button>
       <mat-error *ngIf="Form.controls['Rate'].invalid && Form.controls['Rate'].errors['greater']">
         Cant be greater than 100%
@@ -39,7 +39,7 @@
         matSuffix
         style="width: 40px; text-align: center;"
         type="button">
-        {{ Form.get('MinMode').value }}
+        <span class="text-icon">{{Form.get('MinMode').value}}</span>
       </button>
       <mat-error *ngIf="Form.controls['Min'].invalid">
         Cant be greater than 100%
@@ -55,7 +55,7 @@
         matSuffix
         style="width: 40px; text-align: center;"
         type="button">
-        {{ Form.get('MaxMode').value }}
+        <span class="text-icon">{{Form.get('MaxMode').value}}</span>
       </button>
       <mat-error *ngIf="Form.controls['Max'].invalid">
         Cant be greater than 100%
@@ -71,7 +71,7 @@
         matSuffix
         style="width: 40px; text-align: center;"
         type="button">
-        {{ Form.get('FixMode').value }}
+        <span class="text-icon">{{Form.get('FixMode').value}}</span>
       </button>
       <mat-error *ngIf="Form.controls['Fix'].invalid">
         Cant be greater than 100%
@@ -107,13 +107,13 @@
 
   <div style="display: flex; flex-wrap: wrap;">
     <!-- StartDate Column -->
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 150px;margin-right: 20px">
+    <mat-form-field class="field" color="accent" style="max-width: 150px;margin-right: 20px">
       <mat-label>Start Date</mat-label>
       <input [formControlName]="'StartDate'" [matDatepicker]="StartDate" matInput>
       <mat-datepicker-toggle [for]="StartDate" matSuffix></mat-datepicker-toggle>
       <mat-datepicker #StartDate></mat-datepicker>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;margin-right: 20px">
+    <mat-form-field class="field" color="accent" style="max-width: 100px;margin-right: 20px">
       <mat-label>Start Time</mat-label>
       <input [formControlName]="'StartTime'" matInput pattern="^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
              placeholder="00:00:00">
@@ -123,13 +123,13 @@
       <mat-icon matSuffix>schedule</mat-icon>
     </mat-form-field>
     <!-- EndDate Column -->
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 150px;margin-right: 20px">
+    <mat-form-field class="field" color="accent" style="max-width: 150px;margin-right: 20px">
       <mat-label>End Date</mat-label>
       <input [formControlName]="'EndDate'" [matDatepicker]="EndDate" matInput>
       <mat-datepicker-toggle [for]="EndDate" matSuffix></mat-datepicker-toggle>
       <mat-datepicker #EndDate></mat-datepicker>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;margin-right: 20px">
+    <mat-form-field class="field" color="accent" style="max-width: 100px;margin-right: 20px">
       <mat-label>End Time</mat-label>
       <input [formControlName]="'EndTime'" matInput pattern="^([0-1]?[0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
              placeholder="00:00:00">
@@ -139,7 +139,7 @@
       <mat-icon matSuffix>schedule</mat-icon>
     </mat-form-field>
     <!-- LeftAmount Column -->
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;text-align: center">
+    <mat-form-field class="field" color="accent" style="max-width: 100px;text-align: center">
       <input [formControlName]="'LeftAmount'" autocapitalize="off" matInput type="number">
     </mat-form-field>
     <!--LeftOperator Column -->
@@ -163,7 +163,7 @@
       <mat-icon [svgIcon]="Form.get('RightOperator').value === '<'? 'greater' : 'greater_and_equal'"></mat-icon>
     </button>
     <!--RightAmount Column -->
-    <mat-form-field appearance="standard" class="field" color="accent" style="max-width: 100px;text-align: center">
+    <mat-form-field class="field" color="accent" style="max-width: 100px;text-align: center">
       <input [formControlName]="'RightAmount'" autocapitalize="off" matInput placeholder="&#8734;" type="number">
       <mat-error *ngIf="Form.get('RightAmount').hasError('invalid')">
         {{Form.get('RightAmount').errors['invalid']}}
@@ -195,18 +195,18 @@
             type="button">
             {{  !hasValue(control) ? Form.get(control + 'Operator').value : 'all'}}
           </button>
-          <mat-chip-list [multiple]="true" [selectable]="true">
-            <mat-chip (removed)="onChipRemove(chip,control)"
+          <mat-chip-listbox [multiple]="true" [selectable]="true">
+            <mat-chip-option (removed)="onChipRemove(chip,control)"
                       *ngFor="let chip of Form.get(control).value" [removable]="true">
               {{ chip }}
               <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-          </mat-chip-list>
+            </mat-chip-option>
+          </mat-chip-listbox>
         </mat-panel-title>
       </mat-expansion-panel-header>
 
       <div *ngIf="canFilter==true">
-        <mat-form-field appearance="standard" class="field" color="accent"
+        <mat-form-field class="field" color="accent"
                         style="padding-bottom: 10px;width:300px;">
           <input #search autocomplete="off" matInput placeholder="input value..." type="text">
           <mat-hint *ngIf="canSearch">{{searchHint}}</mat-hint>
@@ -227,21 +227,21 @@
 
         </mat-form-field>
 
-        <mat-chip-list [multiple]="true" [selectable]="true">
-          <mat-chip (click)="selectChip(chip,control,propName)"
+        <mat-chip-listbox [multiple]="true" [selectable]="true">
+          <mat-chip-option (click)="selectChip(chip,control,propName)"
                     *ngFor="let chip of  sortOptions( filterOptions(options,optionPropName,search.value ),propName)"
                     [selectable]="true"
-                    [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip>
-        </mat-chip-list>
+                    [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip-option>
+        </mat-chip-listbox>
       </div>
 
       <div *ngIf="canFilter==false">
-        <mat-chip-list [multiple]="true" [selectable]="true">
-          <mat-chip (click)="selectChip(chip,control,propName)"
+        <mat-chip-listbox [multiple]="true" [selectable]="true">
+          <mat-chip-option (click)="selectChip(chip,control,propName)"
                     *ngFor="let chip of  sortOptions( options ,propName)"
                     [selectable]="true"
-                    [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip>
-        </mat-chip-list>
+                    [selected]="isChipSelected(chip,control,propName)">{{getOptionValue(chip, optionPropName)}}</mat-chip-option>
+        </mat-chip-listbox>
       </div>
 
 

@@ -1,16 +1,16 @@
 import {AfterViewInit, Component, OnDestroy, OnInit, ViewChild} from '@angular/core';
-import {AppService} from "../../../../_services/app/app.service";
-import {MatDialog} from "@angular/material/dialog";
+import {AdminAreaService} from '../../../../_services/admin-area/admin-area.service';
+import {MatTableDataSource} from '@angular/material/table';
+import {AppService} from '../../../../_services/app/app.service';
 import {AddScriptDialogComponent} from "./add-script-dialog/add-script-dialog.component";
-import {MatTableDataSource} from "@angular/material/table";
 import {MatPaginator} from "@angular/material/paginator";
 import {animate, animation, keyframes, state, style, transition, trigger, useAnimation} from "@angular/animations";
 import {CustomTable, ReleasesService, TableSchema} from "../../../../_services/releases/releases.service";
 import {Validators} from "@angular/forms";
 import {AddSystemDialogComponent, Service} from "./add-system-dialog/add-system-dialog.component";
-import {AdminAreaService} from "../../../../_services/admin-area/admin-area.service";
 import {AddRestartDialogComponent} from "./add-restart-dialog/add-restart-dialog.component";
 import {JoinReleasesDialogComponent} from "./join-releases-dialog/join-releases-dialog.component";
+import {MatDialog} from "@angular/material/dialog";
 
 export interface ReleaseData {
   Stages: StageType[];

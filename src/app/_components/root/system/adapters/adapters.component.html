@@ -2,14 +2,12 @@
   <div class="component-action">
     <h1 class="component-title">System - Adapters</h1>
   </div>
-  <mat-tab-group (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())" animationDuration="500ms"
-                 color="primary">
+  <mat-tab-group (selectedTabChange)="selectTab($event.tab.textLabel.toLowerCase())" animationDuration="500ms">
     <mat-tab label="Status">
       <div class="secondary-router">
         <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-form-field class="field">
             <mat-label>Search Service</mat-label>
-            <label for="search"></label>
             <mat-icon matPrefix>search</mat-icon>
             <input #search (keyup)="applyFilter('services', $event)"
                    autocapitalize="off"
@@ -134,7 +132,7 @@
     <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Configuration">
       <div class="secondary-router">
         <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-form-field class="field">
             <mat-label>Search Adapter Types</mat-label>
             <label for="search"></label>
             <mat-icon matPrefix>search</mat-icon>
@@ -184,7 +182,7 @@
               </mat-panel-title>
               <mat-panel-description style="display: flex; align-items: center;">
                 <span style="width: 120px; margin-left: 10px">Max Instances:</span>
-                <mat-form-field style="width: 40px; margin-right: 15px">
+                <mat-form-field style="margin-right: 15px">
                   <mat-label></mat-label>
                   <mat-select (click)="$event.stopPropagation()"
                               (keydown)="$event.stopPropagation()"
@@ -333,13 +331,11 @@
                                    autocomplete="off"
                                    matInput>
                           </mat-form-field>
-                          <button color="warn" mat-icon-button>
-                            <mat-icon
-                              (click)="removeBuildTable(config.SelectedSection)"
-                              matTooltip="Remove Build Table Config"
-                              matTooltipClass="full-content-tooltip warn-tooltip"
-                              matTooltipPosition="after" svgIcon="remove_table">
-                            </mat-icon>
+                          <button color="warn" mat-icon-button
+                                  (click)="removeBuildTable(config.SelectedSection)"
+                                  matTooltip="Remove Build Table Config"
+                                  matTooltipClass="full-content-tooltip warn-tooltip">
+                            <mat-icon svgIcon="remove_table"></mat-icon>
                           </button>
                         </div>
                         <ngx-monaco-editor
@@ -368,52 +364,35 @@
                     <div class="script-action">
                       <button (click)="saveSection(config.SelectedSection)"
                               *ngIf="!AutoUpdateSection && !config.SelectedSection.CompleteJsonData"
-                              mat-icon-button>
-                        <mat-icon
-                          matTooltip="Save Section"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="after">
-                          save
-                        </mat-icon>
+                              mat-icon-button
+                              matTooltip="Save Section"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>save</mat-icon>
                       </button>
                       <button (click)="acceptLAstModifyDate(config.SelectedSection)"
                               *ngIf="config.SelectedSection.CompleteJsonData"
-                              mat-icon-button>
-                        <mat-icon
-                          matTooltip="Accept Modify Data"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="after">
-                          task_alt
-                        </mat-icon>
+                              mat-icon-button
+                              matTooltip="Accept Modify Data"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>task_alt</mat-icon>
                       </button>
-                      <button (click)="config.SelectedSection.CompleteJsonData ?
-                        config.SelectedSection.CompleteJsonData = null :
-                        showCompleteSection(config.SelectedSection, config)"
-                              mat-icon-button>
-                        <mat-icon
-                          matTooltip="{{config.SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="after">
-                          {{config.SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}
-                        </mat-icon>
+                      <button (click)="config.SelectedSection.CompleteJsonData ? config.SelectedSection.CompleteJsonData = null : showCompleteSection(config.SelectedSection, config)"
+                              mat-icon-button
+                              matTooltip="{{config.SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>{{config.SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}</mat-icon>
                       </button>
-                      <button *ngIf="!config.SelectedSection['BuildRules']" mat-icon-button>
-                        <mat-icon
-                          (click)="buildTable(config.SelectedSection)"
-                          matTooltip="Create Build Table Config"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="after">
-                          backup_table
-                        </mat-icon>
+                      <button *ngIf="!config.SelectedSection['BuildRules']" mat-icon-button
+                              (click)="buildTable(config.SelectedSection)"
+                              matTooltip="Create Build Table Config"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon>backup_table</mat-icon>
                       </button>
-                      <button *ngIf="config.SelectedSection['BuildRules']" mat-icon-button>
-                        <mat-icon
-                          (click)="config.SelectedSection['TableSetting'] = !config.SelectedSection['TableSetting']"
-                          [svgIcon]="config.SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"
-                          matTooltip="{{config.SelectedSection['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
-                          matTooltipClass="full-content-tooltip primary-tooltip"
-                          matTooltipPosition="after">
-                        </mat-icon>
+                      <button *ngIf="config.SelectedSection['BuildRules']" mat-icon-button
+                              (click)="config.SelectedSection['TableSetting'] = !config.SelectedSection['TableSetting']"
+                              matTooltip="{{config.SelectedSection['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
+                              matTooltipClass="full-content-tooltip primary-tooltip">
+                        <mat-icon [svgIcon]="config.SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"></mat-icon>
                       </button>
                       <button
                         (click)="config.SelectedSection.Locked = !config.SelectedSection.Locked; saveSection(config.SelectedSection);"
@@ -425,22 +404,16 @@
                       <span class="delimiter"></span>
                       <button (click)="restoreSection(config.SelectedSection)" *ngIf="!AutoUpdateSection"
                               color="warn"
-                              mat-icon-button>
-                        <mat-icon
-                          matTooltip="Restore Section"
-                          matTooltipClass="full-content-tooltip warn-tooltip"
-                          matTooltipPosition="before">
-                          settings_backup_restore
-                        </mat-icon>
+                              mat-icon-button
+                              matTooltip="Restore Section"
+                              matTooltipClass="full-content-tooltip warn-tooltip">
+                        <mat-icon>settings_backup_restore</mat-icon>
                       </button>
                       <button (click)="deleteSection(config.SelectedSection, config)" color="warn"
-                              mat-icon-button>
-                        <mat-icon
-                          matTooltip="Delete section"
-                          matTooltipClass="full-content-tooltip warn-tooltip"
-                          matTooltipPosition="before">
-                          delete
-                        </mat-icon>
+                              mat-icon-button
+                              matTooltip="Delete section"
+                              matTooltipClass="full-content-tooltip warn-tooltip">
+                        <mat-icon>delete</mat-icon>
                       </button>
                     </div>
                   </div>
@@ -483,7 +456,7 @@
     <mat-tab *ngIf="app.AuthId === 1 || app.Permissions.includes(365)" label="Base Sections">
       <div class="secondary-router">
         <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-form-field class="field">
             <mat-label>Search Section</mat-label>
             <label for="search"></label>
             <mat-icon matPrefix>search</mat-icon>
@@ -550,13 +523,10 @@
                              autocomplete="off"
                              matInput>
                     </mat-form-field>
-                    <button color="warn" mat-icon-button>
-                      <mat-icon
-                        (click)="removeBuildTable(SelectedSection)"
-                        matTooltip="Remove Build Table Config"
-                        matTooltipClass="full-content-tooltip warn-tooltip"
-                        matTooltipPosition="after" svgIcon="remove_table">
-                      </mat-icon>
+                    <button color="warn" mat-icon-button (click)="removeBuildTable(SelectedSection)"
+                            matTooltip="Remove Build Table Config"
+                            matTooltipClass="full-content-tooltip warn-tooltip">
+                      <mat-icon svgIcon="remove_table"></mat-icon>
                     </button>
                   </div>
                   <ngx-monaco-editor
@@ -585,52 +555,35 @@
               <div class="script-action">
                 <button (click)="saveSection(SelectedSection)"
                         *ngIf="!AutoUpdateSection && !SelectedSection.CompleteJsonData"
-                        mat-icon-button>
-                  <mat-icon
-                    matTooltip="Save Section"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="after">
-                    save
-                  </mat-icon>
+                        mat-icon-button
+                        matTooltip="Save Section"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>save</mat-icon>
                 </button>
                 <button (click)="acceptLAstModifyDate(SelectedSection)"
                         *ngIf="SelectedSection.CompleteJsonData"
-                        mat-icon-button>
-                  <mat-icon
-                    matTooltip="Accept Modify Data"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="after">
-                    task_alt
-                  </mat-icon>
+                        mat-icon-button
+                        matTooltip="Accept Modify Data"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>task_alt</mat-icon>
                 </button>
-                <button (click)="SelectedSection.CompleteJsonData ?
-                        SelectedSection.CompleteJsonData = null :
-                        showCompleteSection(SelectedSection)"
-                        mat-icon-button>
-                  <mat-icon
-                    matTooltip="{{SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="after">
-                    {{SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}
-                  </mat-icon>
+                <button (click)="SelectedSection.CompleteJsonData ? SelectedSection.CompleteJsonData = null : showCompleteSection(SelectedSection)"
+                        mat-icon-button
+                        matTooltip="{{SelectedSection.CompleteJsonData ? 'Hide Last Modify Data' : 'Show Last Modify Data'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>{{SelectedSection.CompleteJsonData ? 'rotate_right' : 'rotate_left'}}</mat-icon>
                 </button>
-                <button *ngIf="!SelectedSection['BuildRules']" mat-icon-button>
-                  <mat-icon
-                    (click)="buildTable(SelectedSection)"
-                    matTooltip="Create Build Table Config"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="after">
-                    backup_table
-                  </mat-icon>
+                <button *ngIf="!SelectedSection['BuildRules']" mat-icon-button
+                        (click)="buildTable(SelectedSection)"
+                        matTooltip="Create Build Table Config"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon>backup_table</mat-icon>
                 </button>
-                <button *ngIf="SelectedSection['BuildRules']" mat-icon-button>
-                  <mat-icon
-                    (click)="SelectedSection['TableSetting'] = !SelectedSection['TableSetting']"
-                    [svgIcon]="SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"
-                    matTooltip="{{SelectedSection['TableSetting']? 'Hide Build Table Config' : 'Show Build Table Config'}}"
-                    matTooltipClass="full-content-tooltip primary-tooltip"
-                    matTooltipPosition="after">
-                  </mat-icon>
+                <button *ngIf="SelectedSection['BuildRules']" mat-icon-button
+                        (click)="SelectedSection['TableSetting'] = !SelectedSection['TableSetting']"
+                        matTooltip="{{SelectedSection['TableSetting'] ? 'Hide Build Table Config' : 'Show Build Table Config'}}"
+                        matTooltipClass="full-content-tooltip primary-tooltip">
+                  <mat-icon [svgIcon]="SelectedSection['TableSetting'] ? 'hide_table': 'show_table'"></mat-icon>
                 </button>
                 <button
                   (click)="SelectedSection.Locked = !SelectedSection.Locked; saveSection(SelectedSection);"
@@ -642,22 +595,16 @@
                 <span class="delimiter"></span>
                 <button (click)="restoreSection(SelectedSection)" *ngIf="!AutoUpdateSection"
                         color="warn"
-                        mat-icon-button>
-                  <mat-icon
-                    matTooltip="Restore Section"
-                    matTooltipClass="full-content-tooltip warn-tooltip"
-                    matTooltipPosition="before">
-                    settings_backup_restore
-                  </mat-icon>
+                        mat-icon-button
+                        matTooltip="Restore Section"
+                        matTooltipClass="full-content-tooltip warn-tooltip">
+                  <mat-icon>settings_backup_restore</mat-icon>
                 </button>
                 <button (click)="deleteSection(SelectedSection)" color="warn"
-                        mat-icon-button>
-                  <mat-icon
-                    matTooltip="Delete section"
-                    matTooltipClass="full-content-tooltip warn-tooltip"
-                    matTooltipPosition="before">
-                    delete
-                  </mat-icon>
+                        mat-icon-button
+                        matTooltip="Delete section"
+                        matTooltipClass="full-content-tooltip warn-tooltip">
+                  <mat-icon>delete</mat-icon>
                 </button>
               </div>
             </div>
@@ -715,7 +662,7 @@
           </button>
         </div>
         <div class="tab-action">
-          <mat-form-field appearance="fill" class="field" color="accent">
+          <mat-form-field class="field">
             <mat-label>Search</mat-label>
             <label for="search"></label>
             <mat-icon matPrefix>search</mat-icon>

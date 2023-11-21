@@ -2,7 +2,7 @@
   <h1 class="component-title">Finance - Documents</h1>
   <form [formGroup]="DocumentsFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
       <mat-select (selectionChange)="getAccounts($event.value)" formControlName="MercId">
         <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -15,7 +15,7 @@
         {{DocumentsFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Account Type</mat-label>
       <mat-select (selectionChange)="DocumentsFilter.get('AccountId').setValue('')"
                   formControlName="AccountType">
@@ -32,7 +32,7 @@
         {{DocumentsFilter.get('AccountType').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Account</mat-label>
       <mat-select (selectionChange)="DocumentsFilter.get('AccountType').setValue($event.value['AccountingType'])"
                   formControlName="AccountId">
@@ -49,7 +49,7 @@
         {{DocumentsFilter.get('AccountId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="DocumentsDate.value.end"
@@ -191,7 +191,7 @@
                style="width: 100%;">
             <div class="detail-container">
               <div class="detail-container" style="flex-wrap: wrap">
-                <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
+                <mat-card appearance="outlined" class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
                   <mat-card-header>
                     <mat-card-title></mat-card-title>
                     <mat-card-subtitle></mat-card-subtitle>

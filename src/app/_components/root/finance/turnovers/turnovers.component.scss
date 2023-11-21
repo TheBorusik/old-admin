@@ -77,16 +77,18 @@ td, th {
   color: white;
 }
 
+/*TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version.*/
 .mat-button-toggle-checked {
   background: var(--bs-success);
   color: white;
 }
 
 
-:host ::ng-deep .mat-table .mat-row:nth-child(2n-1) {
+:host ::ng-deep .mat-mdc-table .mat-mdc-row:nth-child(2n-1) {
   background: transparent !important;
 }
 
+/*TODO(mdc-migration): The following rule targets internal classes of form-field that may no longer apply for the MDC version.*/
 :host ::ng-deep .mat-form-field-appearance-standard .mat-form-field-flex {
   padding: 0 !important;
 }

@@ -2,26 +2,26 @@
   <h1 class="component-title">System - Bin List</h1>
   <form [formGroup]="BinListFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Bin</mat-label>
       <input autocapitalize="off"
              formControlName="Bin"
              matInput
              type="number">
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Countries</mat-label>
       <mat-select formControlName="Countries" multiple>
         <mat-option *ngFor="let country of Countries" [value]="country">{{country}}</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Countries2 Iso</mat-label>
       <mat-select formControlName="Countries2Iso" multiple>
         <mat-option *ngFor="let country of Countries2Iso" [value]="country">{{country}}</mat-option>
       </mat-select>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Countries3 Iso</mat-label>
       <mat-select formControlName="Countries3Iso" multiple>
         <mat-option *ngFor="let country of Countries3Iso" [value]="country">{{country}}</mat-option>
@@ -86,8 +86,8 @@
       </ng-container>
       <ng-container matColumnDef="CountryIso3">
         <th *matHeaderCellDef mat-header-cell>Country3 Iso</th>
-        <td
-          *matCellDef="let bin">{{bin['Country3Iso'] ? bin['Country3Iso'] : '------'}}</td>
+        <td *matCellDef="let bin"
+            mat-cell> {{bin['Country3Iso'] ? bin['Country3Iso'] : '------'}}</td>
       </ng-container>
       <ng-container matColumnDef="Country">
         <th *matHeaderCellDef mat-header-cell>Country</th>

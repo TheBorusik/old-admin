@@ -228,7 +228,7 @@
                         <div *ngIf="expandedMerchant.expandedTicket === ticket && ticket['Messages']"
                              style="width: 100%;">
                           <div class="detail-container">
-                            <mat-card class="detail-content detail-content-column" style="box-shadow: none; margin: 10px; max-width: 50%">
+                            <mat-card appearance="outlined" class="detail-content detail-content-column" style="box-shadow: none; margin: 10px; max-width: 50%">
                               <mat-card-header>
                                 <div class="chat-image" mat-card-avatar>
                                   <mat-icon>support_agent</mat-icon>
@@ -935,7 +935,7 @@
                 </mat-expansion-panel-header>
                 <form *ngIf="routes.expanded" [formGroup]="PaymentRoutesFilter" class="form"
                       style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Website</mat-label>
                     <mat-select formControlName="AuthId">
                       <mat-option [value]="null">------</mat-option>
@@ -949,7 +949,7 @@
                       {{PaymentRoutesFilter.get('AuthId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
                       <mat-option [value]="null">------</mat-option>
@@ -962,7 +962,7 @@
                       {{PaymentRoutesFilter.get('Currency').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Payment Method</mat-label>
                     <mat-select formControlName="PaymentMethodId">
                       <mat-option [value]="null">------</mat-option>
@@ -976,7 +976,7 @@
                       {{PaymentRoutesFilter.get('PaymentMethodId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Terminal</mat-label>
                     <mat-select formControlName="TerminalAccessId">
                       <mat-option [value]="null">------</mat-option>
@@ -1170,8 +1170,8 @@
                                       <th *matHeaderCellDef mat-header-cell style="flex: 6;">Rules</th>
                                       <td *matCellDef="let element"
                                           style="flex: 6; display: flex; font-weight: 500; font-size: 14px; line-height: 19px;">
-                                        <mat-chip-list style="margin: 10px; z-index: 9">
-                                          <mat-chip
+                                        <mat-chip-listbox style="margin: 10px; z-index: 9">
+                                          <mat-chip-option
                                             *ngIf="element.Rule['PaymentSystems'] && element.Rule['PaymentSystems'].length > 0"
                                             class="chips"
                                             style="background: #00D797">
@@ -1179,16 +1179,16 @@
                                             {{element.Rule['PaymentSystems'].length > 3 ?
                                             (element.Rule['PaymentSystems'][0] + ', ' + element.Rule['PaymentSystems'][1] + ', ' + element.Rule['PaymentSystems'][2] + '... + ' + (element.Rule['PaymentSystems'].length - 3))
                                             : element.Rule['PaymentSystems'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['CardTypes'] && element.Rule['CardTypes'].length > 0"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['CardTypes'] && element.Rule['CardTypes'].length > 0"
                                                     class="chips"
                                                     style="background: #00D797;">
                                             <span class="chips-item">Card Types ·</span>
                                             {{element.Rule['CardTypes'].length > 3 ?
                                             (element.Rule['CardTypes'][0] + ', ' + element.Rule['CardTypes'][1] + ', ' + element.Rule['CardTypes'][2] + '... + ' + (element.Rule['CardTypes'].length - 3))
                                             : element.Rule['CardTypes'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip
+                                          </mat-chip-option>
+                                          <mat-chip-option
                                             *ngIf="element.Rule['IPCountriesView'] && element.Rule['IPCountriesView'].length > 0"
                                             class="chips"
                                             style="background: #00D797">
@@ -1196,8 +1196,8 @@
                                             {{element.Rule['IPCountriesView'].length > 3 ?
                                             (element.Rule['IPCountriesView'][0] + ', ' + element.Rule['IPCountriesView'][1] + ', ' + element.Rule['IPCountriesView'][2] + '... + ' + (element.Rule['IPCountriesView'].length - 3))
                                             : element.Rule['IPCountriesView'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip
+                                          </mat-chip-option>
+                                          <mat-chip-option
                                             *ngIf="element.Rule['BinCountriesView'] && element.Rule['BinCountriesView'].length > 0"
                                             class="chips"
                                             style="background: #00D797">
@@ -1205,8 +1205,8 @@
                                             {{element.Rule['BinCountriesView'].length > 3 ?
                                             (element.Rule['BinCountriesView'][0] + ', ' + element.Rule['BinCountriesView'][1] + ', ' + element.Rule['BinCountriesView'][2] + '... + ' + (element.Rule['BinCountriesView'].length - 3))
                                             : element.Rule['BinCountriesView'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip
+                                          </mat-chip-option>
+                                          <mat-chip-option
                                             *ngIf="element.Rule['CardCategories'] && element.Rule['CardCategories'].length > 0"
                                             class="chips"
                                             style="background: #00D797">
@@ -1214,69 +1214,69 @@
                                             {{element.Rule['CardCategories'].length > 3 ?
                                             (element.Rule['CardCategories'][0] + ', ' + element.Rule['CardCategories'][1] + ', ' + element.Rule['CardCategories'][2] + '... + ' + (element.Rule['CardCategories'].length - 3))
                                             : element.Rule['CardCategories'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['BinList'] && element.Rule['BinList'].length > 0"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['BinList'] && element.Rule['BinList'].length > 0"
                                                     class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Bin List ·</span>
                                             {{element.Rule['BinList'].length > 3 ?
                                             (element.Rule['BinList'][0] + ', ' + element.Rule['BinList'][1] + ', ' + element.Rule['BinList'][2] + '... + ' + (element.Rule['BinList'].length - 3))
                                             : element.Rule['BinList'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['CardBanks'] && element.Rule['CardBanks'].length > 0"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['CardBanks'] && element.Rule['CardBanks'].length > 0"
                                                     class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Card Banks ·</span>
                                             {{element.Rule['CardBanks'].length > 3 ?
                                             (element.Rule['CardBanks'][0] + ', ' + element.Rule['CardBanks'][1] + ', ' + element.Rule['CardBanks'][2] + '... + ' + (element.Rule['CardBanks'].length - 3))
                                             : element.Rule['CardBanks'].join(',').replaceAll(',', ', ')}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['MinAmount']" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['MinAmount']" class="chips"
                                                     style="background: #00D797">
                                             <span
                                               class="chips-item">Min Amount ·</span> {{element.Rule['MinAmount']}} {{Route.Currency}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['MaxAmount']" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['MaxAmount']" class="chips"
                                                     style="background: #00D797">
                                             <span
                                               class="chips-item">Max Amount ·</span> {{element.Rule['MaxAmount']}} {{Route.Currency}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['FixAmount']" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['FixAmount']" class="chips"
                                                     style="background: #00D797">
                                             <span
                                               class="chips-item">Fix Amount ·</span> {{element.Rule['FixAmount']}} {{Route.Currency}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['CardCount']?.Success" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['CardCount']?.Success" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Success Card Count · </span>
                                             {{element.Rule['CardCount'].Success}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['CardCount']?.Failed" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['CardCount']?.Failed" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Failed Card Count · </span>
                                             {{element.Rule['CardCount'].Failed}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['CardCount']?.Period" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['CardCount']?.Period" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Card Count Period · </span>
                                             {{element.Rule['CardCount'].Period}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['TerminalCount']?.Success" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Success" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Success Terminal Count · </span>
                                             {{element.Rule['TerminalCount'].Success}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['TerminalCount']?.Failed" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Failed" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Failed Terminal Count · </span>
                                             {{element.Rule['TerminalCount'].Failed}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['TerminalCount']?.Period" class="chips"
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['TerminalCount']?.Period" class="chips"
                                                     style="background: #00D797">
                                             <span class="chips-item">Terminal Count Period · </span>
                                             {{element.Rule['TerminalCount'].Period}}
-                                          </mat-chip>
-                                          <mat-chip *ngIf="element.Rule['PaymentSystems']?.length <= 0
+                                          </mat-chip-option>
+                                          <mat-chip-option *ngIf="element.Rule['PaymentSystems']?.length <= 0
                                                         && element.Rule['CardTypes']?.length <= 0
                                                         && element.Rule['IPCountriesView']?.length <= 0
                                                         && element.Rule['BinCountriesView']?.length <= 0
@@ -1293,8 +1293,8 @@
                                                         && !element.Rule['TerminalCount']?.Failed
                                                         && !element.Rule['TerminalCount']?.Period" class="chips" style="background: #00D797">
                                             No Rules
-                                          </mat-chip>
-                                        </mat-chip-list>
+                                          </mat-chip-option>
+                                        </mat-chip-listbox>
                                         <span class="delimiter"></span>
                                         <button (click)="editRules(element)"
                                                 color="primary"
@@ -1405,11 +1405,11 @@
                     <ng-container matColumnDef="PaymentMethods">
                       <th *matHeaderCellDef mat-header-cell>Payment Methods</th>
                       <td *matCellDef="let checkout" mat-cell>
-                        <mat-chip-list>
-                          <mat-chip *ngFor="let paymentMethods of checkout['PaymentMethods']" [removable]="false">
+                        <mat-chip-listbox>
+                          <mat-chip-option *ngFor="let paymentMethods of checkout['PaymentMethods']" [removable]="false">
                             {{ paymentMethods['Name'] }}
-                          </mat-chip>
-                        </mat-chip-list>
+                          </mat-chip-option>
+                        </mat-chip-listbox>
                       </td>
                     </ng-container>
                     <!-- Action Column -->
@@ -1605,7 +1605,7 @@
                 </mat-expansion-panel-header>
                 <form *ngIf="transactions.expanded" [formGroup]="TransactionsFilter"
                       style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Date</mat-label>
                     <mat-date-range-input
                       [comparisonEnd]="TransactionsDate.value.end"
@@ -1618,7 +1618,7 @@
                     <mat-datepicker-toggle [for]="transactionsPicker" matSuffix></mat-datepicker-toggle>
                     <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Direction</mat-label>
                     <mat-select formControlName="Direction">
                       <mat-option *ngFor="let direction of Directions" [value]="direction">{{direction}}</mat-option>
@@ -1630,7 +1630,7 @@
                       {{TransactionsFilter.get('Direction').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Data Base</mat-label>
                     <mat-select formControlName="DataBase">
                       <mat-option *ngFor="let place of Places" [value]="place">{{place}}</mat-option>
@@ -1642,7 +1642,7 @@
                       {{TransactionsFilter.get('DataBase').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Count</mat-label>
                     <input autocapitalize="off"
                            formControlName="Count"
@@ -1657,7 +1657,7 @@
                       {{TransactionsFilter.get('Count').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Mask Card</mat-label>
                     <input autocapitalize="off"
                            formControlName="MaskCard"
@@ -1670,7 +1670,7 @@
                       {{TransactionsFilter.get('MaskCard').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Gate Transaction Id</mat-label>
                     <input autocapitalize="off"
                            formControlName="GateTransactionId"
@@ -1683,7 +1683,7 @@
                       {{TransactionsFilter.get('GateTransactionId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Order Id</mat-label>
                     <input autocapitalize="off"
                            formControlName="TransactionId"
@@ -1696,7 +1696,7 @@
                       {{TransactionsFilter.get('TransactionId').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Amount</mat-label>
                     <input autocapitalize="off"
                            formControlName="Amount"
@@ -1709,7 +1709,7 @@
                       {{TransactionsFilter.get('Amount').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Currency</mat-label>
                     <mat-select formControlName="Currency">
                       <mat-option [value]="null">------</mat-option>
@@ -1722,7 +1722,7 @@
                       {{TransactionsFilter.get('Currency').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+                  <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
                     <mat-label>Transaction Type</mat-label>
                     <mat-select formControlName="OperationType">
                       <mat-option [value]="null">------</mat-option>
@@ -1735,7 +1735,7 @@
                       {{TransactionsFilter.get('OperationType').errors['invalid']}}
                     </mat-error>
                   </mat-form-field>
-                  <mat-form-field appearance="standard" class="field" color="accent">
+                  <mat-form-field class="field" color="accent">
                     <mat-label>Status</mat-label>
                     <mat-select formControlName="State">
                       <mat-option [value]="null">------</mat-option>

@@ -161,7 +161,7 @@
                              cdkDropListOrientation="horizontal"
                              [cdkDropListData]="filedGroup"
                              (cdkDropListDropped)="dropTemplates($event)">
-                           <mat-form-field *ngFor="let filed of filedGroup; let filedIndex = index" cdkDrag appearance="standard"
+                           <mat-form-field *ngFor="let filed of filedGroup; let filedIndex = index" cdkDrag
                                           class="form-field" style="flex: 1; min-width: 100px; margin-right: 10px;">
                             <mat-label>{{filed.Name}}</mat-label>
                             <input [pattern]="filed.Pattern"
@@ -170,24 +170,23 @@
                                    [value]="filed.Type"
                                    matInput
                                    readonly>
-                            <button color="primary" mat-icon-button
-                                    matSuffix>
-                              <mat-icon cdkDragHandle style="margin-right: 5px;">open_with</mat-icon>
+                            <button color="primary" mat-icon-button class="sm" matSuffix>
+                              <mat-icon cdkDragHandle>open_with</mat-icon>
                             </button>
                              <button (click)="upsertTemplatePageFiled(filedGroup, filed)" color="primary" mat-icon-button
                                     matSuffix
                                     matTooltip="Edit Field"
-                                    matTooltipClass="full-content-tooltip primary-tooltip">
+                                    matTooltipClass="full-content-tooltip primary-tooltip" class="sm">
                               <mat-icon>edit_note</mat-icon>
                             </button>
                             <button (click)="removeTemplatePageFiled(Page, filedGroupIndex, filedIndex)" color="warn"
                                     mat-icon-button
                                     matSuffix
                                     matTooltip="Delete"
-                                    matTooltipClass="full-content-tooltip warn-tooltip">
+                                    matTooltipClass="full-content-tooltip warn-tooltip" class="sm">
                               <mat-icon>delete_forever</mat-icon>
                             </button>
-                            <mat-hint>{{filed.Pattern}}</mat-hint>
+                            <mat-hint style="overflow: hidden">{{filed.Pattern}}</mat-hint>
                           </mat-form-field>
                           <button (click)="upsertTemplatePageFiled(filedGroup)" *ngIf="filedGroup.length < 4"
                                   color="accent" mat-button

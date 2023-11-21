@@ -735,7 +735,7 @@
     <mat-tab label="Results">
       <form [formGroup]="ResultsFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Test</mat-label>
           <mat-select (selectionChange)="getCases()" formControlName="TestId">
             <mat-option [value]="null">
@@ -752,7 +752,7 @@
             {{ResultsFilter.get('TestId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Case</mat-label>
           <mat-select formControlName="CaseId">
             <mat-option [value]="null">
@@ -769,7 +769,7 @@
             {{ResultsFilter.get('CaseId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Date</mat-label>
           <mat-date-range-input
             [comparisonEnd]="ResultsDate.value.end"
@@ -918,7 +918,7 @@
     <mat-tab label="Group Results">
       <form class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Date</mat-label>
           <mat-date-range-input
             [comparisonEnd]="ResultsDate.value.end"

@@ -12,7 +12,7 @@
 
   <form [formGroup]="MerchantFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
       <mat-select (selectionChange)="getAllCheckoutPage(this.MerchantFilter.value.MercId)"
                   (closed)="search.value=''" (opened)="search.focus()" formControlName="MercId">
@@ -73,11 +73,11 @@
       <ng-container matColumnDef="PaymentMethods">
         <th *matHeaderCellDef mat-header-cell>Payment Methods</th>
         <td *matCellDef="let checkout" mat-cell>
-          <mat-chip-list>
-            <mat-chip *ngFor="let paymentMethods of checkout['PaymentMethods']" [removable]="false">
+          <mat-chip-listbox>
+            <mat-chip-option *ngFor="let paymentMethods of checkout['PaymentMethods']" [removable]="false">
               {{ paymentMethods['Name'] }}
-            </mat-chip>
-          </mat-chip-list>
+            </mat-chip-option>
+          </mat-chip-listbox>
         </td>
       </ng-container>
       <!-- Action Column -->

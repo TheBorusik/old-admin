@@ -12,7 +12,7 @@
     </button>
   </div>
   <div class="component-action">
-    <h1 class="component-title">
+    <h1 class="component-title" (click)="app.copyStringToClipboard(wfm.ProcessView.Name)" style="cursor: copy">
       {{wfm.ProcessViewName}}
     </h1>
     <span class="delimiter"></span>
@@ -390,12 +390,12 @@
     </div>
     <div class="tree-content">
       <button
-        (click)="showProcessConfigure(stage['ProcessName'],stage['ProcessVersion'])"
-        *ngIf="(app.AuthId === 1 || app.Permissions.includes(43)) && stage['Type'] == 'SubStart'"
+        (click)="app.copyStringToClipboard(stage['Name'])"
+        *ngIf="stage['Type'] == 'SubStart'"
         mat-icon-button
-        matTooltip="Configure process {{stage['ProcessName']}} - {{stage['ProcessVersion']}}"
+        matTooltip="Copy sub process name"
         matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon>account_tree</mat-icon>
+        <mat-icon>content_copy</mat-icon>
       </button>
     </div>
 

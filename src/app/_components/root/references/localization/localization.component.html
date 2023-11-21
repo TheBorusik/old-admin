@@ -22,42 +22,42 @@
       </ng-template>
       <form [formGroup]="TranslateFormGroup" class="form"
             style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Applications</mat-label>
           <mat-select #TranslateApplicationsSelect (closed)="ApplicationSearch.value = ''"
                       [panelClass]="'full-select-options'"
                       formControlName="Applications" multiple>
             <mat-select-trigger>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Applications').value?.length <= 3">
-                <mat-chip (removed)="onChipRemove(chip, 'Applications', TranslateFormGroup)"
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Applications').value?.length <= 3">
+                <mat-chip-option (removed)="onChipRemove(chip, 'Applications', TranslateFormGroup)"
                           *ngFor="let chip of TranslateFormGroup.get('Applications').value" [removable]="true">
                   {{chip}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-              </mat-chip-list>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Applications').value?.length > 3">
-                <mat-chip
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Applications').value?.length > 3">
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[0], 'Applications', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Applications').value[0]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[1], 'Applications', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Applications').value[1]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Applications').value[2], 'Applications', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Applications').value[2]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   + {{TranslateFormGroup.get('Applications').value.length - 3}}
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-select-trigger>
             <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
               <button (click)="toggleAllSelection(TranslateApplicationsSelect, false)"
@@ -85,44 +85,44 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Languages</mat-label>
           <mat-select #TranslateLanguagesSelect (closed)="TranslateLanguagesSearch.value = ''"
                       [panelClass]="'full-select-options'"
                       formControlName="Languages" multiple>
             <mat-select-trigger>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Languages').value?.length <= 3">
-                <mat-chip (removed)="onChipRemove(chip, 'Languages', TranslateFormGroup)"
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Languages').value?.length <= 3">
+                <mat-chip-option (removed)="onChipRemove(chip, 'Languages', TranslateFormGroup)"
                           *ngFor="let chip of TranslateFormGroup.get('Languages').value" [removable]="true">
                   <span *ngFor="let option of Languages">
                     {{chip === option.Alpha2 ? option.Name : null}}
                   </span>
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-              </mat-chip-list>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Languages').value?.length > 3">
-                <mat-chip
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Languages').value?.length > 3">
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[0], 'Languages', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Languages').value[0]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[1], 'Languages', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Languages').value[1]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Languages').value[2], 'Languages', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Languages').value[2]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   + {{TranslateFormGroup.get('Languages').value.length - 3}}
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-select-trigger>
             <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
               <button (click)="toggleAllSelection(TranslateLanguagesSelect, false)"
@@ -150,41 +150,41 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Contexts</mat-label>
           <mat-select #TranslateContextsSelect (closed)="ContextsSearch.value = ''" [panelClass]="'full-select-options'"
                       formControlName="Contexts" multiple>
             <mat-select-trigger>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Contexts').value?.length <= 3">
-                <mat-chip (removed)="onChipRemove(chip, 'Contexts', TranslateFormGroup)"
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Contexts').value?.length <= 3">
+                <mat-chip-option (removed)="onChipRemove(chip, 'Contexts', TranslateFormGroup)"
                           *ngFor="let chip of TranslateFormGroup.get('Contexts').value" [removable]="true">
                   {{chip}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-              </mat-chip-list>
-              <mat-chip-list *ngIf="TranslateFormGroup.get('Contexts').value?.length > 3">
-                <mat-chip
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <mat-chip-listbox *ngIf="TranslateFormGroup.get('Contexts').value?.length > 3">
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[0], 'Contexts', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Contexts').value[0]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[1], 'Contexts', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Contexts').value[1]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(TranslateFormGroup.get('Contexts').value[2], 'Contexts', TranslateFormGroup)"
                   [removable]="true">
                   {{TranslateFormGroup.get('Contexts').value[2]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   + {{TranslateFormGroup.get('Contexts').value.length - 3}}
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-select-trigger>
             <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
               <button (click)="toggleAllSelection(TranslateContextsSelect, false)"
@@ -212,7 +212,7 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Key</mat-label>
           <input [matAutocomplete]="TranslateAutocompleteKey" formControlName="Key" matInput>
           <mat-autocomplete #TranslateAutocompleteKey="matAutocomplete">
@@ -227,7 +227,7 @@
             {{TranslateFormGroup.get('Key').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>DefaultValue</mat-label>
           <input [matAutocomplete]="TranslateAutocompleteDefaultValue" formControlName="DefaultValue" matInput>
           <mat-autocomplete #TranslateAutocompleteDefaultValue="matAutocomplete">
@@ -242,7 +242,7 @@
             {{TranslateFormGroup.get('DefaultValue').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Value</mat-label>
           <input formControlName="Value" matInput>
           <mat-error *ngIf="TranslateFormGroup.get('Value').hasError('required')">
@@ -376,41 +376,41 @@
       </ng-template>
       <form [formGroup]="KeyFormGroup" class="form"
             style="display: flex; flex-wrap: wrap; align-items: flex-end; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Applications</mat-label>
           <mat-select #ApplicationsSelect (closed)="ApplicationSearch.value = ''" [panelClass]="'full-select-options'"
                       formControlName="Applications" multiple>
             <mat-select-trigger>
-              <mat-chip-list *ngIf="KeyFormGroup.get('Applications').value?.length <= 3">
-                <mat-chip (removed)="onChipRemove(chip, 'Applications', KeyFormGroup)"
+              <mat-chip-listbox *ngIf="KeyFormGroup.get('Applications').value?.length <= 3">
+                <mat-chip-option (removed)="onChipRemove(chip, 'Applications', KeyFormGroup)"
                           *ngFor="let chip of KeyFormGroup.get('Applications').value" [removable]="true">
                   {{chip}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-              </mat-chip-list>
-              <mat-chip-list *ngIf="KeyFormGroup.get('Applications').value?.length > 3">
-                <mat-chip
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <mat-chip-listbox *ngIf="KeyFormGroup.get('Applications').value?.length > 3">
+                <mat-chip-option
                   (removed)="onChipRemove(KeyFormGroup.get('Applications').value[0], 'Applications', KeyFormGroup)"
                   [removable]="true">
                   {{KeyFormGroup.get('Applications').value[0]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(KeyFormGroup.get('Applications').value[1], 'Applications', KeyFormGroup)"
                   [removable]="true">
                   {{KeyFormGroup.get('Applications').value[1]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip
+                </mat-chip-option>
+                <mat-chip-option
                   (removed)="onChipRemove(KeyFormGroup.get('Applications').value[2], 'Applications', KeyFormGroup)"
                   [removable]="true">
                   {{KeyFormGroup.get('Applications').value[2]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   + {{KeyFormGroup.get('Applications').value.length - 3}}
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-select-trigger>
             <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
               <button (click)="toggleAllSelection(ApplicationsSelect, false)"
@@ -438,38 +438,38 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Contexts</mat-label>
           <mat-select #ContextsSelect (closed)="ContextsSearch.value = ''" [panelClass]="'full-select-options'"
                       formControlName="Contexts" multiple>
             <mat-select-trigger>
-              <mat-chip-list *ngIf="KeyFormGroup.get('Contexts').value?.length <= 3">
-                <mat-chip (removed)="onChipRemove(chip, 'Contexts', KeyFormGroup)"
+              <mat-chip-listbox *ngIf="KeyFormGroup.get('Contexts').value?.length <= 3">
+                <mat-chip-option (removed)="onChipRemove(chip, 'Contexts', KeyFormGroup)"
                           *ngFor="let chip of KeyFormGroup.get('Contexts').value" [removable]="true">
                   {{chip}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-              </mat-chip-list>
-              <mat-chip-list *ngIf="KeyFormGroup.get('Contexts').value?.length > 3">
-                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[0], 'Contexts', KeyFormGroup)"
+                </mat-chip-option>
+              </mat-chip-listbox>
+              <mat-chip-listbox *ngIf="KeyFormGroup.get('Contexts').value?.length > 3">
+                <mat-chip-option (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[0], 'Contexts', KeyFormGroup)"
                           [removable]="true">
                   {{KeyFormGroup.get('Contexts').value[0]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[1], 'Contexts', KeyFormGroup)"
+                </mat-chip-option>
+                <mat-chip-option (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[1], 'Contexts', KeyFormGroup)"
                           [removable]="true">
                   {{KeyFormGroup.get('Contexts').value[1]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[2], 'Contexts', KeyFormGroup)"
+                </mat-chip-option>
+                <mat-chip-option (removed)="onChipRemove(KeyFormGroup.get('Contexts').value[2], 'Contexts', KeyFormGroup)"
                           [removable]="true">
                   {{KeyFormGroup.get('Contexts').value[2]}}
                   <mat-icon matChipRemove>cancel</mat-icon>
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   + {{KeyFormGroup.get('Contexts').value.length - 3}}
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
             </mat-select-trigger>
             <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
               <button (click)="toggleAllSelection(ContextsSelect, false)"
@@ -497,7 +497,7 @@
             </mat-option>
           </mat-select>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Key</mat-label>
           <input [matAutocomplete]="autocompleteKey" formControlName="Key" matInput>
           <mat-autocomplete #autocompleteKey="matAutocomplete">
@@ -512,7 +512,7 @@
             {{KeyFormGroup.get('Key').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>DefaultValue</mat-label>
           <input [matAutocomplete]="autocompleteDefaultValue" formControlName="DefaultValue" matInput>
           <mat-autocomplete #autocompleteDefaultValue="matAutocomplete">

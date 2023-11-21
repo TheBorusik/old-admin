@@ -13,31 +13,31 @@
                   [panelClass]="'full-select-options'"
                   multiple>
         <mat-select-trigger>
-          <mat-chip-list *ngIf="form.get(control).value?.length <= 3">
-            <mat-chip (removed)="onChipRemove(chip, control, form)"
+          <mat-chip-listbox *ngIf="form.get(control).value?.length <= 3">
+            <mat-chip-option (removed)="onChipRemove(chip, control, form)"
                       *ngFor="let chip of form.get(control).value"
                       [removable]="true">
                   <span>
                     {{display(chip, selectNames)}}
                   </span>
               <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-          </mat-chip-list>
-          <mat-chip-list *ngIf="form.get(control).value?.length > 3">
-            <mat-chip (removed)="onChipRemove(chip, control, form)"
+            </mat-chip-option>
+          </mat-chip-listbox>
+          <mat-chip-listbox *ngIf="form.get(control).value?.length > 3">
+            <mat-chip-option (removed)="onChipRemove(chip, control, form)"
                       *ngFor="let chip of form.get(control).value.slice(0,3)"
                       [removable]="true">
                   <span>
                    {{display(chip, selectNames)}}
                   </span>
               <mat-icon matChipRemove>cancel</mat-icon>
-            </mat-chip>
-            <mat-chip>
+            </mat-chip-option>
+            <mat-chip-option>
                 <span>
                   + {{form.get(control).value.length - 3}}
                 </span>
-            </mat-chip>
-          </mat-chip-list>
+            </mat-chip-option>
+          </mat-chip-listbox>
         </mat-select-trigger>
         <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
           <button (click)="toggleAllSelection(chipSelect, false)"

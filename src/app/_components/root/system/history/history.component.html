@@ -2,7 +2,7 @@
   <h1 class="component-title">System - History</h1>
   <form [formGroup]="HistoryFilter" class="form"
         style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Date</mat-label>
       <mat-date-range-input
         [comparisonEnd]="HistoryDate.value.end"
@@ -16,7 +16,7 @@
       <mat-date-range-picker #transactionsPicker></mat-date-range-picker>
     </mat-form-field>
 
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Type</mat-label>
       <mat-select formControlName="EntryType">
         <mat-option [value]="null">------</mat-option>
@@ -30,7 +30,7 @@
         {{HistoryFilter.get('EntryType').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Action</mat-label>
       <mat-select formControlName="Action">
         <mat-option [value]="null">------</mat-option>
@@ -44,7 +44,7 @@
         {{HistoryFilter.get('Action').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Merchant</mat-label>
       <mat-select (selectionChange)="HistoryFilter.get('AuthId').setValue(null); getAuths($event.value);"
                   (closed)="search.value=''" (opened)="search.focus()" formControlName="MercId">
@@ -66,7 +66,7 @@
         {{HistoryFilter.get('MercId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Auth ID</mat-label>
       <input [matAutocomplete]="autocomplete" formControlName="AuthId" matInput type="number">
       <mat-autocomplete #autocomplete="matAutocomplete">
@@ -83,7 +83,7 @@
         {{HistoryFilter.get('AuthId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Correlation ID</mat-label>
       <input formControlName="CorrelationId" matInput>
       <mat-error *ngIf="HistoryFilter.get('CorrelationId').hasError('required')">
@@ -93,7 +93,7 @@
         {{HistoryFilter.get('CorrelationId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Operation ID</mat-label>
       <input formControlName="OperationId" matInput>
       <mat-error *ngIf="HistoryFilter.get('OperationId').hasError('required')">
@@ -103,7 +103,7 @@
         {{HistoryFilter.get('OperationId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Session ID</mat-label>
       <input formControlName="SessionId" matInput>
       <mat-error *ngIf="HistoryFilter.get('SessionId').hasError('required')">
@@ -113,7 +113,7 @@
         {{HistoryFilter.get('SessionId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Process ID</mat-label>
       <input formControlName="ProcessId" matInput type="number">
       <mat-error *ngIf="HistoryFilter.get('ProcessId').hasError('required')">
@@ -123,7 +123,7 @@
         {{HistoryFilter.get('ProcessId').errors['invalid']}}
       </mat-error>
     </mat-form-field>
-    <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+    <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
       <mat-label>Entry ID</mat-label>
       <input formControlName="EntryId" matInput type="number">
       <mat-error *ngIf="HistoryFilter.get('EntryId').hasError('required')">
@@ -227,7 +227,7 @@
                style="width: 100%;">
             <div class="detail-container">
               <div class="detail-container" style="flex-wrap: wrap">
-                <mat-card class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
+                <mat-card appearance="outlined" class="detail-content" style="box-shadow: none; margin: 10px; max-width: 100%">
                   <mat-card-header>
                     <mat-card-title></mat-card-title>
                     <mat-card-subtitle></mat-card-subtitle>

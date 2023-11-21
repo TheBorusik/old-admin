@@ -40,7 +40,7 @@
       <!-- Group Column -->
       <ng-container matColumnDef="Group">
         <th *matHeaderCellDef mat-header-cell>Group</th>
-        <td *matCellDef="let schedule">
+        <td *matCellDef="let schedule" mat-cell>
           <div style="display: flex; margin-left: 10px; user-select: text">
             <mat-icon [style]="schedule === expandedSchedule? 'transform: rotate(270deg)' : ''"
                       style="margin-right: 10px">

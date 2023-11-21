@@ -30,7 +30,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'SummaryTransaction'" [formGroup]="SummaryTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
             <mat-option [value]="null">------</mat-option>
@@ -43,7 +43,7 @@
             {{SummaryTransactionFilter.get('Gate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Currency</mat-label>
           <mat-select formControlName="Currency">
             <mat-option [value]="null">------</mat-option>
@@ -56,7 +56,7 @@
             {{SummaryTransactionFilter.get('Currency').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Registry Date</mat-label>
           <input [matDatepicker]="picker"
                  autocapitalize="off"
@@ -161,7 +161,7 @@
                      style="width: 100%;">
                   <div class="detail-container">
                     <div class="detail-container" style="flex-wrap: wrap">
-                      <mat-card *ngFor="let provider of expandedSummaryTransaction.Provider" class="detail-content"
+                      <mat-card appearance="outlined" *ngFor="let provider of expandedSummaryTransaction.Provider" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Provider</mat-card-title>
@@ -177,7 +177,7 @@
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
-                      <mat-card *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
+                      <mat-card appearance="outlined" *ngFor="let our of expandedSummaryTransaction.Our" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <mat-card-title>Our</mat-card-title>
@@ -221,7 +221,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'GateProtocol'" [formGroup]="GateFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
             <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
@@ -233,7 +233,7 @@
             {{GateFilter.get('Gate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Type</mat-label>
           <mat-select (selectionChange)="setType(GateFilter.get('Type').value)" formControlName="Type">
             <mat-option value="RegistryDate">Registry Date</mat-option>
@@ -246,7 +246,7 @@
             {{GateFilter.get('Type').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field *ngIf="GateFilter.get('Type').value === 'Period'" appearance="standard" class="field"
+        <mat-form-field *ngIf="GateFilter.get('Type').value === 'Period'" class="field"
                         color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Date</mat-label>
           <mat-date-range-input
@@ -260,7 +260,7 @@
           <mat-datepicker-toggle [for]="PeriodDatePicker" matSuffix></mat-datepicker-toggle>
           <mat-date-range-picker #PeriodDatePicker></mat-date-range-picker>
         </mat-form-field>
-        <mat-form-field *ngIf="GateFilter.get('Type').value === 'RegistryDate'" appearance="standard" class="field"
+        <mat-form-field *ngIf="GateFilter.get('Type').value === 'RegistryDate'" class="field"
                         color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Registry Date</mat-label>
           <input [matDatepicker]="picker"
@@ -365,7 +365,7 @@
                      style="width: 100%;">
                   <div class="detail-container">
                     <div class="detail-container" style="flex-wrap: wrap">
-                      <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
+                      <mat-card appearance="outlined" *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: 100%">
                         <mat-card-header>
                           <div class="chat-image" mat-card-avatar>
@@ -428,7 +428,7 @@
                         </div>
                         <div class="detail-action"></div>
                       </mat-card>
-                      <mat-card *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
+                      <mat-card appearance="outlined" *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
                                 style="box-shadow: none; margin: 10px; max-width: calc(100% - 20px)">
                         <mat-card-header>
                           <div class="chat-image" mat-card-avatar>
@@ -465,7 +465,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'GateTransaction'" [formGroup]="GateTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
             <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
@@ -477,7 +477,7 @@
             {{GateTransactionFilter.get('Gate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Deep Days</mat-label>
           <mat-select formControlName="DeepDays">
             <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
@@ -489,7 +489,7 @@
             {{GateTransactionFilter.get('DeepDays').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Registry Date</mat-label>
           <input [matDatepicker]="picker"
                  autocapitalize="off"
@@ -506,7 +506,7 @@
             {{GateTransactionFilter.get('RegistryDate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Trim</mat-label>
           <mat-select formControlName="Trim">
             <mat-option value="All">All</mat-option>
@@ -684,7 +684,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'MerchantProtocol'" [formGroup]="MerchantFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Merchant</mat-label>
           <mat-select formControlName="MercId">
             <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -697,7 +697,7 @@
             {{MerchantFilter.get('MercId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field"
+        <mat-form-field class="field"
                         color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Date</mat-label>
           <mat-date-range-input
@@ -864,7 +864,7 @@
                           <div *ngIf="expandedGateProtocol === element"
                                style="width: 100%;">
                             <div class="detail-container" style="flex-wrap: wrap">
-                              <mat-card *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
+                              <mat-card appearance="outlined" *ngFor="let protocol of expandedGateProtocol.Protocols" class="detail-content"
                                         style="box-shadow: none; margin: 10px; max-width: 100%">
                                 <mat-card-header>
                                   <div class="chat-image" mat-card-avatar>
@@ -905,7 +905,7 @@
                                 </div>
                                 <div class="detail-action"></div>
                               </mat-card>
-                              <mat-card *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
+                              <mat-card appearance="outlined" *ngIf="expandedGateProtocol.Protocols.length <= 0" class="detail-content"
                                         style="box-shadow: none; margin: 10px; max-width: calc(100% - 20px)">
                                 <mat-card-header>
                                   <div class="chat-image" mat-card-avatar>
@@ -958,7 +958,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'MerchantTransaction'" [formGroup]="MerchantTransactionFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Merchant</mat-label>
           <mat-select formControlName="MercId">
             <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -971,7 +971,7 @@
             {{MerchantTransactionFilter.get('MercId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Deep Days</mat-label>
           <mat-select formControlName="DeepDays">
             <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
@@ -983,7 +983,7 @@
             {{MerchantTransactionFilter.get('DeepDays').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Registry Date</mat-label>
           <input [matDatepicker]="picker"
                  autocapitalize="off"
@@ -1000,7 +1000,7 @@
             {{GateTransactionFilter.get('RegistryDate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Trim</mat-label>
           <mat-select formControlName="Trim">
             <mat-option value="All">All</mat-option>
@@ -1177,7 +1177,7 @@
       </ng-template>
       <form *ngIf="SelectedTab === 'ManualMatching'" [formGroup]="ManualMatchingFilter" class="form"
             style="display: flex; flex-wrap: wrap; align-items: center; margin: 0">
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Gate</mat-label>
           <mat-select formControlName="Gate">
             <mat-option *ngFor="let gate of Gates" [value]="gate.Name">{{gate.Name}}</mat-option>
@@ -1189,7 +1189,7 @@
             {{GateTransactionFilter.get('Gate').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Merchant</mat-label>
           <mat-select formControlName="MercId">
             <mat-option *ngFor="let merchant of Merchants" [value]="merchant.Id">{{merchant.Id}}
@@ -1202,7 +1202,7 @@
             {{MerchantTransactionFilter.get('MercId').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Deep Days</mat-label>
           <mat-select formControlName="DeepDays">
             <mat-option *ngFor="let day of DeepDays" [value]="day">{{day}}</mat-option>
@@ -1214,7 +1214,7 @@
             {{MerchantTransactionFilter.get('DeepDays').errors['invalid']}}
           </mat-error>
         </mat-form-field>
-        <mat-form-field appearance="standard" class="field" color="accent" style="margin: 5px; flex: 1;">
+        <mat-form-field class="field" color="accent" style="margin: 5px; flex: 1;">
           <mat-label>Registry Date</mat-label>
           <input [matDatepicker]="picker"
                  autocapitalize="off"
@@ -1603,37 +1603,37 @@
           <ng-container matColumnDef="TerminalIds">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Terminals</th>
             <td *matCellDef="let element" mat-cell style="max-width: 100%">
-              <mat-chip-list>
-                <mat-chip *ngFor="let terminal of element['Terminals']">
+              <mat-chip-listbox>
+                <mat-chip-option *ngFor="let terminal of element['Terminals']">
                   {{ terminal['Id'] }} - {{ terminal['Name'] }}
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   <button (click)="addTerminalTemplate(element)"
                           [disabled]="element['Currencies'].length > 0"
                           mat-icon-button
                           style="cursor: pointer">
                     <mat-icon>{{element['TerminalIds'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
           </ng-container>
           <!-- Currencies Column -->
           <ng-container matColumnDef="Currencies">
             <th *matHeaderCellDef mat-header-cell mat-sort-header>Currencies</th>
             <td *matCellDef="let element" mat-cell style="max-width: 100%">
-              <mat-chip-list>
-                <mat-chip *ngFor="let currency of element['Currencies']">
+              <mat-chip-listbox>
+                <mat-chip-option *ngFor="let currency of element['Currencies']">
                   {{ currency }}
-                </mat-chip>
-                <mat-chip>
+                </mat-chip-option>
+                <mat-chip-option>
                   <button (click)="addCurrenciesTemplate(element)"
                           [disabled]="element['TerminalIds'].length > 0"
                           mat-icon-button
                           style="cursor: pointer">
                     <mat-icon>{{element['Currencies'].length > 0 ? 'edit_note' : 'add'}}</mat-icon>
                   </button>
-                </mat-chip>
-              </mat-chip-list>
+                </mat-chip-option>
+              </mat-chip-listbox>
           </ng-container>
           <!-- Action Column -->
           <ng-container matColumnDef="Action">
@@ -1768,14 +1768,14 @@
                             <mat-label>Date Format's</mat-label>
                             <mat-select #matSelect formControlName="DateFormats" multiple style="height: auto">
                               <mat-select-trigger>
-                                <mat-chip-list>
-                                  <mat-chip (removed)="onChipRemove(chip, FileConfigureForm, 'DateFormats')"
+                                <mat-chip-listbox>
+                                  <mat-chip-option (removed)="onChipRemove(chip, FileConfigureForm, 'DateFormats')"
                                             *ngFor="let chip of FileConfigureForm.get('DateFormats').value"
                                             [removable]="true">
                                     {{chip}}
                                     <mat-icon matChipRemove>cancel</mat-icon>
-                                  </mat-chip>
-                                </mat-chip-list>
+                                  </mat-chip-option>
+                                </mat-chip-listbox>
                               </mat-select-trigger>
                               <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
                                 <button (click)="toggleAllSelection(matSelect, false)"
@@ -1891,7 +1891,7 @@
                       </ng-template>
                       <div class="detail-container"
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                        <mat-card *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
+                        <mat-card appearance="outlined" *ngFor="let propertyForm of expandedTemplate.PropertiesFormGroups"
                                   class="form-box">
                           <form [formGroup]="propertyForm" class="form" style="margin: 5px">
                             <div class="field-container">
@@ -1970,7 +1970,7 @@
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
-                        <mat-card class="form-box" style="display: flex; justify-content: center; align-items: center;">
+                        <mat-card appearance="outlined" class="form-box" style="display: flex; justify-content: center; align-items: center;">
                           <button (click)="addTemplateProperty(expandedTemplate)"
                                   [disabled]="expandedTemplate.Configured" mat-fab
                                   matTooltip="Add Property"
@@ -1990,7 +1990,7 @@
                       </ng-template>
                       <div class="detail-container"
                            style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                        <mat-card *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
+                        <mat-card appearance="outlined" *ngFor="let operationForm of expandedTemplate.OperationsFormGroups"
                                   class="form-box" style="flex: 1; min-width: 550px; height: 560px;">
                           <form [formGroup]="operationForm" class="form" style="margin: 5px">
                             <div class="field-container">
@@ -2175,7 +2175,7 @@
                             <mat-icon>delete_forever</mat-icon>
                           </button>
                         </mat-card>
-                        <mat-card class="form-box"
+                        <mat-card appearance="outlined" class="form-box"
                                   style="flex: 1; min-width: 550px; height: 560px; display: flex; justify-content: center; align-items: center;">
                           <button (click)="addTemplateOperation(expandedTemplate)"
                                   [disabled]="expandedTemplate.Configured"

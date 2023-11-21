@@ -1,6 +1,6 @@
 <mat-drawer-container class="content">
   <mat-drawer #drawer [class.side-menu-mini]="app.collapsedMenu" [opened]="true" class="side-menu" mode="side"
-              style="min-width: 210px;">
+              style="min-width: 230px;">
     <div (click)="navigation('/home', null, null);" (contextmenu)="$event.preventDefault(); app.appName(true)"
          class="side-menu-title">
       <span class="app-name">{{app.AppName}}</span>
@@ -26,7 +26,7 @@
       <span *ngIf="!app.collapsedMenu">System</span>
     </button>
     <div [class]="app.MenuActive === 'system' ? 'show' : 'hidden'"
-         class="side-menu-expandable" style="max-height: 560px; height: auto">
+         class="side-menu-expandable">
       <button (click)="navigation('/home/system/adapters', 'system', 'adapters')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(487)"
               [class.active]="app.MenuActiveItem === 'adapters'" color="accent"
@@ -162,7 +162,7 @@
       <span *ngIf="!app.collapsedMenu">Payment Gateway</span>
     </button>
     <div [class]="app.MenuActive === 'gateway' ? 'show' : 'hidden'"
-         class="side-menu-expandable" style="max-height: 560px; height: auto">
+         class="side-menu-expandable">
       <button (click)="navigation('/home/gateway/merchants', 'gateway', 'merchants')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(494)"
               [class.active]="app.MenuActiveItem === 'merchants'" color="accent"
@@ -271,7 +271,7 @@
       <span *ngIf="!app.collapsedMenu">Finance</span>
     </button>
     <div [class]="app.MenuActive === 'finance' ? 'show' : 'hidden'"
-         class="side-menu-expandable" style="max-height: 560px; height: auto">
+         class="side-menu-expandable">
       <button (click)="navigation('/home/finance/accounts', 'finance', 'accounts')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(496)"
               [class.active]="app.MenuActiveItem === 'accounts'" color="accent"
@@ -390,8 +390,7 @@
       <mat-icon>storefront</mat-icon>
       <span *ngIf="!app.collapsedMenu">References</span>
     </button>
-    <div [class]="app.MenuActive === 'references'? 'show' : 'hidden'" class="side-menu-expandable"
-         style="max-height: 560px; height: auto">
+    <div [class]="app.MenuActive === 'references'? 'show' : 'hidden'" class="side-menu-expandable">
       <button (click)="navigation('/home/references/courses', 'references', 'courses')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(506)"
               [class.active]="app.MenuActiveItem === 'courses'"
@@ -475,8 +474,7 @@
       <span *ngIf="!app.collapsedMenu">CRUD</span>
     </button>
     <div [class]="app.MenuActive === 'crud'? 'show' : 'hidden'"
-         class="side-menu-expandable"
-         style="max-height: 560px; height: auto">
+         class="side-menu-expandable">
       <button (click)="navigation('/home/crud/generic-editor', 'crud', 'generic-editor')"
               *ngIf="this.app.AuthId === 1 || app.Permissions.includes(514)"
               [class.active]="app.MenuActiveItem === 'generic-editor'"
@@ -491,7 +489,7 @@
   </mat-drawer>
   <mat-drawer-content #wrapper class="main-side-drawer">
     <div class="header">
-      <button (click)="drawer.toggle()" mat-icon-button>
+      <button (click)="drawer.toggle()" mat-icon-button style="padding: 0; line-height: 0">
         <mat-icon>{{drawer.opened ? 'menu_open' : 'menu'}}</mat-icon>
       </button>
       <span class="delimiter"></span>

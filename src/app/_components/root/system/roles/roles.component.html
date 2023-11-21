@@ -114,7 +114,7 @@
                         class="checkbox">ReAuth Enable
           </mat-checkbox>
         </section>
-        <mat-form-field appearance="standard">
+        <mat-form-field>
           <mat-label>Session TTL</mat-label>
           <mat-select (ngModelChange)="updateRole(role)" [(ngModel)]="role.SessionSettings.TTL">
             <mat-option *ngFor="let ttl of timeStamps" value="{{ttl}}">

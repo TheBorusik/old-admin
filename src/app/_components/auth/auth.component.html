@@ -5,8 +5,7 @@
   <mat-drawer-content class="side-drawer">
     <form [formGroup]="AuthForm" class="form">
       <h1 class="form-title">Enter your Login & Password</h1>
-      <mat-form-field appearance="standard" class="field"
-                      color="accent">
+      <mat-form-field class="field">
         <mat-label>Login</mat-label>
         <label for="login"></label>
         <input autocapitalize="off"
@@ -21,8 +20,7 @@
           {{AuthForm.get('Login').errors['invalid']}}
         </mat-error>
       </mat-form-field>
-      <mat-form-field appearance="standard" class="field"
-                      color="accent">
+      <mat-form-field class="field">
         <mat-label>Password</mat-label>
         <label for="password"></label>
         <input autocapitalize="off"

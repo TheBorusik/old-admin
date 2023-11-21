@@ -99,7 +99,7 @@
                          class="detail-container"
                          style="flex-wrap: nowrap; align-items: stretch; justify-content: stretch">
                       <div style="display: flex; overflow: auto">
-                        <mat-card [cdkDragData]="filed" cdkDrag *ngFor="let filed of Fields"
+                        <mat-card appearance="outlined" [cdkDragData]="filed" cdkDrag *ngFor="let filed of Fields"
                                   class="detail-content detail-content-column form-box"
                                   style="height: auto; margin: 5px; width: calc(20% - 10px);">
 
@@ -107,7 +107,7 @@
                             <mat-card-title matTooltip="ID - {{filed.Id}}"
                                             matTooltipClass="full-content-tooltip primary-tooltip"
                                             matTooltipPosition="after"
-                                            style="margin-left: 10px;">
+                                            style="margin-left: 25px;">
                               {{filed.Name}}
                             </mat-card-title>
                             <img *ngIf="filed.PaymentMethod?.File?.FileLink" [src]="filed.PaymentMethod?.File?.FileLink" alt=" "
@@ -160,7 +160,7 @@
                     </ng-template>
                     <div class="detail-container"
                          style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                      <mat-card *ngFor="let binding of Bindings"
+                      <mat-card appearance="outlined" *ngFor="let binding of Bindings"
                                 class="detail-content detail-content-column form-box"
                                 style="max-height: 260px; margin: 5px; width: calc(20% - 10px);">
                         <mat-card-header style="justify-content: space-between">
@@ -196,7 +196,7 @@
                           </button>
                         </div>
                       </mat-card>
-                      <mat-card class="detail-content form-box"
+                      <mat-card appearance="outlined" class="detail-content form-box"
                                 style="max-height: 260px; margin: 5px; width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
                         <button (click)="addPaymentMethodBinding()" mat-fab matTooltip="Add Binding"
                                 matTooltipClass="full-content-tooltip primary-tooltip"
@@ -212,7 +212,7 @@
                     </ng-template>
                     <div class="detail-container"
                          style="flex-wrap: wrap; align-items: stretch; justify-content: stretch">
-                      <mat-card *ngFor="let restriction of gateRestrictions"
+                      <mat-card appearance="outlined" *ngFor="let restriction of gateRestrictions"
                                 class="detail-content detail-content-column form-box"
                                 style="height: auto; margin: 5px; width: calc(20% - 10px);">
                         <div class="detail-item">
@@ -233,7 +233,7 @@
                           </button>
                         </div>
                       </mat-card>
-                      <mat-card class="detail-content form-box"
+                      <mat-card appearance="outlined" class="detail-content form-box"
                                 style="height: auto; margin: 5px; width: calc(20% - 10px); display: flex; justify-content: center; align-items: center;">
                         <button (click)="addGateRestriction()" mat-fab matTooltip="Add Restriction"
                                 matTooltipClass="full-content-tooltip primary-tooltip"
