@@ -1,26 +1,46 @@
-let buildReleaseIntervalMap: Map<number, ReturnType<typeof setInterval>> = new Map();
+type WorkerAction = 'setBuildReleaseInterval' | 'clearBuildReleaseInterval' | 'clear';
 
-addEventListener('message', ({data} : {data: {action: string, releaseId: number}}) => {
-    switch (data.action) {
-        case 'setBuildReleaseInterval':
-            let timer = 0;
-            const interval = setInterval(() => {
-                timer++;
-                let seconds = timer % 60;
-                let minutes = Math.trunc(timer / 60);
-                postMessage({time: ('0' + minutes).slice(-2) + ':' + ('0' + seconds).slice(-2), releaseId: data.releaseId});
-            }, 1000);
-            buildReleaseIntervalMap.set(data.releaseId, interval);
-            break;
-        case 'clearBuildReleaseInterval':
-            clearInterval(buildReleaseIntervalMap.get(data.releaseId));
-            buildReleaseIntervalMap.delete(data.releaseId);
-            break;
-        case 'clear':
-            for (let [key, value] of buildReleaseIntervalMap) {
-                clearInterval(value);
-                buildReleaseIntervalMap.delete(key);
-            }
-            break;
+interface ReceivedMessageData {
+  action: WorkerAction;
+  releaseId: number;
+}
+
+const buildReleaseIntervalMap: Map<number, ReturnType<typeof setInterval>> = new Map();
+
+addEventListener('message', handleMessage);
+
+function handleMessage(event: MessageEvent<ReceivedMessageData>): void {
+  const { action, releaseId } = event.data;
+
+  switch (action) {
+    case 'setBuildReleaseInterval': {
+      if (buildReleaseIntervalMap.has(releaseId)) {
+        return;
+      }
+
+      const intervalId = setInterval(() => postMessage({ releaseId }), 1000);
+
+      buildReleaseIntervalMap.set(releaseId, intervalId);
+
+      break;
     }
-});
+    case 'clearBuildReleaseInterval': {
+      const intervalId = buildReleaseIntervalMap.get(releaseId);
+
+      if (!intervalId) {
+        return;
+      }
+
+      clearInterval(intervalId);
+      buildReleaseIntervalMap.delete(releaseId);
+
+      break;
+    }
+    case 'clear': {
+      for (let [key, value] of buildReleaseIntervalMap) {
+        clearInterval(value);
+        buildReleaseIntervalMap.delete(key);
+      }
+    }
+  }
+}

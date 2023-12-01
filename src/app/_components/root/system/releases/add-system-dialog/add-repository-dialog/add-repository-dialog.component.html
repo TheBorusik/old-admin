@@ -10,7 +10,7 @@
     <mat-label>Repository</mat-label>
     <mat-select #select (closed)="search.value=''" (opened)="search.focus()" formControlName="Repository" placeholder="any">
       <div style="width: 100%; display: flex; position: sticky; top: 0; z-index: 1">
-        <mat-form-field appearance="none" class="field" color="accent" style="padding: 0 10px;width:100%;">
+        <mat-form-field class="field" color="accent" style="padding: 0 10px;width:100%;">
           <input #search autocomplete="off" matInput placeholder="Input for search..." type="text">
           <button (click)="search.value=''" *ngIf="search.value" aria-label="Clear" mat-icon-button matSuffix>
             <mat-icon>close</mat-icon>
@@ -36,7 +36,7 @@
 
   <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
+    <button class="cancel-button" mat-button [mat-dialog-close]="false">Cancel</button>
     <button class="create" mat-button type="submit" [disabled]="!Form.valid">
       {{'Add'}}
       <mat-icon>arrow_forward</mat-icon>

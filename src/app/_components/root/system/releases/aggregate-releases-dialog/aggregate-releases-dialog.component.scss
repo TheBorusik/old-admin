@@ -1,0 +1,56 @@
+.loader-container {
+  z-index: 100; // overlap table header
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-flow: column nowrap;
+  justify-content: center;
+  align-items: center;
+}
+
+.loader-text {
+  margin-top: 20px;
+  font-size: 16px;
+}
+
+.tab-body-class {
+  height: 100px;
+}
+
+.form {
+  display: grid;
+  grid-template-rows: min-content  1fr min-content;
+  height: 100%;
+  margin: 0;
+  padding: 20px;
+}
+
+.table-wrapper {
+  position: relative;
+  max-height: 68vh;
+  overflow: auto;
+}
+
+.disabled-release-row {
+  background: rgba(0, 0, 0, 0.14);
+}
+
+:host ::ng-deep .mat-badge-content {
+  position: relative;
+  left: unset !important;
+  top: unset !important;
+}
+
+.create-button {
+  display: grid;
+  grid-auto-flow: column;
+  align-items: center;
+  grid-column-gap: 10px;
+}
+
+.jira-ticket-number {
+  padding-right: 5px;
+}

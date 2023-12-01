@@ -1,70 +1,86 @@
 <div class="route-component">
   <h1 class="component-title">System - Releases</h1>
-  <button (click)="addRelease()"
-          mat-icon-button
-          matTooltip="Add Release"
-          matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>add</mat-icon>
-  </button>
-  <button (click)="joinReleases()"
-          mat-icon-button
-          matTooltip="Join Releases"
-          [style.color]="'#dc6f35'"
-          matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>join_inner</mat-icon>
-  </button>
-  <mat-button-toggle-group multiple [(value)]="FilterStates">
-    <mat-button-toggle value="DRAFT" [checked]="true">DRAFT</mat-button-toggle>
-    <mat-button-toggle value="CODE_REVIEW" [checked]="true">CODE_REVIEW</mat-button-toggle>
-    <mat-button-toggle value="APPROVED" [checked]="true">APPROVED</mat-button-toggle>
-    <mat-button-toggle value="BUILDING" [checked]="true" [hidden]="true">BUILDING</mat-button-toggle>
-    <mat-button-toggle value="JOINED" [checked]="true" [hidden]="true">JOINED</mat-button-toggle>
-    <mat-button-toggle value="RELEASED"> RELEASED</mat-button-toggle>
-  </mat-button-toggle-group>
-  <button (click)="getAllReleases()"
-          mat-button
-          matTooltip="Get Data"
-          matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>get_app</mat-icon>
-  </button>
-  <button (click)="getTimespents()"
-          mat-button
-          matTooltip="Get Timespents"
-          matTooltipClass="full-content-tooltip primary-tooltip">
-    <mat-icon>schedule</mat-icon>
-  </button>
 
-  <mat-form-field appearance="fill" color="accent" style="top:8px">
-    <mat-label>Search by Jira number</mat-label>
-    <label for="search"></label>
-    <mat-icon matPrefix>search</mat-icon>
-    <input autocapitalize="off"
-           autocomplete="search"
-           #search
-           id="search"
-           (keyup.enter)="this.searchRelease(search.value)"
-           matInput>
-  </mat-form-field>
+  <div class="controls-container">
+    <button (click)="addRelease()"
+        mat-icon-button
+        matTooltip="Add Release"
+        [style.color]="'#dc6f35'"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>add_box</mat-icon>
+    </button>
+    <button (click)="openAggregateReleasesDialog()"
+        mat-icon-button
+        matTooltip="Aggregate Releases"
+        [style.color]="'#dc6f35'"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>library_add</mat-icon>
+    </button>
+    <button (click)="joinReleases()"
+        mat-icon-button
+        matTooltip="Join Releases"
+        [style.color]="'#dc6f35'"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>join_inner</mat-icon>
+    </button>
+    <mat-button-toggle-group multiple [(value)]="FilterStates">
+      <mat-button-toggle value="DRAFT" [checked]="true">DRAFT</mat-button-toggle>
+      <mat-button-toggle value="CODE_REVIEW" [checked]="true">CODE REVIEW</mat-button-toggle>
+      <mat-button-toggle value="APPROVED" [checked]="true">APPROVED</mat-button-toggle>
+      <mat-button-toggle value="BUILDING" [checked]="true" [hidden]="true">BUILDING</mat-button-toggle>
+      <mat-button-toggle value="JOINED" [checked]="true" [hidden]="true">JOINED</mat-button-toggle>
+      <mat-button-toggle value="RELEASED">RELEASED</mat-button-toggle>
+    </mat-button-toggle-group>
+    <button (click)="getAllReleases()"
+        mat-button
+        matTooltip="Get Releases"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>get_app</mat-icon>
+    </button>
+    <button (click)="getTimespents()"
+        mat-button
+        matTooltip="Get Timespents"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>schedule</mat-icon>
+    </button>
 
+    <mat-form-field class="search-release-field" appearance="fill" color="accent" style="top:8px">
+      <mat-label>Search by Jira number or Id</mat-label>
+      <label for="search"></label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input autocapitalize="off"
+          autocomplete="search"
+          #search
+          id="search"
+          (keyup.enter)="this.handleSearchReleaseEnter(search.value)"
+          matInput>
+    </mat-form-field>
 
-  <button (click)="search.value='';this.dataSource.data=null;this.getAllReleases()"
-          [disabled]="!search.value"
-          class="export-button"
-          mat-button>
-    Clear Filter
-    <mat-icon matPrefix>close</mat-icon>
-  </button>
-
+    <button
+      (click)="search.value=''; this.getAllReleases()"
+      [disabled]="!search.value"
+      class="export-button"
+      mat-button
+    >
+      Clear Filter
+      <mat-icon matPrefix>close</mat-icon>
+    </button>
+  </div>
 
   <div class="table-wrapper">
     <table [dataSource]="dataSource" class="releases-table" mat-table multiTemplateDataRows>
 
       <ng-container matColumnDef="Id">
-        <th *matHeaderCellDef mat-header-cell style="width: 60px">Id</th>
-        <td *matCellDef="let release" mat-cell>
+        <th *matHeaderCellDef mat-header-cell style="width: 60px; padding-left: 15px;">Id</th>
+        <td *matCellDef="let release" mat-cell style="position: relative;">
           <div style="display: flex; margin-left: 10px; user-select: text">
             {{release['Id']}}
           </div>
+
+          <mat-icon
+            *ngIf="checkReleaseModeIconVisible(release)"
+            class="release-mode-icon"
+          >{{ getReleaseModeIcon(release) }}</mat-icon>
         </td>
       </ng-container>
       <ng-container matColumnDef="State">
@@ -84,9 +100,9 @@
         <td *matCellDef="let release" mat-cell
             style="width: 250px;">
           <div style="display: grid; column-gap: 5px;grid-template-columns: repeat(auto-fill, 35px)">
-            <a *ngFor="let jira of getJiraTaskName(release['Jira'])"
-               href="https://jira.tlzdevstage.com/browse/BROPAY-{{jira}}" target="_blank"
-               rel="noopener noreferrer">{{jira}}</a>
+            <a *ngFor="let link of getJiraLinks(release)"
+               [href]="link.url" target="_blank"
+               rel="noopener noreferrer">{{ link.code }}</a>
           </div>
         </td>
       </ng-container>
@@ -103,16 +119,16 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="Conflicts">
-        <th *matHeaderCellDef mat-header-cell style="width: 150px">Conflicts</th>
+        <th *matHeaderCellDef mat-header-cell style="width: 150px">Errors</th>
         <td *matCellDef="let release" mat-cell>
-          <button (click)="$event.stopPropagation(); showConflicts(release)"
-                  *ngIf="release['Conflicts']"
+          <button (click)="$event.stopPropagation(); showErrors(release)"
+                  *ngIf="release['LiveErrors'] && release['LiveErrors'].length > 0"
                   mat-icon-button
                   style="color: red">
             <mat-icon>error</mat-icon>
           </button>
-          <button (click)="$event.stopPropagation(); showPipelineErrors(release)"
-                  *ngIf="release['PipelineErrors']?.length > 0"
+          <button (click)="$event.stopPropagation(); showBuildErrors(release)"
+                  *ngIf="release['Conflicts']"
                   mat-icon-button
                   style="color: red">
             <mat-icon>sync_problem</mat-icon>
@@ -120,42 +136,35 @@
         </td>
       </ng-container>
       <ng-container matColumnDef="Builded">
-        <th *matHeaderCellDef mat-header-cell style="width: 170px">Builded</th>
+        <th *matHeaderCellDef mat-header-cell style="width: 170px">Last Build</th>
         <td *matCellDef="let release" mat-cell>
-          {{release['Builded'] | date:'dd.MM.yyyy, HH:mm:ss':'UTC'}}
+          {{release['Builded'] | date:'dd.MM.yyyy, HH:mm:ss'}}
         </td>
       </ng-container>
       <!-- Action -->
       <ng-container matColumnDef="Action">
         <th *matHeaderCellDef mat-header-cell style="display: flex"></th>
         <td *matCellDef="let release" mat-cell>
-          <button *ngIf="canAction('RELEASE.CODE_REVIEW', release)"
-                  (click)="$event.stopPropagation(); updateReleaseStatus(release)"
-                  style.color="{{release['State'] === 'DRAFT' ? 'dodgerblue' : 'gray'}}"
-                  mat-icon-button
-                  matTooltip="{{release.State === 'DRAFT' ? 'Code Review' : 'Draft'}}"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>{{release.State === 'DRAFT' ? 'task_alt' : 'restart_alt'}}</mat-icon>
-          </button>
-          <!--<button *ngIf="canAction('RELEASE.STRUCTURE',release)"
-                  (click)="$event.stopPropagation();viewReleaseStructure(release)"
-                  [style.color]="'grey'"
-                  mat-icon-button
-                  matTooltip="Release Structure"
-                  matTooltipClass="full-content-tooltip primary-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>folder_copy</mat-icon>
-          </button>-->
-          <button *ngIf="canAction('RELEASE.LOCK', release)" (click)="$event.stopPropagation(); approveRelease(release)"
+          <div *ngIf="checkIsReleaseBuilding(release)" class="build-timer">{{release.timer}}</div>
+          <button *ngIf="canAction('RELEASE.EDIT', release)"
+                  (click)="$event.stopPropagation(); openAggregateReleasesDialog(release)"
                   [style.color]="'dodgerblue'"
                   mat-icon-button
-                  matTooltip="Approve"
+                  matTooltip="Edit Release"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
-            <mat-icon>thumb_up</mat-icon>
+            <mat-icon>format_list_bulleted</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.UNLOCK', release)" (click)="$event.stopPropagation(); draftRelease(release)"
+          <button *ngIf="canAction('RELEASE.CODE_REVIEW', release)"
+                  (click)="$event.stopPropagation(); changeReleaseStatus(release.Id, 'CODE_REVIEW')"
+                  [style.color]="'dodgerblue'"
+                  mat-icon-button
+                  matTooltip="Code Review"
+                  matTooltipClass="full-content-tooltip primary-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>task_alt</mat-icon>
+          </button>
+          <button *ngIf="canAction('RELEASE.DRAFT', release)" (click)="$event.stopPropagation(); changeReleaseStatus(release.Id, 'DRAFT')"
                   color="gray"
                   mat-icon-button
                   matTooltip="Draft"
@@ -163,50 +172,81 @@
                   matTooltipPosition="above">
             <mat-icon>restart_alt</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.DELETE', release)" (click)="$event.stopPropagation(); deleteRelease(release)"
-                  color="warn"
+          <button *ngIf="canAction('RELEASE.STOP', release)" (click)="$event.stopPropagation(); changeReleaseStatus(release.Id, 'APPROVED')"
                   mat-icon-button
-                  matTooltip="Delete {{release['ParentRelease'] ? 'Patch' : 'Release'}}"
-                  matTooltipClass="full-content-tooltip warn-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>delete_forever</mat-icon>
+                  matTooltip="Stop"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above"
+                  class="stop-btn">
+            <mat-icon>stop_circle</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.PUSH', release)" (click)="$event.stopPropagation(); verifyRelease(release)"
-                  style.color="{{release['PipelineErrors'] == null ? 'gray' : (release['PipelineErrors'].length > 0 ? 'red' : 'lime')}}"
+          <button *ngIf="canAction('RELEASE.STOP', release)"
+                  color="dodgerblue"
                   mat-icon-button
-                  matTooltip="Validate Realase"
+                  class="infinity-rotate"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>published_with_changes</mat-icon>
+          </button>
+          <button *ngIf="canAction('RELEASE.APPROVE', release)" (click)="$event.stopPropagation(); approveRelease(release)"
+                  [style.color]="'dodgerblue'"
+                  mat-icon-button
+                  matTooltip="Approve"
+                  matTooltipClass="full-content-tooltip accent-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>thumb_up</mat-icon>
+          </button>
+          <button *ngIf="canAction('RELEASE.VALIDATE', release)" (click)="$event.stopPropagation(); validateRelease(release)"
+                  style.color="{{(!release['LiveErrors']) ? 'gray' : (release['LiveErrors'].length > 0 ? 'red' : 'lime')}}"
+                  mat-icon-button
+                  matTooltip="Validate Release"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
             <mat-icon>check_circle</mat-icon>
           </button>
-          <button *ngIf="canAction('RELEASE.PUSH', release)" (click)="$event.stopPropagation(); buildRelease(release)"
-                  style.color="{{release['ConfirmedAt'] ? 'lime' : 'dodgerblue'}}"
+          <button *ngIf="canAction('RELEASE.BUILD', release)" (click)="$event.stopPropagation(); buildRelease(release)"
+                  style.color="{{release['Builded'] ? release['Conflicts'] ? 'red' : 'lime' : 'dodgerblue'}}"
                   mat-icon-button
-                  class="{{release['inprogress'] ? 'infinity-rotate' : ''}}"
                   matTooltip="Build Release"
                   matTooltipClass="full-content-tooltip accent-tooltip"
                   matTooltipPosition="above">
             <mat-icon>published_with_changes</mat-icon>
           </button>
-          <div *ngIf="release.inprogress" class="build-timer">{{release.timer}}</div>
+          <button *ngIf="canAction('RELEASE.DELETE', release)" (click)="$event.stopPropagation(); deleteRelease(release)"
+                  color="warn"
+                  mat-icon-button
+                  matTooltip="Delete Release"
+                  matTooltipClass="full-content-tooltip warn-tooltip"
+                  matTooltipPosition="above">
+            <mat-icon>delete_forever</mat-icon>
+          </button>
+          <!--<button *ngIf="canAction('RELEASE.STRUCTURE',release)"
+          (click)="$event.stopPropagation();viewReleaseStructure(release)"
+          [style.color]="'grey'"
+          mat-icon-button
+          matTooltip="Release Structure"
+          matTooltipClass="full-content-tooltip primary-tooltip"
+          matTooltipPosition="above">
+    <mat-icon>folder_copy</mat-icon>
+  </button>-->
           <!--<button *ngIf="canAction('RELEASE.MAKE_FILE',release)"
-                  (click)="$event.stopPropagation();makeReleaseFile(release)"
-                  [style.color]="'#dc6f35'"
-                  mat-icon-button
-                  matTooltip="Archive"
-                  matTooltipClass="full-content-tooltip accent-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>archive</mat-icon>
-          </button>-->
+          (click)="$event.stopPropagation();makeReleaseFile(release)"
+          [style.color]="'#dc6f35'"
+          mat-icon-button
+          matTooltip="Archive"
+          matTooltipClass="full-content-tooltip accent-tooltip"
+          matTooltipPosition="above">
+    <mat-icon>archive</mat-icon>
+  </button>-->
           <!--<button *ngIf="canAction('RELEASE.GET_FILE',release)"
-                  (click)="$event.stopPropagation();getReleaseFile(release)"
-                  [style.color]="'var(&#45;&#45;bs-success)'"
-                  mat-icon-button
-                  matTooltip="Get Zip"
-                  matTooltipClass="full-content-tooltip accent-tooltip"
-                  matTooltipPosition="above">
-            <mat-icon>save_alt</mat-icon>
-          </button>-->
+          (click)="$event.stopPropagation();getReleaseFile(release)"
+          [style.color]="'var(&#45;&#45;bs-success)'"
+          mat-icon-button
+          matTooltip="Get Zip"
+          matTooltipClass="full-content-tooltip accent-tooltip"
+          matTooltipPosition="above">
+    <mat-icon>save_alt</mat-icon>
+  </button>-->
         </td>
       </ng-container>
       <!-- Expanded Content Column -->
@@ -233,7 +273,7 @@
               <ng-container matColumnDef="Type">
                 <th *matHeaderCellDef mat-header-cell style="width: 100px">Type</th>
                 <td *matCellDef="let stage" mat-cell style="width: 100px">
-                  {{stage['Type'] }}
+                  {{ getStageTypeLabel(stage) }}
                 </td>
               </ng-container>
               <!-- Action -->
@@ -423,7 +463,7 @@
                               matTooltipPosition="above"
                               style="text-align: center"
                               [style.color]="hasStack(release,stage) ? 'none' : 'var(--bs-success)'">
-                        <mat-icon>{{ hasStack(release, stage) ? 'edit' : 'playlist_add' }}</mat-icon>
+                        <mat-icon>{{ hasStack(release, stage) ? 'format_list_bulleted' : 'format_list_bulleted_add' }}</mat-icon>
                       </button>
                     </div>
                   </div>
@@ -480,7 +520,7 @@
                               matTooltipPosition="above"
                               style="text-align: center"
                               [style.color]="hasRestart(release,stage) ? 'none' : 'var(--bs-success)'">
-                        <mat-icon>{{ hasRestart(release, stage) ? 'edit' : 'playlist_add' }}</mat-icon>
+                        <mat-icon>{{ hasRestart(release, stage) ? 'format_list_bulleted' : 'format_list_bulleted_add' }}</mat-icon>
                       </button>
                     </div>
                   </div>
@@ -512,7 +552,9 @@
       </ng-container>
 
       <tr *matHeaderRowDef="releaseColumns" mat-header-row></tr>
-      <tr [@rowAnimation]="release.stateForAnimation" (click)="expandRelease(expandedRelease === release ? null : release)"
+      <tr [@rowAnimation]="(release.flipAnimationTrigger || false).toString()"
+          [@rowAddRemoveAnimation]="release.animationTrigger"
+          (click)="expandRelease(expandedRelease === release ? null : release)"
           *matRowDef="let release; columns: releaseColumns;"
           [class.expand-element]="release === expandedRelease"
           [style.background-color]="getReleaseColor(release)"

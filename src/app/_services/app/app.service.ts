@@ -9,6 +9,7 @@ import {AppDialogComponent} from '../../_components/app-dialog/app-dialog.compon
 import {MatDrawerContainer} from '@angular/material/sidenav';
 import {FormBuilder} from '@angular/forms';
 import {MatTableDataSource} from '@angular/material/table';
+import { environment } from '../../../environments/environment';
 
 export class HandlerFile {
   Name: string;
@@ -267,6 +268,11 @@ export class AppService implements OnDestroy {
       const config = isDevMode() ? 'assets/config.json' : 'config.json';
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
+
+        if (environment.useLocalDockerWS) {
+          this.settings.ws_config.url = environment.localDockerWSUrl;
+        }
+
         this.log('warn', 'App setting: ', this.settings);
         const icon = document.querySelector('link[rel~=\'icon\']') as HTMLLinkElement;
         if (this.settings.ws_config.url.includes('s3')) {
@@ -482,6 +488,16 @@ export class AppService implements OnDestroy {
       case 'primary': {
         this.snackBar.open(message, action, {
           panelClass: 'primary-snack-bar',
+          duration: time * 1000,
+          verticalPosition: vPos,
+          horizontalPosition: hPos
+        });
+        this.log('bold', 'Say: ' + message);
+        break;
+      }
+      case 'success': {
+        this.snackBar.open(message, action, {
+          panelClass: 'success-snack-bar',
           duration: time * 1000,
           verticalPosition: vPos,
           horizontalPosition: hPos

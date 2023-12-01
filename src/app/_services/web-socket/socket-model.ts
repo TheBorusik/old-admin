@@ -29,6 +29,7 @@ export enum EventTypes {
   NewOperatorEvent = 'NewOperatorEvent',
   NewWebsiteEvent = 'NewWebsiteEvent',
   NewTicketAnswerEvent = 'NewTicketAnswerEvent',
+  ReleaseUpdatedEvent = 'AdminArea.Releases.ReleaseUpdatedEvent',
   NewTicketQuestionEvent = 'NewTicketQuestionEvent',
   NewTicketEvent = 'NewTicketEvent',
   ProcessAddEvent = 'ProcessAddEvent',

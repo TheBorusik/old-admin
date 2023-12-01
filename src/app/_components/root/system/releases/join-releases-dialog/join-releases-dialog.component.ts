@@ -47,7 +47,7 @@ export interface DialogData {
 export class JoinReleasesDialogComponent implements OnInit {
   public pending: boolean;
   dataSource: MatTableDataSource<Release>
-  dataColumns = ['select', 'Id', 'Version', 'State', 'Jira', 'CreatedBy', 'ApprovedBy', 'Action'];
+  dataColumns = ['select', 'Id', 'Build', 'Jira', 'CreatedBy'];
   selection: SelectionModel<Release>;
 
   constructor(public dialogRef: MatDialogRef<JoinReleasesDialogComponent>,

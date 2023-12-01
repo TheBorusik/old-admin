@@ -56,7 +56,7 @@
 
   <div *ngIf="!pending" class="form-action">
     <span class="delimiter"></span>
-    <button class="cancel-button" mat-button mat-dialog-close="false">Cancel</button>
+    <button class="cancel-button" mat-button [mat-dialog-close]="false">Cancel</button>
     <button class="create-button" mat-button matBadgePosition="before" type="submit">Add</button>
   </div>
 

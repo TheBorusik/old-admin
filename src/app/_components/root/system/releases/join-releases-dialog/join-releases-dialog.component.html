@@ -31,14 +31,8 @@
             </div>
           </td>
         </ng-container>
-        <ng-container matColumnDef="State">
-          <th *matHeaderCellDef mat-header-cell style="width: 150px">State</th>
-          <td *matCellDef="let release" mat-cell>
-            {{release['State'] }}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="Version">
-          <th *matHeaderCellDef mat-header-cell style="width: 100px">Version</th>
+        <ng-container matColumnDef="Build">
+          <th *matHeaderCellDef mat-header-cell style="width: 100px">Build</th>
           <td *matCellDef="let release" mat-cell>
             {{release['Version']}}
           </td>
@@ -58,17 +52,6 @@
           <th *matHeaderCellDef mat-header-cell style="width: 100px">CreatedBy</th>
           <td *matCellDef="let release" mat-cell>
             {{release['CreatedBy']}}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="ApprovedBy">
-          <th *matHeaderCellDef mat-header-cell style="width: 100px">ApprovedBy</th>
-          <td *matCellDef="let release" mat-cell>
-            {{release['ApprovedBy']}}
-          </td>
-        </ng-container>
-        <ng-container matColumnDef="Action">
-          <th *matHeaderCellDef mat-header-cell style="width: 100px">Action</th>
-          <td *matCellDef="let release" mat-cell>
           </td>
         </ng-container>
         <tr *matHeaderRowDef="dataColumns;sticky:true" mat-header-row></tr>

@@ -596,6 +596,9 @@ export class WebSocketService {
           case EventTypes.NewTicketAnswerEvent : {
             break;
           }
+          case EventTypes.ReleaseUpdatedEvent : {
+            break;
+          }
           case EventTypes.NewTicketEvent : {
             this.app.say('accent', 'Received a new appeal from the merchant', 10, 'bottom', 'right');
             break;

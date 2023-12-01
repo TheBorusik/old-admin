@@ -187,7 +187,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
     theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
     language: 'json',
     readOnly: false
-  };
+  } as any;
   codeReader = '{}';
   codeEditor = '{}';
   Setting = '{}';
@@ -552,7 +552,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
         this.monacoOption = {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
           language: this.additional['Language'] ?? 'json',
-          readOnly: true
+          readOnly: true,
+          wordWrap: 'on'
         };
         break;
       }
@@ -563,6 +564,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
           language: this.additional['Language'] ?? 'json',
           readOnly: false,
+          wordWrap: 'on'
         };
         if (this.additional['KeyWords']) {
           this.KeyWords = this.additional['KeyWords'];
@@ -587,6 +589,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
           language: 'json',
           readOnly: false,
+          wordWrap: 'on'
         };
         break;
       }
@@ -596,6 +599,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
           language: 'json',
           readOnly: false,
+          wordWrap: 'on'
         };
         break;
       }
@@ -605,6 +609,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
           theme: this.app.AppMode === 'light-theme' ? 'vs' : 'vs-dark',
           language: 'json',
           readOnly: false,
+          wordWrap: 'on'
         };
         break;
       }
