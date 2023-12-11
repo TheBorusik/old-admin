@@ -1,0 +1,22 @@
+<div class="code-container" style="width: 70vw; height:80vh;overflow: hidden">
+  <span class="code-title">
+      <mat-icon class="icon" [style.color]="getColor()">data_object</mat-icon>
+    {{wfm.ProcessConfigure.ProcessConfig.Name}}
+  </span>
+  <div class="code-mirror">
+    <ngx-monaco-editor [(ngModel)]="code"
+                       (init)="editorInit($event)"
+                       [ngModelOptions]="{standalone: true}"
+                       [options]="monacoOption" style="height: 100%; width: 100%">
+    </ngx-monaco-editor>
+  </div>
+  <div class="script-action">
+    <!--    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>-->
+    <span class="delimiter"></span>
+    <button [mat-dialog-close]="false" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="validateCode()" mat-button style="color: cornflowerblue">Validate</button>
+    <button (click)="onSubmit()" color="warn" mat-button
+            style="color: red">Save
+    </button>
+  </div>
+</div>

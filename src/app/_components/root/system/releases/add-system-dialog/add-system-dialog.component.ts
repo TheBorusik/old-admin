@@ -16,6 +16,11 @@ export interface Repository {
   Service: AdapterInfo
 }
 
+export interface Branch {
+
+  Name: string
+}
+
 export interface MergeRequest {
   IID: string;
   Name: string;

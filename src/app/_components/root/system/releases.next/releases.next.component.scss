@@ -1,31 +1,31 @@
-.code-mirror {
-  width: 100%;
-  height: calc(100% - 81px);
-  position: relative;
-
-  .CodeMirror {
-    height: 100%;
-  }
-}
-
-.stack-container {
-  display: grid !important;
-  justify-content: stretch !important;
-  width: 100%;
-  margin: 0;
-  padding-left: 40px;
-}
-
-.system-table-wrapper {
-  max-height: 50vh;
-  overflow: auto;
-}
-
-.tab-wrapper {
-}
-
-/* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version. */
-.mat-button-toggle-checked {
-  background: var(--bs-success);
-  color: white;
-}
+//.code-mirror {
+//  width: 100%;
+//  height: calc(100% - 81px);
+//  position: relative;
+//
+//  .CodeMirror {
+//    height: 100%;
+//  }
+//}
+//
+//.stack-container {
+//  display: grid !important;
+//  justify-content: stretch !important;
+//  width: 100%;
+//  margin: 0;
+//  padding-left: 40px;
+//}
+//
+//.system-table-wrapper {
+//  max-height: 50vh;
+//  overflow: auto;
+//}
+//
+//.tab-wrapper {
+//}
+//
+///* TODO(mdc-migration): The following rule targets internal classes of button that may no longer apply for the MDC version. */
+//.mat-button-toggle-checked {
+//  background: var(--bs-success);
+//  color: white;
+//}

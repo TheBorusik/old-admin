@@ -26,7 +26,11 @@ import {MatOption} from '@angular/material/core';
 import {filter, take} from 'rxjs/operators';
 import {rules} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules';
 import CustomLanguage from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
-import {getKeyWords, getSnippets} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-snippets';
+import {
+  getKeyWords,
+  getSnippets,
+  ReplaceProcess
+} from '../../work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-snippets';
 import {MonacoEditorLoaderService} from '@materia-ui/ngx-monaco-editor';
 
 @Component({
@@ -348,7 +352,7 @@ export class MatchingComponent implements OnInit, AfterViewInit, OnDestroy {
   updateMonaco(language) {
     monaco.languages.setMonarchTokensProvider(language, CustomLanguage);
     this.registerCompletionItemProvider = monaco.languages.registerCompletionItemProvider(language, {
-      provideCompletionItems: function(model, position) {
+      provideCompletionItems: function (model, position) {
         const word = model.getWordUntilPosition(position);
         const range = {
           startLineNumber: position.lineNumber,
