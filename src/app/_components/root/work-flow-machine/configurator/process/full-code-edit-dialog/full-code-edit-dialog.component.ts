@@ -4,7 +4,6 @@ import {MAT_DIALOG_DATA, MatDialogRef} from "@angular/material/dialog";
 import {AppService} from "../../../../../../_services/app/app.service";
 import {DiagnosticModel} from "../../../../../app-dialog/app-dialog.component";
 import {MonacoStandaloneCodeEditor} from "@materia-ui/ngx-monaco-editor/lib/interfaces";
-import {editor} from "monaco-editor";
 
 export interface FullCodeEditDialogComponentData {
   Process: ProcessAssembly
