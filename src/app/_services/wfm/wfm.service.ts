@@ -7,22 +7,13 @@ import {Branch} from "../../_components/root/system/releases/add-system-dialog/a
 import {
   foregroundColors
 } from "../../_components/root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules";
-import {
-  JsonEditorDialogComponent,
-  JsonEditorDialogData
-} from "../../_components/root/crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
 import {
   EditModelDialogComponent
 } from "../../_components/root/work-flow-machine/configurator/process/edit-model-dialog/edit-model-dialog.component";
 import {
-  AddRepositoryDialogComponent
-} from "../../_components/root/system/releases/add-system-dialog/add-repository-dialog/add-repository-dialog.component";
-import {
   EditClassDialogComponent, EditClassDialogComponentData
 } from "../../_components/root/work-flow-machine/configurator/process/edit-class-dialog/edit-class-dialog.component";
-import {languages} from "monaco-editor";
-import Diagnostic = languages.typescript.Diagnostic;
 import {DiagnosticModel} from "../../_components/app-dialog/app-dialog.component";
 import {
   FullCodeEditDialogComponent, FullCodeEditDialogComponentData

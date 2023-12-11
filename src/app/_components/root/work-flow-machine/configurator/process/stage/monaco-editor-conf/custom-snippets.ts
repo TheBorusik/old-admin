@@ -1,14 +1,12 @@
 import {csharp} from './custom-lang';
-import {languages} from "monaco-editor";
-import CompletionItem = languages.CompletionItem;
 
 export const getKeyword = (name, range) => ({
   label: name,
   kind: monaco.languages.CompletionItemKind.Keyword,
   insertText: name,
-  range: range
-});
-export const getSnippet = (name, text, doc, range): CompletionItem => ({
+  range: range,
+}) as monaco.languages.CompletionItem;
+export const getSnippet = (name, text, doc, range): monaco.languages.CompletionItem => ({
   label: name,
   kind: monaco.languages.CompletionItemKind.Snippet,
   insertText: text,
@@ -18,7 +16,7 @@ export const getSnippet = (name, text, doc, range): CompletionItem => ({
 });
 export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range));
 export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.text, x.doc, range));
-export const ReplaceProcess = (name: string, completions: CompletionItem[]) => completions.map(x => {
+export const ReplaceProcess = (name: string, completions: monaco.languages.CompletionItem[]) => completions.map(x => {
   x.insertText = x.insertText.replace('{ProcessResultName}', name);
   return x;
 })
