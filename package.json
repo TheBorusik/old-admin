@@ -3,9 +3,9 @@
   "version": "3.0.1",
   "scripts": {
     "ng": "ng",
-    "startHost": "ng serve --open --port 10090 --host 192.168.31.117",
-    "startLocal": "ng serve --open --port 10090",
-    "startLocalDocker": "ng serve --open --port 10090 --configuration localDocker",
+    "startHost": "ng serve --open --port 5555 --host 192.168.31.117",
+    "startLocal": "ng serve --open --port 5555",
+    "startLocalDocker": "ng serve --open --port 5555 --configuration localDocker",
     "build": "ng build --aot --configuration=production --base-href=/ --output-hashing=all --source-map=false --named-chunks=false --build-optimizer=true",
     "test": "ng test"
   },
