@@ -166,6 +166,7 @@
   </span>
   <div class="code-mirror">
     <ngx-monaco-editor [(ngModel)]="additional['CodeMirror']"
+                       (init)="editorInit($event)"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>

@@ -4,7 +4,7 @@
       <mat-icon>arrow_back_ios</mat-icon>
       Work Flow Machine - Viewer
     </button>
-    <button (click)="showProcessConfigure(wfm.ProcessView.Name,wfm.ProcessView.Version)"
+    <button (click)="showProcessConfigure(wfm.ProcessView.Name)"
             *ngIf="app.AuthId === 1 || app.Permissions.includes(43)"
             mat-button>
       Configure process
@@ -396,6 +396,14 @@
         matTooltip="Copy sub process name"
         matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon>content_copy</mat-icon>
+      </button>
+      <button
+        (click)="showSubProcessConfigure(stage)"
+        *ngIf="stage['Type'] == 'SubStart'"
+        mat-icon-button
+        matTooltip="Copy sub process name"
+        matTooltipClass="full-content-tooltip primary-tooltip">
+        <mat-icon>account_tree</mat-icon>
       </button>
     </div>
 

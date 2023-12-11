@@ -1,0 +1,28 @@
+<div class="code-container">
+  <div class="container">
+    <div class="menu">
+      <mat-selection-list [multiple]="false" (selectionChange)="selectModel($event)">
+        <mat-list-option (keyup)="deleteSelected($event)"  *ngFor="let model of data.Models" [value]="model">{{model['Name']}}</mat-list-option>
+      </mat-selection-list>
+      <button class="cancel-button" mat-button (click)="data.Models.push(({Name:'ChangeMe',Body:''}))">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+
+    <div class="editor">
+      <input class="input" size="20" *ngIf="selectedModel" [(ngModel)]="selectedModel.Name"
+             (ngModelChange)="selectedModel.Name = $event">
+      <ngx-monaco-editor *ngIf="selectedModel"
+                         [(ngModel)]=" selectedModel.Body"
+                         [ngModelOptions]="{standalone: true}"
+                         [options]="monacoOption" style="height: 100%; width: 100%">
+      </ngx-monaco-editor>
+    </div>
+  </div>
+  <div class="script-action">
+    <button mat-button>Copy</button>
+    <span class="delimiter"></span>
+    <button [mat-dialog-close]="false" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="onSubmit()" color="warn" mat-button style="color: red">Save</button>
+  </div>
+</div>

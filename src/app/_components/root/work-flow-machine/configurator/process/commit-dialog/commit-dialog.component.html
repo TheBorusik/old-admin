@@ -1,0 +1,51 @@
+<div class="code-container" style="width: 60vw; height:60vh;overflow: hidden">
+  <span class="code-title">
+    <h1>Select processes to commit into branch - {{Branch}}</h1>
+  </span>
+  <div class="code-mirror">
+    <table [dataSource]="dataSource" class="table-process" mat-table>
+
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                        [checked]="selection.hasValue() && isAllSelected()"
+                        [indeterminate]="selection.hasValue() && !isAllSelected()"
+                        [aria-label]="checkboxLabel()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let row">
+          <mat-checkbox (click)="$event.stopPropagation()"
+                        (change)="$event ? selection.toggle(row) : null"
+                        [checked]="selection.isSelected(row)"
+                        [aria-label]="checkboxLabel(row)">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="Name">
+        <th mat-header-cell *matHeaderCellDef> Name</th>
+        <td mat-cell *matCellDef="let element"> {{element.Name}} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="TypeName">
+        <th mat-header-cell *matHeaderCellDef> TypeName</th>
+        <td mat-cell *matCellDef="let element"> {{element.TypeName}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+          (click)="selection.toggle(row)">
+      </tr>
+    </table>
+  </div>
+
+  <div class="script-action">
+    <!--    <button (click)="copyStringToClipboard(additional['CodeMirror'])" mat-button>Copy</button>-->
+    <span class="delimiter"></span>
+    <button [mat-dialog-close]="false" class="cancel-button" mat-button>Cancel</button>
+    <button (click)="onSubmit()" mat-button
+            [disabled]="selection.selected.length==0"
+            style="color: #F79E1B">Commit
+    </button>
+  </div>
+</div>

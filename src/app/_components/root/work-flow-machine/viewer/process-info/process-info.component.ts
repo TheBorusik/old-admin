@@ -1,6 +1,6 @@
 import {Component, Inject, OnDestroy, OnInit} from '@angular/core';
 import {AppService} from '../../../../../_services/app/app.service';
-import {Process,  StageNode, WfmService} from '../../../../../_services/wfm/wfm.service';
+import {Process, StageData, StageModel, StageNode, WfmService} from '../../../../../_services/wfm/wfm.service';
 import {MatTableDataSource} from '@angular/material/table';
 import {ViewerComponent} from '../viewer.component';
 import {NestedTreeControl} from '@angular/cdk/tree';
@@ -28,9 +28,14 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
       });
     }
   }
+
   hasChild = (_: number, node: StageNode) => !!node.Children && node.Children.length > 0;
 
   ngOnInit(): void {
+    this.wfm.getProcessModels().then(result => {
+      this.wfm.Branch = {Name: result.Branch};
+      this.wfm.PROCESSES_DATA = result.Models;
+    })
     if (this.wfm.ProcessView && this.wfm.ProcessView.Stages) {
       this.stageDataSource = new MatTableDataSource<StageNode>(this.wfm.ProcessView.Stages);
       this.treeControl.dataNodes = this.wfm.ProcessView.Stages;
@@ -65,20 +70,32 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
     });
   }
 
-  showProcessConfigure(name: string, version: string) {
-    const self = this.wfm.ProcessView;
-    const process = {Name: name} as Process;
-    this.wfm.getProcessConfiguration(process, version).then(result => {
-      this.wfm.SearchValue = result.Name;
-      const id = result.Name.replace(/\s/g, '') + '-' + version;
-      this.wfm.ProcessConfigureName = result.Name + ' - ' + version;
-      this.app.navigate('/home/wfm/configurator', id);
-      setTimeout(() => {
-        this.wfm.ProcessView = self;
-      }, 100);
+  showProcessConfigure(name: string) {
+    this.configureProcess(name);
+  }
+
+  showSubProcessConfigure(stage: StageData) {
+    this.wfm.getStageInfo(stage.StageIndex, this.wfm.ProcessView.ProcessId, 'InitObject').then(context => {
+      this.configureProcess(context['ProcessName']);
     }).catch(reject => {
       this.app.say('warn', 'Error: ' + reject, 100, null, null, 'OK');
     });
+  }
+
+  configureProcess(name: string) {
+    const process = this.wfm.PROCESSES_DATA.find(x => x.Name == name);
+    this.wfm.getProcessAssembly(process.Name)
+      .then(assembly => {
+        this.wfm.ProcessConfigureName = assembly.Name
+        this.wfm.ProcessConfigureName = assembly.Name
+        this.app.navigate('/home/wfm/configurator', assembly.Name);
+      })
+      .catch(e => {
+        this.wfm.loadProcessAssembly(process.TypeName).then(assembly => {
+          this.wfm.ProcessConfigureName = assembly.Name
+          this.app.navigate('/home/wfm/configurator', assembly.Name);
+        })
+      })
   }
 
   goBack() {

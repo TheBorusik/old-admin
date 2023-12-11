@@ -146,6 +146,11 @@ import { AddRestartDialogComponent } from './_components/root/system/releases/ad
 import { JoinReleasesDialogComponent } from './_components/root/system/releases/join-releases-dialog/join-releases-dialog.component';
 import {BinListComponent} from "./_components/root/system/bin-lists/bin-list.component";
 import {SearchPipe} from "./pipes/search.pipe";
+import { SelectStageTypeDialogComponent } from './_components/root/work-flow-machine/configurator/process/select-stage-type-dialog/select-stage-type-dialog.component';
+import { EditModelDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-model-dialog/edit-model-dialog.component';
+import { EditClassDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-class-dialog/edit-class-dialog.component';
+import { FullCodeEditDialogComponent } from './_components/root/work-flow-machine/configurator/process/full-code-edit-dialog/full-code-edit-dialog.component';
+import { CommitDialogComponent } from './_components/root/work-flow-machine/configurator/process/commit-dialog/commit-dialog.component';
 
 @NgModule({
   declarations: [
@@ -237,6 +242,11 @@ import {SearchPipe} from "./pipes/search.pipe";
     JoinReleasesDialogComponent,
     BinListComponent,
     SearchPipe,
+    SelectStageTypeDialogComponent,
+    EditModelDialogComponent,
+    EditClassDialogComponent,
+    FullCodeEditDialogComponent,
+    CommitDialogComponent,
   ],
   imports: [
     BrowserModule,

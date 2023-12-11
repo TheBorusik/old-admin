@@ -84,11 +84,23 @@ export enum Command {
   // region WFM
   WFMGetStageContext = 'WFM.GetStageContext',
   WFMProcessesGet = 'WFM.GetProcesses',
+  WFMTypedProcessGetAll = 'WFM.TypedProcess.GetAll',
   WFMRestartProcess = 'WFM.RestartProcess',
   WFMRestartProcess2 = 'WFM.RestartProcess2',
   WFMRestartProcessWithNewData = 'WFM.RestartProcessWithNewData',
   WFMProcessVersionStore = 'WFM.StoreProcessVersion',
   WFMGetProcessConfiguration = 'WFM.GetProcessConfiguration',
+  WFMProcessAssemblyCommit = 'WFM.ProcessAssembly.Commit',
+  WFMProcessAssemblyLoad = 'WFM.ProcessAssembly.Load',
+  WFMProcessAssemblyValidateCode = 'WFM.ProcessAssembly.ValidateCode',
+  WFMProcessAssemblyGet = 'WFM.ProcessAssembly.Get',
+  WFMProcessAssemblyCreate = 'WFM.ProcessAssembly.Create',
+  WFMProcessAssemblyGetCode = 'WFM.ProcessAssembly.GetCode',
+  WFMProcessAssemblyUpsert = 'WFM.ProcessAssembly.Upsert',
+  WFMProcessAssemblyGetModels = 'WFM.ProcessAssembly.GetModels',
+  WFMProcessAssemblyGetChangedModels = 'WFM.ProcessAssembly.GetChangedModels',
+  WFMProcessAssemblyTryParseDynamicProcessToModels = 'WFM.ProcessAssembly.TryParseDynamicProcessToModels',
+
   WFMSetProcessDefaultVersion = 'WFM.SetProcessDefaultVersion',
   WFMEnableProcess = 'WFM.EnableProcess',
   WFMEnableReleaseProcess = 'WFM.EnableReleaseProcess',
@@ -489,6 +501,12 @@ export enum Command {
   AddBin = 'System.BinList.Add',
   UpdateBin = 'System.BinList.Update',
   // endregion
+
+  // region ReleaseManager
+  // ReleaseManagerGetRepositoryBranches = 'ReleaseManager.GetRepositoryBranches',
+  ReleaseManagerGetRepositoryFiles = 'ReleaseManager.GetBranchFiles',
+  // endregion
+
 
   // region Other
   AdaptersInfoGet = 'AdapterInfo.GetAdaptersInfo',

@@ -1,4 +1,6 @@
 import {csharp} from './custom-lang';
+import {languages} from "monaco-editor";
+import CompletionItem = languages.CompletionItem;
 
 export const getKeyword = (name, range) => ({
   label: name,
@@ -6,7 +8,7 @@ export const getKeyword = (name, range) => ({
   insertText: name,
   range: range
 });
-export const getSnippet = (name, text, doc, range) => ({
+export const getSnippet = (name, text, doc, range): CompletionItem => ({
   label: name,
   kind: monaco.languages.CompletionItemKind.Snippet,
   insertText: text,
@@ -16,6 +18,10 @@ export const getSnippet = (name, text, doc, range) => ({
 });
 export const getKeyWords = (range) => keyWords.map(x => getKeyword(x, range));
 export const getSnippets = (range) => snippets.map(x => getSnippet(x.name, x.text, x.doc, range));
+export const ReplaceProcess = (name: string, completions: CompletionItem[]) => completions.map(x => {
+  x.insertText = x.insertText.replace('{ProcessResultName}', name);
+  return x;
+})
 
 const snippets = [
   {
@@ -169,6 +175,59 @@ const snippets = [
     name: 'dqbo',
     text: 'DQB.OrderData("${1:name}" , ${2:desc});',
     doc: 'DQB.OrderData'
+  },
+  {
+    name: 'crudData',
+    text: 'var body = new {\n' +
+      '\t${1:value}\n' +
+      '};\n' +
+      '\n' +
+      'return new CRUDData(body);\n'
+    ,
+    doc: 'crudData'
+  },
+  {
+    name: 'commandData',
+    text: 'var body = new {\n' +
+      '\t${1:value}\n' +
+      '};\n' +
+      '\n' +
+      'return new CommandData(body);\n'
+    ,
+    doc: 'commandData'
+  },
+  {
+    name: 'subData',
+    text: 'var body = new {\n' +
+      '\t${1:value}\n' +
+      '};\n' +
+      '\n' +
+      'return new SubData(body);\n'
+    ,
+    doc: 'subData'
+  },
+  {
+    name: 'eventData',
+    text: 'var body = new {\n' +
+      '\t${1:value}\n' +
+      '};\n' +
+      '\n' +
+      'return new EventData(body);\n'
+    ,
+    doc: 'eventData'
+  },
+  {
+    name: 'successResult',
+    text: 'return new SuccessResult(new {ProcessResultName} {\n' +
+      '\t${1:value}\n' +
+      '};\n'
+    ,
+    doc: 'eventData'
+  },
+  {
+    name: 'prop',
+    text: 'public ${2:object} ${1:name} { get; set; }\n',
+    doc: 'prop'
   },
 ];
 const keyWords = [

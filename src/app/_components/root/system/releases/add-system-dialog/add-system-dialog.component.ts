@@ -16,10 +16,15 @@ export interface Repository {
   Service: AdapterInfo
 }
 
+export interface Branch {
+
+  Name: string
+}
+
 export interface MergeRequest {
   IID: string;
   Name: string;
-  Url: string;  
+  Url: string;
 }
 
 export interface Service {
@@ -78,7 +83,7 @@ export class AddSystemDialogComponent implements OnInit {
   AddRepository() {
     // skip added service
     const repositories = this.Repositories.filter(x => {
-      return !this.dataSource.data.some(y => y.Repository.Name == x.Name) 
+      return !this.dataSource.data.some(y => y.Repository.Name == x.Name)
     });
 
     const dialogRef = this.dialog.open(AddRepositoryDialogComponent, {
@@ -112,7 +117,7 @@ export class AddSystemDialogComponent implements OnInit {
     dialogRef.afterClosed().subscribe(newService => {
       if (newService) {
         const services = [...this.dataSource.data];
-        const editServices = services.find(x=>x.Repository.Name == service.Repository.Name);
+        const editServices = services.find(x => x.Repository.Name == service.Repository.Name);
         editServices.MergeRequest = newService.MergeRequest;
         this.dataSource.data = services;
       }
