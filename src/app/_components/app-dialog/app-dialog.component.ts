@@ -34,6 +34,8 @@ import {rules} from '../root/work-flow-machine/configurator/process/stage/monaco
 import CustomLanguage from '../root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-lang';
 import {Subject, timer} from "rxjs";
 import {MatChipInputEvent} from "@angular/material/chips";
+import {MonacoStandaloneCodeEditor} from "@materia-ui/ngx-monaco-editor/lib/interfaces";
+import * as punycode from "punycode";
 
 export interface ChargebackFields {
   CaseId: FormControl;
@@ -249,8 +251,8 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
     switch (this.type) {
       case 'InputRequest': {
         this.InputRequestForm = this.formBuilder.group({
-          InputRequest: ['', Validators.required],
-        });
+          InputRequest: ['', Validators.required]
+        })
         break;
       }
       case 'InputRequestTow': {
@@ -1174,7 +1176,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
   addGateAccess() {
     this.admin.addGateAccess(this.additional['MerchantId'], this.NewGateAccess)
       .then(() => {
-        this.admin.getMerchantTerminals(this. additional['MerchantId'])
+        this.admin.getMerchantTerminals(this.additional['MerchantId'])
           .then(allTerminals => {
             console.log(allTerminals);
             allTerminals.sort((a, b) => {
@@ -1827,7 +1829,7 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
 
   addOptionManual(control, options, value, prop) {
     value = value.trim();
-    if(!value) return;
+    if (!value) return;
     options.unshift(prop ? {[prop]: value} : value);
     this.FormGroup.get(control).setValue(value);
   }
@@ -1873,5 +1875,27 @@ export class AppDialogComponent implements OnInit, AfterViewInit, OnDestroy {
       this.FormGroup.get(control).value.splice(index, 1);
     }
   }
+
+  editorInit(editor: MonacoStandaloneCodeEditor) {
+    if (this.additional['Errors']) {
+        const markers = this.additional["Errors"].map((x: DiagnosticModel) => ({
+          startLineNumber: x.StartLine,
+          startColumn: x.StartColumn,
+          endLineNumber: x.EndLine,
+          endColumn: x.EndColumn,
+          message: x.Message,
+          severity: 8
+        }));
+        monaco.editor.setModelMarkers(editor.getModel(), 'errors', markers);
+    }
+  }
 }
 
+export interface DiagnosticModel {
+  Text: string
+  Message: string
+  StartLine: number
+  EndLine: number
+  StartColumn: number
+  EndColumn: number
+}

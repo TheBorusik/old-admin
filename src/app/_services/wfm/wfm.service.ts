@@ -3,7 +3,22 @@ import {WebSocketService} from '../web-socket/web-socket.service';
 import {Command} from '../web-socket/socket-model';
 import {AppService} from '../app/app.service';
 import {LeaderLine} from 'src/assets/leader-line.js';
-import {Subject} from 'rxjs';
+import {Branch} from "../../_components/root/system/releases/add-system-dialog/add-system-dialog.component";
+import {
+  foregroundColors
+} from "../../_components/root/work-flow-machine/configurator/process/stage/monaco-editor-conf/custom-rules";
+import {MatDialog} from "@angular/material/dialog";
+import {
+  EditModelDialogComponent
+} from "../../_components/root/work-flow-machine/configurator/process/edit-model-dialog/edit-model-dialog.component";
+import {
+  EditClassDialogComponent, EditClassDialogComponentData
+} from "../../_components/root/work-flow-machine/configurator/process/edit-class-dialog/edit-class-dialog.component";
+import {DiagnosticModel} from "../../_components/app-dialog/app-dialog.component";
+import {
+  FullCodeEditDialogComponent, FullCodeEditDialogComponentData
+} from "../../_components/root/work-flow-machine/configurator/process/full-code-edit-dialog/full-code-edit-dialog.component";
+import {Subject} from "rxjs";
 
 export interface ProcessVersion {
   ModifyTimeStamp?: any;
@@ -17,6 +32,8 @@ export interface ProcessVersion {
 }
 
 export interface Process {
+  SyntaxErrors: string
+
   Saved?: boolean;
   Edited?: boolean;
   isDisabled?: boolean;
@@ -33,19 +50,136 @@ export interface Process {
   Type: ProcessTypes;
   ModifyTimeStamp: string;
   LastModifyTimeStamp: string;
-  ProcessConfig: {
-    StartupStageName: string,
-    Stages: object;
-    WebData: {
-      LineType: string;
-      LineSize: number;
-      ShowLines: boolean;
-      ShowLineLabels: boolean;
-      Arrows?: object;
-      StageSize?: string;
-    }
-  };
+  ProcessConfig: ProcessAssembly
+
 }
+
+export interface ProcessAssembly {
+  Name: string;
+  TypeName: string;
+  Usings: string[],
+  Namespace: string,
+  InitObject: CodeModel[],
+  Context: CodeModel[],
+  ProcessResult: CodeModel[],
+  Models: CodeModel[],
+  Startup: string,
+  Stages: StageModel[],
+  WebData: WebData
+}
+
+export type CRUDStageModel = BaseStageModel & {
+  Model: string;
+  Action: string
+}
+
+export type CommandStageModel = BaseStageModel & {
+  CommandName: string;
+}
+
+export type SubStageModel = BaseStageModel & {
+  ProcessName: string;
+  ProcessTypeName: string
+}
+export type EventStageModel = BaseStageModel & {
+  EventName: string;
+}
+
+export type TransformStageModel = BaseStageModel;
+export type FinalStageModel = BaseStageModel;
+
+export type StageModel =
+  CRUDStageModel
+  | CommandStageModel
+  | SubStageModel
+  | EventStageModel
+  | TransformStageModel
+  | FinalStageModel
+
+
+export type BaseStageModel = {
+  DisplayName: string
+  Name: string
+  Type: string
+  GetData: string
+  GetNextStage: string
+  GetErrorNextStage: string
+  Return: string[]
+}
+
+export interface ReturnStage {
+  Name: string
+  State: 'SUCCESS' | 'FAILED'
+}
+
+export interface CodeModel {
+  Name: string;
+  Body: string
+}
+
+export interface ProcessModel {
+  Name: string
+  TypeName: string
+}
+
+export interface WebData {
+  LineType: string;
+  LineSize: number;
+  ShowLines: boolean;
+  ShowLineLabels: boolean;
+  StageSize?: string;
+  Stages: { [key: string]: StageWeb }
+}
+
+export interface StageWeb {
+  Color?: string;
+  Position: StagePosition,
+  Lines: { [key: string]: Line }
+}
+
+export interface StagePosition {
+  x: number;
+  y: number
+}
+
+export interface Line {
+  LineOut: string
+  LineIn: string
+  LineType?: string
+  LineSize?: number
+  LinePlug?: string
+  PlugSize?: string
+  Dash: boolean
+}
+
+//
+// export interface ProcessAssembly {
+//   Saved?: boolean;
+//   Edited?: boolean;
+//   isDisabled?: boolean;
+//   isEnabled?: boolean;
+//   Name: string;
+//   Description: string;
+//   Enable: boolean;
+//   Locked: boolean;
+//   Version: string;
+//   Type: ProcessTypes;
+//   ModifyTimeStamp: string;
+//   LastModifyTimeStamp: string;
+//   ProcessConfig: {
+//     StartupStageName: string,
+//     Stages: object;
+//     WebData: {
+//       LineType: string;
+//       LineSize: number;
+//       ShowLines: boolean;
+//       ShowLineLabels: boolean;
+//       Arrows?: object;
+//       StageSize?: string;
+//     }
+//   };
+// }
+
 
 export interface ViewProcess {
   ProcessId: number,
@@ -203,10 +337,16 @@ export enum ProcessTypes {
 })
 export class WfmService {
   // region WFM Configurator
-  public PROCESSES_DATA: Process[];
+
+  public colors = foregroundColors
+
+  public PROCESSES_DATA: ProcessModel[];
+  public Branch: Branch;
+  public Process: ProcessModel;
   public ProcessConfigure: Process;
   public ProcessConfigureName: string;
-  public Stage: object;
+  public Stage: StageModel;
+  public StageWeb: StageWeb;
   public StageConfigure: string;
   public Lines = new Array<{ Element: any, Line: LeaderLine }>();
   public StageTypes = ['Transform', 'CRUD', 'Command', 'SubStart', 'Event', 'Final'];
@@ -237,7 +377,107 @@ export class WfmService {
 
   // endregion
 
-  constructor(public ws: WebSocketService, public app: AppService) {
+
+  constructor(public ws: WebSocketService, public app: AppService, public dialog: MatDialog) {
+  }
+
+
+  showUsings() {
+    const dialog = this.app.dialogue('EditCodeMirror', 'rule_folder',
+      'Using', this.ProcessConfigure.Name, null, {
+        CodeMirror: this.ProcessConfigure.ProcessConfig.Usings.join('\n'),
+        Language: 'csharp',
+        width: '70%',
+        height: '70%',
+        Submit: 'Save Data'
+      });
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        const usings = dialog.componentInstance.additional['CodeMirror'].split(/\r?\n/);
+        this.ProcessConfigure.ProcessConfig.Usings = usings
+      }
+    });
+  }
+
+  showOtherModels() {
+    const dialogRef = this.dialog.open(EditModelDialogComponent, {
+      width: '70%',
+      height: '60%',
+      panelClass: 'dialog',
+      data: {
+        Models: this.ProcessConfigure.ProcessConfig.Models
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result) {
+        this.ProcessConfigure.ProcessConfig.Models = result;
+      }
+    });
+  }
+
+  tryParseModels() {
+    this.tryParseDynamicProcessToModels(this.ProcessConfigure.ProcessConfig).then(code => {
+      const dialog = this.app.dialogue('EditCodeMirror', 'rule_folder',
+        'Parsed models', this.ProcessConfigure.Name, null, {
+          CodeMirror: code,
+          Language: 'csharp',
+          width: '70%',
+          height: '70%',
+          Submit: 'Ok'
+        });
+      dialog.afterClosed().subscribe(() => {
+        // if (dialog.componentInstance.Submit) {
+        //   const usings = dialog.componentInstance.additional['CodeMirror'].split(/\r?\n/);
+        //   this.ProcessConfigure.ProcessConfig.Usings = usings
+        // }
+      });
+    })
+  }
+
+
+  previewProcessAssembly() {
+    const dialogRef = this.dialog.open(FullCodeEditDialogComponent, {
+      data: {
+        Process: this.ProcessConfigure.ProcessConfig
+      } as FullCodeEditDialogComponentData
+    });
+    dialogRef.afterClosed().subscribe(assembly => {
+      if (assembly) {
+        this.upsertProcessAssembly(assembly.Name, assembly).finally(() => {
+          this.app.navigate('/home/wfm/configurator', assembly.Name);
+          this.lineCreate();
+        });
+      }
+    });
+  }
+
+  showSyntaxErrors() {
+    this.getCodeProcessAssembly(this.ProcessConfigure.ProcessConfig).then(code => {
+      const dialog = this.app.dialogue('EditCodeMirror', 'rule_folder',
+        'InitObject', this.ProcessConfigure.ProcessConfig.TypeName, null, {
+          CodeMirror: this.ProcessConfigure.SyntaxErrors,
+          Language: 'plaintext',
+          width: '70%',
+          height: '70%',
+          Submit: 'Save Data'
+        });
+      dialog.afterClosed().subscribe(() => {
+
+      });
+    })
+  }
+
+
+  showEditModelDialog(name: string, newProperty: string = null) {
+    const dialogRef = this.dialog.open(EditClassDialogComponent, {
+      width: '40%',
+      panelClass: 'dialog',
+      data: {Name: name, NewProperty: newProperty} as EditClassDialogComponentData
+    });
+    dialogRef.afterClosed().subscribe(result => {
+
+    })
+
   }
 
   // region WFM Configurator
@@ -259,12 +499,12 @@ export class WfmService {
 
 
   // Получить список процессов WFM
-  getWfmProcesses(dataFilter?: string): Promise<Process[]> {
-    return new Promise<Process[]>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessesGet, {
+  getWfmProcesses(dataFilter?: string): Promise<ProcessModel[]> {
+    return new Promise<ProcessModel[]>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGetModels, {
         DataFilter: dataFilter
       }).then(result => {
-        resolve(result.Processes);
+        resolve(result.Models);
       }).catch(error => {
         reject(error);
       });
@@ -274,25 +514,165 @@ export class WfmService {
   // Получить конфигурацию процесса указанной версии
   getProcessConfiguration(Process: Process, Version: string): Promise<Process> {
     return new Promise<Process>((resolve, reject) => {
-      this.ws.Command(Command.WFMGetProcessConfiguration, {Name: Process.Name, Version})
+      // this.ws.Command(Command.WFMGetProcessConfiguration, {Name: Process.Name, Version})
+      //   .then(result => {
+      //     this.ProcessConfigure = result;
+      //     this.ProcessConfigure.Versions = Process.Versions;
+      //     this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+      //     const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+      //     const nowDate = new Date();
+      //     const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+      //     this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) - 1;
+      //     if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
+      //       this.ProcessConfigure.ProcessConfig.WebData = {
+      //         LineType: 'fluid',
+      //         ShowLines: true,
+      //         ShowLineLabels: false,
+      //         StageSize: 'middle',
+      //         LineSize: 4
+      //       };
+      //     }
+      //     this.getStageReturns();
+      //     resolve(result);
+      //   })
+      //   .catch(error => reject(error));
+    });
+  }
+
+
+  applyProcessAssembly(assembly: ProcessAssembly) {
+    this.ProcessConfigure = {
+      isEnabled: true,
+      isDisabled: false,
+      Saved: true,
+      Name: assembly.Name,
+      EnableRelease: true,
+      Edited: false,
+      Enable: true,
+      Locked: false,
+      ProcessConfig: assembly
+    } as Process;
+    this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
+    const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
+    const nowDate = new Date();
+    const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
+    this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) - 1;
+    this.getStageReturns();
+  }
+
+  getProcessAssembly(Name: string): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGet, {Name: Name})
         .then(result => {
-          this.ProcessConfigure = result;
-          this.ProcessConfigure.Versions = Process.Versions;
-          this.ProcessConfigure.LastModifyTimeStamp = new Date(this.ProcessConfigure.ModifyTimeStamp).toLocaleString('RU');
-          const modifyDate = new Date(this.ProcessConfigure.ModifyTimeStamp);
-          const nowDate = new Date();
-          const timeDiff = Math.abs(nowDate.getTime() - modifyDate.getTime());
-          this.ProcessConfigure['DaysAgo'] = Math.ceil(timeDiff / (1000 * 3600 * 24)) - 1;
-          if (Object.keys(this.ProcessConfigure.ProcessConfig.WebData).length <= 0) {
-            this.ProcessConfigure.ProcessConfig.WebData = {
-              LineType: 'fluid',
-              ShowLines: true,
-              ShowLineLabels: false,
-              StageSize: 'middle',
-              LineSize: 4
-            };
+          this.applyProcessAssembly(result.Model);
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  createProcessAssembly(Code: string, WebData: WebData): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyCreate, {Code, WebData})
+        .then(result => {
+          this.applyProcessAssembly(result.Model);
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  createNewProcessAssembly(Name: string): Promise<ProcessAssembly> {
+    return this.upsertProcessAssembly(Name, null, true);
+  }
+
+  upsertProcessAssembly(Name: string, Process: ProcessAssembly, CreateNew: boolean = false): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyUpsert, {Name, Process, CreateNew})
+        .then(result => {
+          this.app.say('accent', 'Saved Success');
+          if (this.ProcessConfigure) {
+            this.ProcessConfigure.SyntaxErrors = null;
           }
-          this.getStageReturns();
+          resolve(result);
+        })
+        .catch(error => {
+          if (this.ProcessConfigure) {
+            this.ProcessConfigure.SyntaxErrors = error;
+          }
+          reject(error)
+        });
+    });
+  }
+
+  getProcessModels(): Promise<{ Branch: string, Models: ProcessModel[] }> {
+    return new Promise<{ Branch: string, Models: ProcessModel[] }>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGetModels, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  getChangedProcessModels(): Promise<{ Branch: string, Models: ProcessModel[] }> {
+    return new Promise<{ Branch: string, Models: ProcessModel[] }>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGetChangedModels, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+
+  loadProcessAssembly(TypeName: string): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyLoad, {TypeName})
+        .then(result => {
+          this.applyProcessAssembly(result.Model);
+          resolve(result.Model);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  tryParseDynamicProcessToModels(Process: ProcessAssembly): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyTryParseDynamicProcessToModels, {Process})
+        .then(result => {
+          resolve(result.Code);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  validateProcessAssemblyCode(Code: string): Promise<DiagnosticModel[]> {
+    return new Promise<DiagnosticModel[]>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyValidateCode, {Code})
+        .then(result => {
+          resolve(result.Errors);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+
+  getCodeProcessAssembly(Process: ProcessAssembly): Promise<{ Code: string, Errors: DiagnosticModel[] }> {
+    return new Promise<{ Code: string, Errors: DiagnosticModel[] }>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGetCode, {Process})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  commitProcessAssembly(Names: string[], Message: string): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyCommit, {Names, Message})
+        .then(result => {
+          this.app.say('accent', `Success commit to branch - ${result.Branch} \n ${result.Names.join('\n')}`);
           resolve(result);
         })
         .catch(error => reject(error));
@@ -394,26 +774,26 @@ export class WfmService {
 
   // Загрузить версию процесса, из dump данных формируем конфигурацию
   loadProcessVersionFile(event) {
-    this.app.onFileHandler('browse', event).then(fileList => {
-      this.loadProcessVersion(fileList[0]['Body']).then(process => {
-        this.lineRemove();
-        this.ProcessConfigure['Saved'] = false;
-        this.ProcessConfigure.ProcessConfig = process['ProcessConfig'];
-        if (!this.ProcessConfigure.ProcessConfig.WebData) {
-          this.ProcessConfigure.ProcessConfig.WebData = {
-            LineType: 'grid',
-            ShowLines: true,
-            ShowLineLabels: false,
-            StageSize: 'middle',
-            LineSize: 4
-          };
-        }
-        this.getStageReturns();
-        setTimeout(() => {
-          this.lineCreate();
-        }, 100);
-      });
-    });
+    // this.app.onFileHandler('browse', event).then(fileList => {
+    //   this.loadProcessVersion(fileList[0]['Body']).then(process => {
+    //     this.lineRemove();
+    //     this.ProcessConfigure['Saved'] = false;
+    //     this.ProcessConfigure.ProcessConfig = process['ProcessConfig'];
+    //     if (!this.ProcessConfigure.ProcessConfig.WebData) {
+    //       this.ProcessConfigure.ProcessConfig.WebData = {
+    //         LineType: 'grid',
+    //         ShowLines: true,
+    //         ShowLineLabels: false,
+    //         StageSize: 'middle',
+    //         LineSize: 4
+    //       };
+    //     }
+    //     this.getStageReturns();
+    //     setTimeout(() => {
+    //       this.lineCreate();
+    //     }, 100);
+    //   });
+    // });
   }
 
   loadProcessVersion(B64Data): Promise<Process> {
@@ -485,11 +865,11 @@ export class WfmService {
         LastModifyTimeStamp: Process.ModifyTimeStamp
       }, noLoader).then(Result => {
         this.PROCESSES_DATA.forEach(item => {
-          item.Versions.forEach(version => {
-            if (version.Version === Process.Version) {
-              version.MaxPriority = Process.MaxPriority;
-            }
-          });
+          // item.Versions.forEach(version => {
+          //   if (version.Version === Process.Version) {
+          //     version.MaxPriority = Process.MaxPriority;
+          //   }
+          // });
         });
         if (this.ProcessConfigure) {
           this.ProcessConfigure.ModifyTimeStamp = Result.ModifyTimestamp;
@@ -676,104 +1056,130 @@ export class WfmService {
     });
   }
 
+  addStageInternal(type: string, name: string) {
+    let canAdd = true;
+    Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
+      if (stageName === name) {
+        canAdd = false;
+      }
+    });
+
+    let position = this.StageWeb ? {x: this.StageWeb.Position.x + 150, y: this.StageWeb.Position.y + 50} : {
+      x: 1000,
+      y: -1000
+    }
+
+    if (canAdd) {
+      let newStage: StageModel;
+      let newStageWeb: StageWeb
+      switch (type) {
+        case 'Transform' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+            GetNextStage: ''
+          } as TransformStageModel;
+          break;
+        }
+        case 'CRUD' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+            Model: '',
+            Action: '',
+            GetData: '',
+            GetNextStage: ''
+          } as CRUDStageModel;
+          break;
+        }
+        case 'Command' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+            GetData: '',
+            CommandName: '',
+            GetNextStage: ''
+          } as CommandStageModel;
+          break;
+        }
+        case 'Event' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+            EventName: '',
+            GetData: '',
+            GetNextStage: ''
+          } as EventStageModel;
+          break;
+        }
+        case 'SubStart' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+            GetData: '',
+            GetNextStage: '',
+            ProcessName: '',
+            ProcessTypeName: ''
+          } as SubStageModel;
+          break;
+        }
+        case 'Final' : {
+          newStageWeb = {
+            Lines: {},
+            Position: position
+          }
+          newStage = {
+            Type: type,
+            Name: name,
+          } as FinalStageModel;
+          break;
+        }
+      }
+      const stages = {};
+      stages[name] = newStage;
+      this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
+      this.ProcessConfigure.ProcessConfig.WebData.Stages[name] = newStageWeb;
+      this.ProcessConfigure['Saved'] = false;
+      this.getStageReturns();
+      setTimeout(() => {
+        this.lineCreate();
+      }, 100);
+    }
+  }
+
+
   // Добавить шаг процесса
   addStage(type: string) {
     const dialog = this.app.dialogue('InputRequest', 'add_circle', 'Add New Stage ' + type, 'Stage name');
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const name = dialog.componentInstance.InputRequest;
-        let canAdd = true;
-        Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(stageName => {
-          if (stageName === name) {
-            canAdd = false;
-          }
-        });
-        if (canAdd) {
-          let newStage;
-          switch (type) {
-            case 'Transform' : {
-              newStage = {
-                Type: type,
-                Script: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-            case 'CRUD' : {
-              newStage = {
-                Type: type,
-                CommandName: '',
-                MakeCommandPayloadScript: '',
-                Script: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-            case 'Command' : {
-              newStage = {
-                Type: type,
-                CommandName: '',
-                MakeCommandPayloadScript: '',
-                Script: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-            case 'Event' : {
-              newStage = {
-                Type: type,
-                EventName: '',
-                NextStageName: '',
-                MakeEventPayloadScript: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-            case 'SubStart' : {
-              newStage = {
-                Type: type,
-                Script: '',
-                ProcessName: '',
-                ProcessVersion: '',
-                MakeInitParamScript: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-            case 'Final' : {
-              newStage = {
-                Type: type,
-                MakeResultPayloadScript: '',
-                WebData: {
-                  Position: {x: 1000, y: -1000}
-                }
-              };
-              break;
-            }
-          }
-          const stages = {};
-          stages[name] = newStage;
-          this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
-          this.ProcessConfigure['Saved'] = false;
-          this.getStageReturns();
-          setTimeout(() => {
-            this.lineCreate();
-          }, 100);
-        } else {
-          this.addStage(type);
-          this.app.say('warn', 'Stage named "' + name + '" already exists', 100, undefined, undefined, 'OK');
-        }
+        this.addStageInternal(type, name);
+      } else {
+        this.addStage(type);
+        this.app.say('warn', 'Stage named "' + name + '" already exists', 100, undefined, undefined, 'OK');
       }
+
     });
   }
 
@@ -797,7 +1203,7 @@ export class WfmService {
           newStage['WebData'] = {
             Position: {x: 1000, y: -1000}
           };
-          this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
+          // this.ProcessConfigure.ProcessConfig.Stages[name] = newStage;
           this.ProcessConfigure['Saved'] = false;
           this.getStageReturns();
           setTimeout(() => {
@@ -821,28 +1227,29 @@ export class WfmService {
       }
     });
     if (oldName !== newName && newName.length > 0 && canRename) {
-      Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName,
-        Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
+      Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages, newName, Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages, oldName));
       delete this.ProcessConfigure.ProcessConfig.Stages[oldName];
 
+      this.ProcessConfigure.ProcessConfig.Stages[newName].Name = newName;
+
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
-        const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
-        const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
-        if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
-          this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
-          this.changeArrows(item, oldName, newName);
-        }
+        const regexp = RegExp('return\\s*(?<returnStage>[^;]+);', 'g') as any;
+        const script = this.ProcessConfigure.ProcessConfig.Stages[item].GetNextStage;
+        // if (this.ProcessConfigure.ProcessConfig.Stages[item].Type === 'Event' && this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName === oldName) {
+        //   this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName = newName;
+        //   this.changeArrows(item, oldName, newName);
+        // }
         if (script !== undefined) {
           [...script.matchAll(regexp)].forEach(returns => {
             if (returns[1] === oldName) {
-              this.ProcessConfigure.ProcessConfig.Stages[item].Script = script.replaceAll(returns[0], `return "${newName}"`);
+              this.ProcessConfigure.ProcessConfig.Stages[item].GetNextStage = script.replaceAll(returns[0], `return ${newName};`);
               this.changeArrows(item, oldName, newName);
             }
           });
         }
       });
-      if (this.ProcessConfigure.ProcessConfig.StartupStageName === oldName) {
-        this.ProcessConfigure.ProcessConfig.StartupStageName = newName;
+      if (this.ProcessConfigure.ProcessConfig.Startup === oldName) {
+        this.ProcessConfigure.ProcessConfig.Startup = newName;
       }
       this.StageConfigure = newName;
       this.ProcessConfigure['Saved'] = false;
@@ -852,10 +1259,12 @@ export class WfmService {
   }
 
   changeArrows(item, oldName, newName) {
-    if (this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName]) {
-      Object.defineProperty(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, newName,
-        Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows, oldName));
-      delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[oldName];
+    if (this.ProcessConfigure.ProcessConfig.WebData.Stages[item].Lines[oldName]) {
+      Object.defineProperty(this.ProcessConfigure.ProcessConfig.WebData.Stages, newName, Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.WebData.Stages, oldName));
+      delete this.ProcessConfigure.ProcessConfig.WebData.Stages[oldName];
+
+      Object.defineProperty(this.ProcessConfigure.ProcessConfig.WebData.Stages[item].Lines, newName, Object.getOwnPropertyDescriptor(this.ProcessConfigure.ProcessConfig.WebData.Stages[item].Lines, oldName));
+      delete this.ProcessConfigure.ProcessConfig.WebData.Stages[item].Lines[oldName];
     }
   }
 
@@ -863,6 +1272,7 @@ export class WfmService {
   editStage(stage: string) {
     this.StageConfigure = stage;
     this.Stage = this.ProcessConfigure.ProcessConfig.Stages[stage];
+    this.StageWeb = this.ProcessConfigure.ProcessConfig.WebData.Stages[stage];
     this.getStageReturns();
     this.app.navigate('/home/wfm/configurator/' + this.ProcessConfigureName.replace(/\s/g, '') + '/stage', stage);
     this.update.next('update');
@@ -870,7 +1280,7 @@ export class WfmService {
 
   // Установить старотовый шаг
   setStartupStage(stage: string) {
-    this.ProcessConfigure.ProcessConfig.StartupStageName = stage;
+    this.ProcessConfigure.ProcessConfig.Startup = stage;
     this.getStageReturns();
     setTimeout(() => {
       this.lineCreate();
@@ -880,87 +1290,122 @@ export class WfmService {
   // Удалить шаг
   deleteStage(stage: string) {
     delete this.ProcessConfigure.ProcessConfig.Stages[stage];
+    delete this.ProcessConfigure.ProcessConfig.WebData.Stages[stage];
     this.getStageReturns();
     if (this.ProcessList) {
-      this.editStage(this.ProcessConfigure.ProcessConfig.StartupStageName);
+      this.editStage(this.ProcessConfigure.ProcessConfig.Startup);
     }
     setTimeout(() => {
       this.lineCreate();
     }, 100);
   }
 
+
+  stageColors(type: string) {
+    switch (type) {
+      case 'Final' :
+        return '#F6511D';
+      case 'SubStart' :
+        return '#0089ED';
+      case 'Event' :
+        return '#FCA6ED';
+      case 'CRUD' :
+        return 'seagreen';
+      case 'Command' :
+        return '#0FD334';
+      case 'Transform' :
+        return '#0F8B8D';
+      default :
+        return '#50514F';
+    }
+  }
+
   // Получить все ретурны шага
   getStageReturns() {
+
+    const stageNames = Object.keys(this.ProcessConfigure.ProcessConfig.Stages);
+
+    let webData: WebData = {
+      LineType: this.ProcessConfigure.ProcessConfig.WebData.LineType,
+      LineSize: this.ProcessConfigure.ProcessConfig.WebData.LineSize,
+      ShowLines: this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
+      ShowLineLabels: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels,
+      StageSize: this.ProcessConfigure.ProcessConfig.WebData.StageSize,
+      Stages: {}
+    }
+
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
-      if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Position = {x: 0, y: 0};
-      }
-      switch (this.ProcessConfigure.ProcessConfig.Stages[item].Type) {
-        case 'Final' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#F6511D';
-          break;
+
+        let stage: StageModel = this.ProcessConfigure.ProcessConfig.Stages[item];
+        let webStage: StageWeb = this.ProcessConfigure.ProcessConfig.WebData.Stages[item] ?? {
+          Position: {x: 0, y: 0},
+          Color: '#50514F',
+          Lines: {}
+        };
+
+        webStage.Color = this.stageColors(stage.Type);
+
+        if (this.ProcessConfigure.ProcessConfig.Startup === stage.Name) {
+          webStage.Color = '#5CADD5';
         }
-        case 'SubStart' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0089ED';
-          break;
+
+        const regexp = RegExp('return\\s*(?<returnStage>[^;]+);', 'gm') as any;
+
+        let returnStages = new Array<ReturnStage>();
+        stage.Return = new Array<string>();
+        if (!!stage.GetNextStage) {
+          [...stage.GetNextStage['matchAll'](regexp)]
+            .map(({groups: {returnStage}}) => {
+              return returnStage
+            })
+            .filter(x => {
+              return stageNames.includes(x)
+            })
+            .forEach(returnStage => returnStages.push({Name: returnStage, State: 'SUCCESS'}));
         }
-        case 'Event' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#FCA6ED';
-          break;
+
+        if (!!stage.GetErrorNextStage) {
+          [...stage.GetErrorNextStage['matchAll'](regexp)]
+            .map(({groups: {returnStage}}) => {
+              return returnStage
+            })
+            .filter(x => {
+              return stageNames.includes(x)
+            })
+            .forEach(returnStage => returnStages.push({Name: returnStage, State: "FAILED"}));
         }
-        case 'CRUD' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = 'seagreen';
-          break;
-        }
-        case 'Command' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0FD334';
-          break;
-        }
-        case 'Transform' : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#0F8B8D';
-          break;
-        }
-        default : {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#50514F';
-        }
-      }
-      if (this.ProcessConfigure.ProcessConfig.StartupStageName === item) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Color = '#5CADD5';
-      }
-      const regexp = RegExp('return\\s+"(.*)"', 'g') as any;
-      const script = this.ProcessConfigure.ProcessConfig.Stages[item].Script;
-      if (script !== undefined) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
-        [...script.matchAll(regexp)].forEach(returns => {
-          if (returns[1].length > 0) {
-            this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(returns[1]);
-            const find = this.ProcessConfigure.ProcessConfig.Stages[item].Return.indexOf(returns[1]);
-            if (find === -1) {
-              this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(returns[1]);
+
+        if (returnStages) {
+          if (!webStage.Lines) {
+            webStage.Lines = {}
+          }
+
+          returnStages.forEach(returnStage => {
+            if (!webStage.Lines[returnStage.Name]) {
+              webStage.Lines[returnStage.Name] = {
+                LineIn: 'top',
+                LineOut: 'auto',
+                Dash: false
+              };
             }
-          }
-        });
-      } else if (this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName) {
-        this.ProcessConfigure.ProcessConfig.Stages[item].Return = new Array<string>();
-        this.ProcessConfigure.ProcessConfig.Stages[item].Return.push(this.ProcessConfigure.ProcessConfig.Stages[item].NextStageName);
-      }
-      if (this.ProcessConfigure.ProcessConfig.Stages[item].Return) {
-        if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows) {
-          this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows = {};
+            webStage.Lines[returnStage.Name].Dash = returnStage.State == 'FAILED';
+          });
+
+
+          Object.keys(webStage.Lines).forEach(key => {
+            if (!returnStages.some(x => x.Name == key)) {
+              delete webStage.Lines[key]
+            }
+          })
+
+          stage.Return = returnStages.map(x => x.Name);
         }
-        this.ProcessConfigure.ProcessConfig.Stages[item].Return.forEach(name => {
-          if (!this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name]) {
-            this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[name] = {
-              LineIn: 'top',
-              LineOut: 'auto'
-            };
-          }
-        });
-        const arrowRemove = Object.keys(this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows).filter(i =>
-          !this.ProcessConfigure.ProcessConfig.Stages[item].Return.includes(i));
-        delete this.ProcessConfigure.ProcessConfig.Stages[item].WebData.Arrows[arrowRemove];
+
+        webData.Stages[stage.Name] = webStage;
       }
-    });
+    )
+
+    this.ProcessConfigure.ProcessConfig.WebData = webData;
   }
 
   // Создать линию
@@ -973,15 +1418,15 @@ export class WfmService {
           this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
             if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
               const showLabels = this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels;
-              const startColor = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Color;
-              const endColor = this.ProcessConfigure.ProcessConfig.Stages[end].WebData.Color;
-              const lineOut = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineOut;
-              const lineIn = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineIn;
-              const lineType = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineType;
-              const lineSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LineSize;
-              const plugSize = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].PlugSize;
-              const dash = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].Dash;
-              const linePlug = this.ProcessConfigure.ProcessConfig.Stages[key].WebData.Arrows[end].LinePlug;
+              const startColor = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Color;
+              const endColor = this.ProcessConfigure.ProcessConfig.WebData.Stages[end].Color;
+              const lineOut = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].LineOut;
+              const lineIn = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].LineIn;
+              const lineType = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].LineType;
+              const lineSize = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].LineSize;
+              const plugSize = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].PlugSize;
+              const dash = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].Dash;
+              const linePlug = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Lines[end].LinePlug;
               const startObj = document.getElementById(key);
               const endObj = document.getElementById(end);
               let startPlug;
@@ -1107,7 +1552,7 @@ export class WfmService {
   }
 
   // Обновить позицию шага
-  setStagePosition(key, config, multiple?) {
+  setStagePosition(key, config, multiple ?) {
     // const offsetX = document.getElementById('boundary').offsetWidth - 220;
     const element = document.getElementById(key);
     const values = element.style.transform.split(/\w+\(|\);?/);
@@ -1119,12 +1564,12 @@ export class WfmService {
     //   config.ProcessConfig.Stages[key].WebData.Position.x = offsetX;
     // } else
     if (multiple) {
-      config.ProcessConfig.Stages[key].WebData.Position = {
-        x: config.ProcessConfig.Stages[key].WebData.Position.x + multiple.x,
-        y: config.ProcessConfig.Stages[key].WebData.Position.y + multiple.y
+      config.ProcessConfig.WebData.Stages[key].Position = {
+        x: config.ProcessConfig.WebData.Stages[key].Position.x + multiple.x,
+        y: config.ProcessConfig.WebData.Stages[key].Position.y + multiple.y
       };
     } else {
-      config.ProcessConfig.Stages[key].WebData.Position = {
+      config.ProcessConfig.WebData.Stages[key].Position = {
         x: Number(transform[0].replace('px', '')),
         y: Number(transform[1].replace('px', ''))
       };
@@ -1139,18 +1584,22 @@ export class WfmService {
         this.lineCreate();
       } else {
         this.lineRemove();
-        this.editStage(this.ProcessConfigure.ProcessConfig.StartupStageName);
+        this.editStage(this.ProcessConfigure.ProcessConfig.Startup);
       }
     });
   }
 
-  resetWfmCommandCache(): void {
+  resetWfmCommandCache()
+    :
+    void {
     this.ws.Command('WFM.ResetCommandCache', {}).then(() => {
       this.app.say('accent', 'WFM Command Cache Cleared');
     }).catch();
   }
 
-  resetWfmCache(): void {
+  resetWfmCache()
+    :
+    void {
     this.ws.Command('WFM.ResetCache', {}).then(() => {
       this.app.say('accent', 'WFM Cache Cleared');
     }).catch();
@@ -1160,7 +1609,13 @@ export class WfmService {
 
   // region WFM Viewer
 
-  GetChildsProcessDetail(Type: string, parentProcessId: number): Promise<ProcessInfo[]> {
+  GetChildsProcessDetail(Type
+                           :
+                           string, parentProcessId
+                           :
+                           number
+  ):
+    Promise<ProcessInfo[]> {
     return new Promise<ProcessInfo[]>((resolve, reject) => {
       const Payload = {
         ParentProcessId: parentProcessId
@@ -1190,7 +1645,11 @@ export class WfmService {
   }
 
 
-  GetViewProcesses(Type: string, StartProcessId?: any, Count?: number, Filtered?: boolean): Promise<{ Processes: ViewProcess[], TotalCount: number }> {
+  GetViewProcesses(Type
+                     :
+                     string, StartProcessId ?: any, Count ?: number, Filtered ?: boolean
+  ):
+    Promise<{ Processes: ViewProcess[], TotalCount: number }> {
     return new Promise<{ Processes: ViewProcess[], TotalCount: number }>((resolve, reject) => {
       const Payload = {
         Count: Count,
@@ -1279,7 +1738,9 @@ export class WfmService {
     });
   }
 
-  GetCompletedProcessFilters(): Promise<FilterInfo[]> {
+  GetCompletedProcessFilters()
+    :
+    Promise<FilterInfo[]> {
     return new Promise<FilterInfo[]>((resolve, reject) => {
       this.ws.Command('WFM.GetCompletedProcessFilters', {}).then(result => {
         resolve(result.FilterInfo);
@@ -1290,7 +1751,13 @@ export class WfmService {
   }
 
   // Получить детальную информаию по мануальному процессу
-  GetProcessDetail(Type: string, ProcessId: number, TimeStamp?: string, StageIndex?: number): Promise<ProcessInfo> {
+  GetProcessDetail(Type
+                     :
+                     string, ProcessId
+                     :
+                     number, TimeStamp ?: string, StageIndex ?: number
+  ):
+    Promise<ProcessInfo> {
     return new Promise<ProcessInfo>((resolve, reject) => {
       const Payload = {
         ProcessId,
@@ -1320,7 +1787,13 @@ export class WfmService {
     });
   }
 
-  RestartProcess(ProcessId: number, StageIndex: number): Promise<string> {
+  RestartProcess(ProcessId
+                   :
+                   number, StageIndex
+                   :
+                   number
+  ):
+    Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMRestartProcess2, {ProcessId, StageIndex}).then(() => {
         resolve('Success');
@@ -1330,7 +1803,15 @@ export class WfmService {
     });
   }
 
-  RestartProcessWithNewData(ProcessId: number, StageIndex: number, Data: object): Promise<string> {
+  RestartProcessWithNewData(ProcessId
+                              :
+                              number, StageIndex
+                              :
+                              number, Data
+                              :
+                              object
+  ):
+    Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMRestartProcessWithNewData, {ProcessId, StageIndex, Data}).then(() => {
         resolve('Success');
@@ -1340,7 +1821,9 @@ export class WfmService {
     });
   }
 
-  elapse(elapsed): string {
+  elapse(elapsed)
+    :
+    string {
     let d, h, m, s;
     s = Math.floor(elapsed / 1000);
     console.log('s', s);
@@ -1359,11 +1842,7 @@ export class WfmService {
   }
 
   // Отправить на ручное управление - только для IDLE
-  ChangeProcessesStatus(Processes: {
-    NewStatus: string;
-    ProcessId: number;
-    CurrentStatus: string;
-  }[]): Promise<any> {
+  ChangeProcessesStatus(Processes: { NewStatus: string; ProcessId: number; CurrentStatus: string; }  []): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.WFMChangeProcessesStatus, {Processes}
       ).then(() => {
@@ -1375,7 +1854,11 @@ export class WfmService {
   }
 
   // Вернуть в последнее рабочее состояние
-  ProcessesMoveFromCompleted(ProcessIds: number[]): Promise<any> {
+  ProcessesMoveFromCompleted(ProcessIds
+                               :
+                               number[]
+  ):
+    Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessesMoveFromCompleted, {ProcessIds}
       ).then(() => {
@@ -1387,7 +1870,11 @@ export class WfmService {
   }
 
   // Отправить в завершенные
-  ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
+  ProcessesMoveToCompleted(ProcessIds
+                             :
+                             number[]
+  ):
+    Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessesMoveToCompleted + '2', {ProcessIds}
       ).then(() => {

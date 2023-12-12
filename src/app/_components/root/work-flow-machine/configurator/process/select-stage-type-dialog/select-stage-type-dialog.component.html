@@ -1,0 +1,24 @@
+<form (ngSubmit)="onSubmit()"
+      [formGroup]="Form"
+      [ngClass]="{'form':true}" class="form">
+  <h2 class="form-title" style="width: 100%; position: sticky; top: 0;">
+    <mat-icon class="icon">auto_graph</mat-icon>
+    Create Stage -  {{data.StageName}}
+  </h2>
+
+  <!--  <mat-menu #types="matMenu" xPosition="before" yPosition="above" formControlName="StageType">-->
+  <button (click)="setValue(type);onSubmit()" *ngFor="let type of wfm.StageTypes"
+          [class]="'stage' + type + 'Color'" mat-menu-item>
+    <mat-icon>brightness_1</mat-icon>
+    {{type}}
+  </button>
+  <!--  </mat-menu>-->
+
+  <div class="form-action" style="position: sticky; bottom: 0; margin: 0; padding: 10px 0">
+    <span class="delimiter"></span>
+    <button class="cancel-button" mat-button mat-dialog-close>Cancel</button>
+    <button class="create" mat-button type="submit"> {{'Create'}}
+      <mat-icon>arrow_forward</mat-icon>
+    </button>
+  </div>
+</form>

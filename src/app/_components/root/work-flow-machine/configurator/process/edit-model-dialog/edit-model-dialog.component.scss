@@ -1,0 +1,51 @@
+
+.code-container {
+  display: grid;
+  align-content: stretch;
+  justify-content: stretch;
+  height: 100%;
+  width: 100%;
+  grid-template-rows: 1fr min-content;
+  margin: 0;
+  padding: 0;
+  background: #1e1e1e;
+}
+
+.container {
+  display: grid;
+  grid-template-columns: minmax(150px, max-content) 1fr;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.menu {
+
+}
+
+.input {
+  background: #1e1e1e;
+  font-size: 24px;
+  text-align: center;
+  margin-bottom: 10px;
+  color: white;
+}
+
+.editor {
+  display: grid;
+  grid-template-rows: min-content 1fr;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+}
+
+::ng-deep.mat-pseudo-checkbox {
+  display: none !important;
+}
+
+::ng-deep.mdc-list-item__end {
+  display: none !important;
+}
+
