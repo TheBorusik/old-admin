@@ -541,6 +541,14 @@
           </div>
         </th>
       </ng-container>
+      <!-- SummaryToolzoFee-->
+      <ng-container matColumnDef="SummaryToolzoFee">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="summary-fee">
+            {{formatAmount(SummaryRow && SummaryRow['ToolzoFee'])}}
+          </div>
+        </th>
+      </ng-container>
       <!-- SummaryGateFee-->
       <ng-container matColumnDef="SummaryGateFee">
         <th mat-header-cell *matHeaderCellDef>

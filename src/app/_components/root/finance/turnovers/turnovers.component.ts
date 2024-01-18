@@ -55,7 +55,7 @@ export class TurnoversComponent implements OnInit, AfterViewInit {
 
   TurnOverColumns = ['CreatedDate', 'Merchant', 'Website', 'Provider', 'Terminal', 'Operation', 'PaymentMethod', 'Currency', 'Status', 'Count', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'ToolzoFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
   SummaryColumns = ['Count', 'Amount', 'TotalFee', 'PayerFee', 'AcquirerFee', 'AgentFee', 'GateFee', 'DeclineFee', 'MerchantFee', 'ProcessingFee', 'ChargebackFee', 'RollingReserveFee'];
-  SummaryHeaderColumns = ['Summary', 'SummaryCount', 'SummaryAmount', 'SummaryTotalFee', 'SummaryPayerFee', 'SummaryAcquirerFee', 'SummaryAgentFee', 'SummaryGateFee', 'SummaryDeclineFee', 'SummaryMerchantFee', 'SummaryProcessingFee', 'SummaryChargebackFee', 'SummaryRollingReserveFee'];
+  SummaryHeaderColumns = ['Summary', 'SummaryCount', 'SummaryAmount', 'SummaryTotalFee', 'SummaryPayerFee', 'SummaryAcquirerFee', 'SummaryAgentFee', 'SummaryToolzoFee', 'SummaryGateFee', 'SummaryDeclineFee', 'SummaryMerchantFee', 'SummaryProcessingFee', 'SummaryChargebackFee', 'SummaryRollingReserveFee'];
   RelatedData: any;
   SummaryRow: any;
 
