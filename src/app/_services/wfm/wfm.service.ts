@@ -19,6 +19,11 @@ import {
   FullCodeEditDialogComponent, FullCodeEditDialogComponentData
 } from "../../_components/root/work-flow-machine/configurator/process/full-code-edit-dialog/full-code-edit-dialog.component";
 import {Subject} from "rxjs";
+import {Catalog} from "../../_components/root/work-flow-machine/configurator/configurator.component";
+import {
+  EditGlobalModelsDialogComponent, EditGlobalModelsDialogComponentData,
+  GlobalModel
+} from "../../_components/root/work-flow-machine/configurator/process/edit-global-models-dialog/edit-global-models-dialog.component";
 
 export interface ProcessVersion {
   ModifyTimeStamp?: any;
@@ -55,40 +60,43 @@ export interface Process {
 }
 
 export interface ProcessAssembly {
+
+  Category: string;
   Name: string;
   TypeName: string;
   Usings: string[],
   Namespace: string,
-  InitObject: CodeModel[],
-  Context: CodeModel[],
-  ProcessResult: CodeModel[],
+  InitObject: CodeModel,
+  Context: CodeModel,
+  ProcessResult: CodeModel,
   Models: CodeModel[],
   Startup: string,
   Stages: StageModel[],
   WebData: WebData
 }
 
-export type CRUDStageModel = BaseStageModel & {
+export type CRUDStageModel = {
   Model: string;
   Action: string
 }
 
-export type CommandStageModel = BaseStageModel & {
+export type CommandStageModel = {
   CommandName: string;
 }
 
-export type SubStageModel = BaseStageModel & {
+export type SubStageModel = {
   ProcessName: string;
   ProcessTypeName: string
 }
-export type EventStageModel = BaseStageModel & {
+export type EventStageModel = {
   EventName: string;
 }
 
-export type TransformStageModel = BaseStageModel;
-export type FinalStageModel = BaseStageModel;
+export type TransformStageModel = {};
+export type FinalStageModel = {};
 
-export type StageModel =
+
+export type StageModelProperties =
   CRUDStageModel
   | CommandStageModel
   | SubStageModel
@@ -96,15 +104,15 @@ export type StageModel =
   | TransformStageModel
   | FinalStageModel
 
-
-export type BaseStageModel = {
+export type StageModel = {
   DisplayName: string
   Name: string
   Type: string
   GetData: string
   GetNextStage: string
   GetErrorNextStage: string
-  Return: string[]
+  Properties: StageModelProperties
+  ReturnStages: string[]
 }
 
 export interface ReturnStage {
@@ -117,12 +125,27 @@ export interface CodeModel {
   Body: string
 }
 
-export interface ProcessModel {
+
+export interface ProcessModel extends Partial<ProcessModelInfo> {
+  Category: string
   Name: string
   TypeName: string
+  Action: string
+
+}
+
+export interface ProcessModelInfo {
+  Source: boolean
+  Draft: boolean
+  Front: boolean
+  Back: boolean
+  Permission: boolean
+
 }
 
 export interface WebData {
+  TypeName: string;
+  Category: string;
   LineType: string;
   LineSize: number;
   ShowLines: boolean;
@@ -221,6 +244,7 @@ export interface StageData {
   ProcessName: string,
   ProcessVersion: string,
   Name: string,
+  DisplayName: string,
   Type: string,
   ContextDiff: object,
   SessionDiff: object,
@@ -443,7 +467,7 @@ export class WfmService {
     });
     dialogRef.afterClosed().subscribe(assembly => {
       if (assembly) {
-        this.upsertProcessAssembly(assembly.Name, assembly).finally(() => {
+        this.upsertProcessAssembly("PROCESS", assembly.Name, assembly).finally(() => {
           this.app.navigate('/home/wfm/configurator', assembly.Name);
           this.lineCreate();
         });
@@ -468,16 +492,16 @@ export class WfmService {
   }
 
 
-  showEditModelDialog(name: string, newProperty: string = null) {
+  showEditModelDialog(name: string, newProperty: string = null, action = null) {
     const dialogRef = this.dialog.open(EditClassDialogComponent, {
       width: '40%',
       panelClass: 'dialog',
       data: {Name: name, NewProperty: newProperty} as EditClassDialogComponentData
     });
     dialogRef.afterClosed().subscribe(result => {
-
+      if (action)
+        action(this.ProcessConfigure.ProcessConfig);
     })
-
   }
 
   // region WFM Configurator
@@ -571,9 +595,9 @@ export class WfmService {
     });
   }
 
-  createProcessAssembly(Code: string, WebData: WebData): Promise<ProcessAssembly> {
+  createProcessAssembly(Code: string, WebData: WebData, Name: string): Promise<ProcessAssembly> {
     return new Promise<ProcessAssembly>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessAssemblyCreate, {Code, WebData})
+      this.ws.Command(Command.WFMProcessAssemblyCreate, {Code, WebData, Name})
         .then(result => {
           this.applyProcessAssembly(result.Model);
           resolve(result.Model);
@@ -582,19 +606,27 @@ export class WfmService {
     });
   }
 
-  createNewProcessAssembly(Name: string): Promise<ProcessAssembly> {
-    return this.upsertProcessAssembly(Name, null, true);
+  createNewProcessAssembly(Category, Name: string): Promise<ProcessAssembly> {
+    return this.upsertProcessAssembly(Category, Name, {}, true);
   }
 
-  upsertProcessAssembly(Name: string, Process: ProcessAssembly, CreateNew: boolean = false): Promise<ProcessAssembly> {
+  upsertProcessAssembly(Category: string, Name: string, Model: any, CreateNew: boolean = false): Promise<ProcessAssembly> {
     return new Promise<ProcessAssembly>((resolve, reject) => {
-      this.ws.Command(Command.WFMProcessAssemblyUpsert, {Name, Process, CreateNew})
+      this.ws.Command(Command.WFMProcessAssemblyUpsert, {Category, Name, Model, CreateNew})
         .then(result => {
-          this.app.say('accent', 'Saved Success');
-          if (this.ProcessConfigure) {
-            this.ProcessConfigure.SyntaxErrors = null;
+          if (result.Errors && result.Errors.length > 0) {
+            var error = result.Errors.map(x => x.Message).join("\n");
+            this.ProcessConfigure.SyntaxErrors = error;
+            reject(error)
+          } else {
+            if (this.ProcessConfigure) {
+              this.ProcessConfigure.SyntaxErrors = null;
+            }
+
+            this.app.say('accent', `${Category} Saved Success`);
+
+            resolve(result);
           }
-          resolve(result);
         })
         .catch(error => {
           if (this.ProcessConfigure) {
@@ -605,9 +637,19 @@ export class WfmService {
     });
   }
 
-  getProcessModels(): Promise<{ Branch: string, Models: ProcessModel[] }> {
-    return new Promise<{ Branch: string, Models: ProcessModel[] }>((resolve, reject) => {
+  getProcessModels(): Promise<{ Branch: string, Models: ProcessModel[], Catalogs: Catalog[] }> {
+    return new Promise<{ Branch: string, Models: ProcessModel[], Catalogs: Catalog[] }>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessAssemblyGetModels, {})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  getProcessTree(): Promise<{ Branch: string, Catalogs: Catalog[], ProcessModels: ProcessModel[], ActionColors: { key: string } }> {
+    return new Promise<{ Branch: string, Catalogs: Catalog[], ProcessModels: ProcessModel[], ActionColors: { key: string } }>((resolve, reject) => {
+      this.ws.Command(Command.SystemWFMProcessGetTree, {})
         .then(result => {
           resolve(result);
         })
@@ -652,6 +694,16 @@ export class WfmService {
       this.ws.Command(Command.WFMProcessAssemblyValidateCode, {Code})
         .then(result => {
           resolve(result.Errors);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  formatProcessAssemblyCode(Code: string): Promise<string> {
+    return new Promise<string>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyFormatCode, {Code})
+        .then(result => {
+          resolve(result.Code);
         })
         .catch(error => reject(error));
     });
@@ -758,14 +810,12 @@ export class WfmService {
   // Сохранить конфигурацию указанной версии процесса в файле экспорта данных (Base64 string)
   saveFileProcessVersion(Process) {
     this.ws.Command(Command.WFMSaveProcessVersion, {
-      Name: Process.Name,
-      Version: Process.Version,
-      ProcessConfig: Process.ProcessConfig
+      Process: Process.ProcessConfig,
     })
       .then(result => {
         const Mime = 'application/octet-stream';
         const a = document.createElement('a');
-        a.href = 'data:' + Mime + ';base64,' + result['B64Data'];
+        a.href = 'data:' + Mime + ';base64,' + result['Base64ProcessData'];
         a.download = Process.Name + ' (' + Process.Version + ').wpd';
         a.click();
       })
@@ -774,33 +824,40 @@ export class WfmService {
 
   // Загрузить версию процесса, из dump данных формируем конфигурацию
   loadProcessVersionFile(event) {
-    // this.app.onFileHandler('browse', event).then(fileList => {
-    //   this.loadProcessVersion(fileList[0]['Body']).then(process => {
-    //     this.lineRemove();
-    //     this.ProcessConfigure['Saved'] = false;
-    //     this.ProcessConfigure.ProcessConfig = process['ProcessConfig'];
-    //     if (!this.ProcessConfigure.ProcessConfig.WebData) {
-    //       this.ProcessConfigure.ProcessConfig.WebData = {
-    //         LineType: 'grid',
-    //         ShowLines: true,
-    //         ShowLineLabels: false,
-    //         StageSize: 'middle',
-    //         LineSize: 4
-    //       };
-    //     }
-    //     this.getStageReturns();
-    //     setTimeout(() => {
-    //       this.lineCreate();
-    //     }, 100);
-    //   });
-    // });
+    this.app.onFileHandler('browse', event).then(fileList => {
+        this.loadProcessVersion(fileList[0]['Body']).then(process => {
+          this.lineRemove();
+          const {
+            Name,
+            TypeName,
+            InitObject: {Name: InitObjectName},
+            Context: {Name: ContextName},
+            ProcessResult: {Name: ProcessResultName}
+          } = this.ProcessConfigure.ProcessConfig as any;
+          process.Name = Name;
+          process.TypeName = TypeName;
+          process.InitObject.Name = InitObjectName;
+          process.Context.Name = ContextName;
+          process.ProcessResult.Name = ProcessResultName;
+
+          this.ProcessConfigure.ProcessConfig = process;
+
+          this.ProcessConfigure['Saved'] = false;
+
+          this.getStageReturns();
+          setTimeout(() => {
+            this.lineCreate();
+          }, 100);
+        });
+      }
+    );
   }
 
-  loadProcessVersion(B64Data): Promise<Process> {
-    return new Promise<Process>((resolve, reject) => {
-      this.ws.Command(Command.WFMLoadProcessVersion, {B64Data})
+  loadProcessVersion(B64Data): Promise<ProcessAssembly> {
+    return new Promise<ProcessAssembly>((resolve, reject) => {
+      this.ws.Command(Command.WFMLoadProcessVersion, {Base64ProcessData: B64Data})
         .then(result => {
-          resolve(result);
+          resolve(result.Process);
         })
         .catch(error => reject(error));
     });
@@ -1070,7 +1127,7 @@ export class WfmService {
     }
 
     if (canAdd) {
-      let newStage: StageModel;
+      let newStage: Partial<StageModel>;
       let newStageWeb: StageWeb
       switch (type) {
         case 'Transform' : {
@@ -1081,8 +1138,9 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
-            GetNextStage: ''
-          } as TransformStageModel;
+            DisplayName: name,
+            GetNextStage: '',
+          };
           break;
         }
         case 'CRUD' : {
@@ -1093,11 +1151,14 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
-            Model: '',
-            Action: '',
+            DisplayName: name,
             GetData: '',
-            GetNextStage: ''
-          } as CRUDStageModel;
+            GetNextStage: '',
+            Properties: {
+              Model: '',
+              Action: '',
+            }
+          };
           break;
         }
         case 'Command' : {
@@ -1108,10 +1169,13 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
+            DisplayName: name,
             GetData: '',
-            CommandName: '',
-            GetNextStage: ''
-          } as CommandStageModel;
+            GetNextStage: '',
+            Properties: {
+              CommandName: '',
+            }
+          };
           break;
         }
         case 'Event' : {
@@ -1122,10 +1186,13 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
-            EventName: '',
+            DisplayName: name,
             GetData: '',
-            GetNextStage: ''
-          } as EventStageModel;
+            GetNextStage: '',
+            Properties: {
+              EventName: '',
+            }
+          };
           break;
         }
         case 'SubStart' : {
@@ -1136,11 +1203,14 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
+            DisplayName: name,
             GetData: '',
             GetNextStage: '',
-            ProcessName: '',
-            ProcessTypeName: ''
-          } as SubStageModel;
+            Properties: {
+              ProcessName: '',
+              ProcessTypeName: ''
+            }
+          };
           break;
         }
         case 'Final' : {
@@ -1151,7 +1221,9 @@ export class WfmService {
           newStage = {
             Type: type,
             Name: name,
-          } as FinalStageModel;
+            DisplayName: name,
+            GetData: '',
+          };
           break;
         }
       }
@@ -1216,6 +1288,12 @@ export class WfmService {
       }
     });
   }
+
+  // Изменить имя шага процесса
+  displayNameStage(newName: string, stageName: string) {
+    this.ProcessConfigure.ProcessConfig.Stages[stageName].DisplayName = newName;
+  }
+
 
   // Изменить имя шага процесса
   renameStage(newName: string, oldName: string) {
@@ -1326,12 +1404,14 @@ export class WfmService {
     const stageNames = Object.keys(this.ProcessConfigure.ProcessConfig.Stages);
 
     let webData: WebData = {
+      TypeName: this.ProcessConfigure.ProcessConfig.WebData.TypeName,
+      Category: this.ProcessConfigure.ProcessConfig.WebData.Category,
       LineType: this.ProcessConfigure.ProcessConfig.WebData.LineType,
       LineSize: this.ProcessConfigure.ProcessConfig.WebData.LineSize,
       ShowLines: this.ProcessConfigure.ProcessConfig.WebData.ShowLines,
       ShowLineLabels: this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels,
       StageSize: this.ProcessConfigure.ProcessConfig.WebData.StageSize,
-      Stages: {}
+      Stages: this.ProcessConfigure.ProcessConfig.WebData.Stages ?? {} as any
     }
 
     Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(item => {
@@ -1352,7 +1432,7 @@ export class WfmService {
         const regexp = RegExp('return\\s*(?<returnStage>[^;]+);', 'gm') as any;
 
         let returnStages = new Array<ReturnStage>();
-        stage.Return = new Array<string>();
+        stage.ReturnStages = new Array<string>();
         if (!!stage.GetNextStage) {
           [...stage.GetNextStage['matchAll'](regexp)]
             .map(({groups: {returnStage}}) => {
@@ -1398,7 +1478,7 @@ export class WfmService {
             }
           })
 
-          stage.Return = returnStages.map(x => x.Name);
+          stage.ReturnStages = returnStages.map(x => x.Name);
         }
 
         webData.Stages[stage.Name] = webStage;
@@ -1414,8 +1494,8 @@ export class WfmService {
     if (this.ProcessConfigure) {
       LeaderLine.positionByWindowResize = true;
       Object.keys(this.ProcessConfigure.ProcessConfig.Stages).forEach(key => {
-        if (this.ProcessConfigure.ProcessConfig.Stages[key].Return) {
-          this.ProcessConfigure.ProcessConfig.Stages[key].Return.forEach(end => {
+        if (this.ProcessConfigure.ProcessConfig.Stages[key].ReturnStages) {
+          this.ProcessConfigure.ProcessConfig.Stages[key].ReturnStages.forEach(end => {
             if (this.ProcessConfigure.ProcessConfig.Stages[end]) {
               const showLabels = this.ProcessConfigure.ProcessConfig.WebData.ShowLineLabels;
               const startColor = this.ProcessConfigure.ProcessConfig.WebData.Stages[key].Color;
@@ -1609,13 +1689,7 @@ export class WfmService {
 
   // region WFM Viewer
 
-  GetChildsProcessDetail(Type
-                           :
-                           string, parentProcessId
-                           :
-                           number
-  ):
-    Promise<ProcessInfo[]> {
+  GetChildsProcessDetail(Type: string, parentProcessId: number): Promise<ProcessInfo[]> {
     return new Promise<ProcessInfo[]>((resolve, reject) => {
       const Payload = {
         ParentProcessId: parentProcessId
@@ -1645,11 +1719,7 @@ export class WfmService {
   }
 
 
-  GetViewProcesses(Type
-                     :
-                     string, StartProcessId ?: any, Count ?: number, Filtered ?: boolean
-  ):
-    Promise<{ Processes: ViewProcess[], TotalCount: number }> {
+  GetViewProcesses(Type: string, StartProcessId ?: any, Count ?: number, Filtered ?: boolean): Promise<{ Processes: ViewProcess[], TotalCount: number }> {
     return new Promise<{ Processes: ViewProcess[], TotalCount: number }>((resolve, reject) => {
       const Payload = {
         Count: Count,
@@ -1750,14 +1820,8 @@ export class WfmService {
     });
   }
 
-  // Получить детальную информаию по мануальному процессу
-  GetProcessDetail(Type
-                     :
-                     string, ProcessId
-                     :
-                     number, TimeStamp ?: string, StageIndex ?: number
-  ):
-    Promise<ProcessInfo> {
+// Получить детальную информаию по мануальному процессу
+  GetProcessDetail(Type: string, ProcessId: number, TimeStamp ?: string, StageIndex ?: number): Promise<ProcessInfo> {
     return new Promise<ProcessInfo>((resolve, reject) => {
       const Payload = {
         ProcessId,
@@ -1787,13 +1851,7 @@ export class WfmService {
     });
   }
 
-  RestartProcess(ProcessId
-                   :
-                   number, StageIndex
-                   :
-                   number
-  ):
-    Promise<string> {
+  RestartProcess(ProcessId: number, StageIndex: number): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMRestartProcess2, {ProcessId, StageIndex}).then(() => {
         resolve('Success');
@@ -1803,15 +1861,7 @@ export class WfmService {
     });
   }
 
-  RestartProcessWithNewData(ProcessId
-                              :
-                              number, StageIndex
-                              :
-                              number, Data
-                              :
-                              object
-  ):
-    Promise<string> {
+  RestartProcessWithNewData(ProcessId: number, StageIndex: number, Data: object): Promise<string> {
     return new Promise<string>((resolve, reject) => {
       this.ws.Command(Command.WFMRestartProcessWithNewData, {ProcessId, StageIndex, Data}).then(() => {
         resolve('Success');
@@ -1854,11 +1904,7 @@ export class WfmService {
   }
 
   // Вернуть в последнее рабочее состояние
-  ProcessesMoveFromCompleted(ProcessIds
-                               :
-                               number[]
-  ):
-    Promise<any> {
+  ProcessesMoveFromCompleted(ProcessIds: number[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessesMoveFromCompleted, {ProcessIds}
       ).then(() => {
@@ -1870,11 +1916,7 @@ export class WfmService {
   }
 
   // Отправить в завершенные
-  ProcessesMoveToCompleted(ProcessIds
-                             :
-                             number[]
-  ):
-    Promise<any> {
+  ProcessesMoveToCompleted(ProcessIds: number[]): Promise<any> {
     return new Promise<any>((resolve, reject) => {
       this.ws.Command(Command.WFMProcessesMoveToCompleted + '2', {ProcessIds}
       ).then(() => {
@@ -1886,4 +1928,98 @@ export class WfmService {
   }
 
   // endregion
+  getGlobalModels() {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyGetGlobalModels, {}
+      ).then((result) => {
+        resolve(result.GlobalModels);
+      }).catch(error => {
+        reject(error);
+      });
+    });
+  }
+
+  addGlobalModel(Category: string, Name: string, Model: GlobalModel, CreateNew: boolean = false) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyUpsert, {Category, Name, Model, CreateNew})
+        .then(result => {
+          if (result.Errors) {
+            reject(result.Errors)
+          } else {
+            this.app.say('accent', 'Saved Success');
+            resolve(result);
+          }
+        })
+        .catch(error => {
+          reject(error)
+        });
+    });
+  }
+
+  openGlobalDialog() {
+    const dialogRef = this.dialog.open(EditGlobalModelsDialogComponent, {
+      data: {} as EditGlobalModelsDialogComponentData
+    });
+    dialogRef.afterClosed().subscribe(assembly => {
+      // if (assembly) {
+      //   this.upsertProcessAssembly(assembly.Name, assembly).finally(() => {
+      //     this.app.navigate('/home/wfm/configurator', assembly.Name);
+      //     this.lineCreate();
+      //   });
+      // }
+    });
+  }
+
+  validateProcessAssemblyGlobalModel(Model: GlobalModel): Promise<DiagnosticModel[]> {
+    return new Promise<DiagnosticModel[]>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyValidateGlobalModel, {Model})
+        .then(result => {
+          resolve(result.Errors);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  getApiRelatedData(MethodName: string) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.SystemWFMGetApiRelatedData, {MethodName})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  upsertApi(payload: { MethodName: string, Description: string, HandlerType: string, CommandDTO: object, ResultDTO: object, SaveCompleted: boolean, SaveManual: boolean, Roles: string[] }) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.SystemWFMApiUpsert, payload)
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  removeProcessAssemblyDraft(TypeName: string) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command(Command.WFMProcessAssemblyRemoveDraft, {TypeName})
+        .then(result => {
+          resolve(result);
+        })
+        .catch(error => reject(error));
+    });
+  }
+
+  developerExecute(processName: string, payload: object) {
+    return new Promise<any>((resolve, reject) => {
+      this.ws.Command("Developer.Execute", {
+        SaveManual: true,
+        InitialData: payload,
+        ProcessName: processName,
+        SaveCompleted: true
+      })
+        .then(result => resolve(result))
+        .catch(error => reject(error))
+    });
+  }
 }

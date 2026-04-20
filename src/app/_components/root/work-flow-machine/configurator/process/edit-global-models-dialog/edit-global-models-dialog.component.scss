@@ -1,0 +1,471 @@
+/* app.component.scss */
+.container {
+  display: flex;
+  height: calc(100vh - 64px);
+  min-width: 75vw;
+  padding: 16px;
+  gap: 16px;
+  background-color: #121212;
+  color: #e0e0e0;
+  font-family: 'Roboto', sans-serif;
+}
+
+.sidebar {
+  width: 320px;
+  flex-shrink: 0;
+  overflow: auto;
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+
+  .mat-card-content {
+    background-color: #1e1e1e;
+    padding: 0;
+  }
+}
+
+.content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: #1e1e1e;
+  border: 1px solid #333;
+  border-radius: 8px;
+}
+
+.section-header {
+  display: grid;
+  grid-template-columns: 1fr repeat(4, max-content);
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #333;
+  background-color: #2d2d2d;
+  border-radius: 8px 8px 0 0;
+
+  h3 {
+    color: #e0e0e0;
+    margin: 0;
+    font-weight: 500;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.subsection {
+  border-bottom: 1px solid #333;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  h4 {
+    margin: 0;
+    color: #bb86fc;
+    font-weight: 500;
+    font-size: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.editor {
+  height: 250px;
+  flex: 1;
+  border: 1px solid #333;
+  border-radius: 6px;
+  overflow: hidden;
+
+  // Стили для Monaco Editor
+  ::ng-deep {
+    .monaco-editor {
+      border-radius: 6px;
+
+      .margin {
+        background-color: #1e1e1e !important;
+        border-right: 1px solid #333;
+      }
+
+      .monaco-editor-background {
+        background-color: #1e1e1e !important;
+      }
+
+      .scroll-decoration {
+        box-shadow: #1e1e1e 0 6px 6px -6px inset !important;
+      }
+
+      .line-numbers {
+        color: #6e7681 !important;
+      }
+
+      .view-line {
+        color: #e0e0e0 !important;
+      }
+    }
+  }
+}
+
+.no-selection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 400px;
+  color: #666;
+  text-align: center;
+  padding: 40px;
+
+  .no-selection-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 20px;
+    color: #bb86fc;
+    opacity: 0.7;
+  }
+
+  h3 {
+    color: #888;
+    margin: 0 0 8px 0;
+    font-size: 20px;
+    font-weight: 500;
+  }
+
+  p {
+    color: #666;
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+/* Стили для списка классов */
+.classes-list {
+  padding: 0;
+
+  .class-item {
+    cursor: pointer;
+    border-radius: 6px;
+    margin: 4px 8px;
+    transition: all 0.2s ease;
+    border: 1px solid transparent;
+
+    &:hover {
+      background-color: #2d2d2d !important;
+      border-color: #333;
+      transform: translateY(-1px);
+    }
+
+    &.selected {
+      background-color: #3700b3 !important;
+      border-color: #bb86fc;
+      box-shadow: 0 2px 8px rgba(187, 134, 252, 0.3);
+
+      .mat-line {
+        color: #ffffff !important;
+        font-weight: 500;
+      }
+
+      .class-icon {
+        color: #ffffff !important;
+      }
+    }
+
+    .mat-list-item-content {
+      padding: 8px 12px !important;
+    }
+
+    .class-icon {
+      color: #bb86fc;
+      margin-right: 12px;
+    }
+
+    .class-name {
+      color: #e0e0e0;
+      font-size: 14px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+    }
+  }
+}
+
+/* Стили для аккордеона категорий */
+.categories-accordion {
+  background: transparent;
+
+  .category-panel {
+    box-shadow: none !important;
+    border: none;
+    border-bottom: 1px solid #333;
+    margin-bottom: 0;
+    background-color: #1e1e1e;
+    border-radius: 0;
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    &.mat-expanded {
+      background-color: #252525;
+
+      .category-header {
+        background-color: #252525 !important;
+      }
+    }
+  }
+
+  .category-header {
+    padding: 0 16px;
+    height: 48px !important;
+    background-color: #1e1e1e !important;
+
+    &:hover {
+      background-color: #252525 !important;
+    }
+
+    &.mat-expanded {
+      background-color: #252525 !important;
+      border-bottom: 1px solid #333;
+    }
+
+    .category-title {
+      font-weight: 500;
+      color: #bb86fc;
+      display: flex;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .category-icon {
+      color: #bb86fc;
+      margin-right: 8px;
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    .mat-expansion-indicator::after {
+      color: #bb86fc;
+    }
+  }
+}
+
+/* Стили для кнопок */
+.add-button {
+  color: #bb86fc;
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: rgba(187, 134, 252, 0.1) !important;
+    transform: scale(1.1);
+  }
+
+  &:active {
+    background-color: rgba(187, 134, 252, 0.2) !important;
+    transform: scale(0.95);
+  }
+}
+
+/* Стили для выбранного класса */
+.selected-class-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+
+  .title-icon {
+    color: #bb86fc;
+  }
+
+  .category-badge {
+    background-color: #3700b3;
+    color: #ffffff;
+    padding: 4px 12px;
+    border-radius: 16px;
+    font-size: 12px;
+    margin-left: 12px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+}
+
+/* Стили для тулбара */
+.toolbar-title {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  font-size: 18px;
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.theme-toggle {
+  color: #e0e0e0;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #bb86fc;
+    background-color: rgba(187, 134, 252, 0.1);
+  }
+}
+
+/* Стили для скроллбара */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1e1e1e;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 4px;
+
+  &:hover {
+    background: #555;
+  }
+}
+
+::-webkit-scrollbar-corner {
+  background: #1e1e1e;
+}
+
+/* Анимации */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.sidebar {
+  animation: slideIn 0.3s ease-out;
+}
+
+.content {
+  animation: fadeIn 0.3s ease-out;
+}
+
+/* Адаптивность */
+@media (max-width: 1024px) {
+  .container {
+    flex-direction: column;
+    height: auto;
+    min-height: calc(100vh - 64px);
+  }
+
+  .sidebar {
+    width: 100%;
+    height: 300px;
+  }
+
+  .content {
+    min-height: 500px;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 8px;
+    gap: 12px;
+  }
+
+  .section-header {
+    padding: 12px 16px;
+
+    h3 {
+      font-size: 16px;
+    }
+  }
+
+  .subsection {
+    padding: 16px;
+  }
+
+  .editor {
+    height: 200px;
+  }
+}
+
+/* Улучшенные тени и глубины */
+.mat-elevation-z2 {
+  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.4),
+  0 4px 5px 0 rgba(0, 0, 0, 0.3),
+  0 1px 10px 0 rgba(0, 0, 0, 0.2) !important;
+}
+
+.mat-elevation-z4 {
+  box-shadow: 0 4px 8px -2px rgba(0, 0, 0, 0.5),
+  0 8px 10px 1px rgba(0, 0, 0, 0.4),
+  0 3px 14px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+/* Специфические стили для редакторов */
+.usings-editor {
+  ::ng-deep .monaco-editor {
+    .view-lines {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace !important;
+    }
+  }
+}
+
+.body-editor {
+  ::ng-deep .monaco-editor {
+    .view-lines {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace !important;
+    }
+  }
+}
+
+/* Состояния загрузки */
+.loading {
+  opacity: 0.6;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+    animation: loading 1.5s infinite;
+  }
+}
+
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}

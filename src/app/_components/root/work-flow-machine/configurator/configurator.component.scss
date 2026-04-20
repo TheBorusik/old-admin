@@ -27,3 +27,390 @@ tr.detail-row {
   //background: #1e1e1e;
 }
 
+
+.catalog-tree-container {
+  padding: 20px;
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  color: #e0e0e0;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  border-radius: 16px;
+}
+
+// Заголовок
+.header-section {
+  background: rgba(255, 255, 255, 0.05);
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+
+  .title {
+    margin: 0 0 8px 0;
+    font-size: 24px;
+    font-weight: 600;
+    color: #ffffff;
+  }
+
+  .subtitle {
+    color: #9e9e9e;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+}
+
+.stats-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+// Основное дерево
+.catalog-tree {
+  background: transparent;
+  font-family: inherit;
+}
+
+.tree-node {
+  min-height: 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border-bottom: 1px solid #37474f;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.node-row {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+}
+
+// Кнопка toggle
+.toggle-button {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  .toggle-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: #9e9e9e;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 50%;
+  }
+}
+
+// Основной контент узла
+.node-content {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  padding: 12px 16px 12px 8px;
+  gap: 12px;
+}
+
+// Иконка каталога
+.folder-icon {
+  color: #ffb74d;
+  font-size: 22px;
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+
+  &.expanded {
+    color: #ff9800;
+  }
+}
+
+// Название узла
+.node-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: #e0e0e0;
+  flex: 1;
+}
+
+// Статистика каталога
+.node-stats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8em;
+  color: #9e9e9e;
+
+  .catalog-count, .content-count {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 4px 8px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+
+  .separator {
+    color: #616161;
+  }
+}
+
+.table-process {
+  width: 100%;
+  background: transparent;
+
+  // Строки данных
+  .content-data-row {
+    border-bottom: 1px solid #2d3748;
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    &:last-child {
+      border-bottom: none;
+    }
+
+    td {
+      border-bottom: none;
+      padding: 10px 16px;
+      vertical-align: middle;
+    }
+  }
+}
+
+// Колонка badges
+.content-badges {
+  width: 100px !important;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  min-width: 100% !important;
+  justify-content: flex-end;
+  position: relative;
+}
+
+// Колонка edit
+.content-edit {
+  align-items: center;
+  justify-content: flex-end;
+  width: 50px !important;
+
+  .edit-button {
+    margin: 0;
+    white-space: nowrap;
+
+    .edit-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      margin-right: 4px;
+    }
+  }
+}
+
+// Бейджи - ОБЩИЕ СТИЛИ (сохраняем)
+.badge {
+  padding: 3px 6px;
+  border-radius: 50px !important;
+  font-size: 0.65em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  min-width: 70px;
+  max-width: 70px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 22px; // Фиксированная высота для всех
+
+  // Остальные бейджи БЕЗ ИЗМЕНЕНИЙ
+  &.front {
+    background: linear-gradient(135deg, #2e7d32, #4caf50);
+    color: #e8f5e9;
+  }
+
+  &.back {
+    background: linear-gradient(135deg, #7d582e, #af7e4c);
+    color: #e8f5e9;
+  }
+
+  &.permission {
+    background: linear-gradient(135deg, #7d3a2e, #af5e4c);
+    color: #e8f5e9;
+  }
+
+  &.source {
+    background: linear-gradient(135deg, #2e527d, #4c60af);
+    color: #e8f5e9;
+  }
+
+  // DRAFT с видимым крестиком
+  &.draft {
+    background: linear-gradient(135deg, #ef6c00, #ff9800);
+    color: #fff3e0;
+    cursor: pointer;
+
+    .close-icon {
+      display: none;
+      font-size: 14px;
+      width: 14px;
+      opacity: 0.8;
+      transition: opacity 0.2s ease;
+
+      position: absolute;
+      right: 10px;
+      height: 6px;
+      color: red;
+
+      // Для Material Icons
+
+      align-items: center;
+      justify-content: center;
+    }
+
+    &:hover .close-icon {
+      display: flex;
+      opacity: 1;
+    }
+  }
+}
+
+//
+//// Бейджи
+//.badge {
+//  padding: 3px 6px;
+//  border-radius: 50px !important;
+//  font-size: 0.65em;
+//  font-weight: 600;
+//  text-transform: uppercase;
+//  letter-spacing: 0.3px;
+//  white-space: nowrap;
+//  min-width: 70px;
+//  max-width: 70px;
+//
+//  &.front {
+//    background: linear-gradient(135deg, #2e7d32, #4caf50);
+//    color: #e8f5e9;
+//  }
+//
+//  &.back {
+//    background: linear-gradient(135deg, #7d582e, #af7e4c);
+//    color: #e8f5e9;
+//  }
+//
+//  &.permission {
+//    background: linear-gradient(135deg, #7d3a2e, #af5e4c);
+//    color: #e8f5e9;
+//  }
+//
+//  &.source {
+//    background: linear-gradient(135deg, #2e527d, #4c60af);
+//    color: #e8f5e9;
+//  }
+//
+//  &.draft {
+//    background: linear-gradient(135deg, #ef6c00, #ff9800);
+//    color: #fff3e0;
+//  }
+//}
+
+// Action badge
+.action {
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 0.7em;
+  font-weight: 600;
+  color: white;
+  //text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  text-align: center;
+  display: inline-block;
+  min-width: 60px;
+  width: max-content;
+}
+
+// Name text
+.name-text {
+  font-weight: 500;
+  color: #bbdefb;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Type text
+.type-text {
+  font-size: 0.75em;
+  color: #9e9e9e;
+  font-family: 'Consolas', 'Monaco', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Адаптивность для таблицы
+@media (max-width: 768px) {
+  .table-process {
+    .content-data-row td {
+      padding: 8px 12px;
+      font-size: 0.7em;
+    }
+  }
+
+  .action {
+    min-width: 50px;
+    font-size: 0.65em;
+    padding: 3px 6px;
+    width: max-content;
+  }
+
+  .edit-button {
+    font-size: 0.7em;
+    padding: 4px 8px;
+
+    .edit-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+      margin-right: 2px;
+    }
+  }
+
+  .badge {
+    font-size: 0.6em;
+    padding: 2px 4px;
+  }
+}
+
+// Front/Back/… toggles and Include Tests on one horizontal line
+.configurator-filters-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 4px;
+}
+
+.tree-include-tests {
+  line-height: 1;
+  margin: 0;
+}

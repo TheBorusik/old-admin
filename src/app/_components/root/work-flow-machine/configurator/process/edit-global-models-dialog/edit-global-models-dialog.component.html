@@ -1,0 +1,79 @@
+<!-- app.component.html -->
+<!--<mat-toolbar color="primary" class="mat-elevation-z4">-->
+<!--  <span class="toolbar-title">System Management</span>-->
+<!--  <span class="spacer"></span>-->
+<!--  <button mat-icon-button class="theme-toggle" matTooltip="Toggle theme">-->
+<!--    <mat-icon>dark_mode</mat-icon>-->
+<!--  </button>-->
+<!--</mat-toolbar>-->
+
+<div class="container">
+  <!-- Левая панель -->
+  <mat-card class="sidebar mat-elevation-z2">
+    <div class="section-header">
+      <h3>Global Models</h3>
+      <button mat-icon-button
+              (click)="openAddClassDialog()"
+              matTooltip="Add new class"
+              class="add-button">
+        <mat-icon>add</mat-icon>
+      </button>
+    </div>
+
+    <mat-accordion multi class="categories-accordion">
+      <mat-expansion-panel *ngFor="let category of categories" [expanded]="true" class="category-panel">
+        <mat-expansion-panel-header class="category-header">
+          <mat-panel-title class="category-title">
+            <mat-icon class="category-icon">folder</mat-icon>
+            {{ category.Category }}
+          </mat-panel-title>
+        </mat-expansion-panel-header>
+
+        <mat-nav-list class="classes-list">
+          <mat-list-item
+            *ngFor="let model of category.Models"
+            (click)="selectModel(model)"
+            [class.selected]="selectedModel?.TypeName === model.TypeName"
+            class="class-item">
+            <span matLine class="class-name">{{ model.TypeName }}</span>
+          </mat-list-item>
+        </mat-nav-list>
+      </mat-expansion-panel>
+    </mat-accordion>
+  </mat-card>
+
+  <!-- Правая панель -->
+  <mat-card class="content mat-elevation-z2" *ngIf="selectedModel">
+    <div class="section-header">
+      <h3 class="selected-class-title">
+        <mat-icon class="title-icon">class</mat-icon>
+        {{ selectedModel.TypeName }}
+        <span class="category-badge">{{ selectedModel.Category }}</span>
+      </h3>
+      <button (click)="validateCode()" mat-button style="color: cornflowerblue">Validate</button>
+      <button (click)="formatCode()" mat-button style="color: #ffc107">Format</button>
+      <button (click)="saveModel()" color="warn" mat-button style="color: red">Save</button>
+      <button (click)="commitModel()" color="warn" mat-button style="color: #1bb61b">Commit</button>
+    </div>
+    <!-- CODE Section -->
+    <div class="subsection">
+      <div class="code-mirror" style="height: 100%; width: 100%">
+        <ngx-monaco-editor
+          [options]="monacoOption"
+          (init)="editorInit($event)"
+          [ngModelOptions]="{standalone: true}"
+          [(ngModel)]="selectedModel.Code"
+          style="height: 100%; width: 100%">
+        </ngx-monaco-editor>
+      </div>
+    </div>
+  </mat-card>
+
+  <mat-card class="content mat-elevation-z2" *ngIf="!selectedModel">
+    <div class="no-selection">
+      <mat-icon class="no-selection-icon">code_off</mat-icon>
+      <h3>Select a class to view details</h3>
+      <p>Choose a class from the left panel to start editing</p>
+    </div>
+  </mat-card>
+</div>

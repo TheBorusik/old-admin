@@ -1,0 +1,1235 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+.api-configuration-container {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  min-height: 90vh;
+  min-width: 70vw;
+  background: #0a0a0a;
+  color: #e0e0e0;
+  padding: 0;
+  margin: 0;
+
+  &.dark-theme {
+    background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+
+    .main-container {
+      background: rgba(30, 30, 30, 0.95);
+      backdrop-filter: blur(10px);
+      border: 1px solid #333;
+      box-shadow:
+        0 8px 32px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+.main-container {
+  min-height: 90vh;
+  margin: 0 auto;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+// Header Section
+.header-section {
+  .header-box {
+    background: linear-gradient(135deg, #1e1e1e 0%, #2a2a2a 100%);
+    padding: 24px 32px;
+    border-bottom: 1px solid #333;
+
+    .main-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 600;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      .icon-settings {
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        background: #4dabf7;
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z'/%3E%3C/svg%3E") center/contain no-repeat;
+      }
+    }
+  }
+}
+
+// Configuration Panel
+.configuration-panel {
+  min-height: 90vh;
+  height: 100%;
+  padding: 32px;
+}
+
+.config-form {
+  min-height: 90vh;
+  height: 100%;
+  display: grid;
+  grid-template-rows: max-content max-content 1fr max-content;
+  gap: 32px;
+}
+
+// Config Rows
+.config-row {
+  display: grid;
+  gap: 24px;
+
+  &.top-row {
+    grid-template-columns: repeat(5, 1fr) ;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &.roles-row {
+    .full-width {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &.editors-row {
+    grid-template-columns: repeat(2, 1fr);
+
+    @media (max-width: 992px) {
+      grid-template-columns: 1fr;
+    }
+  }
+}
+
+// Config Cell
+.config-cell {
+  .field-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #a0a0a0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .field-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+  }
+}
+
+// Input Fields
+.field-input {
+  .input-wrapper {
+    position: relative;
+
+    .method-name-input {
+      width: 100%;
+      padding: 12px 16px;
+      background: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #ffffff;
+      transition: all 0.3s ease;
+
+      &:focus {
+        outline: none;
+        border-color: #4dabf7;
+        box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.1);
+      }
+
+      &::placeholder {
+        color: #666;
+      }
+
+      &.invalid {
+        border-color: #ff6b6b;
+      }
+    }
+
+    .input-border {
+      position: absolute;
+      bottom: -2px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: #4dabf7;
+      transform: scaleX(0);
+      transition: transform 0.3s ease;
+    }
+
+    .method-name-input:focus + .input-border {
+      transform: scaleX(1);
+    }
+  }
+}
+
+// Select Fields
+.select-wrapper {
+  position: relative;
+
+  .handler-type-select {
+    width: 100%;
+    padding: 12px 40px 12px 16px;
+    background: #1a1a1a;
+    border: 2px solid #333;
+    border-radius: 8px;
+    font-size: 14px;
+    color: #ffffff;
+    appearance: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:focus {
+      outline: none;
+      border-color: #4dabf7;
+      box-shadow: 0 0 0 3px rgba(77, 171, 247, 0.1);
+    }
+
+    option {
+      background: #2a2a2a;
+      color: #ffffff;
+    }
+  }
+
+  .select-arrow {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #666;
+    pointer-events: none;
+    transition: transform 0.3s ease;
+  }
+
+  .handler-type-select:focus + .select-arrow {
+    color: #4dabf7;
+  }
+}
+
+// Checkboxes
+.checkbox-wrapper {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  user-select: none;
+
+  .checkbox-input {
+    display: none;
+
+    &:checked + .checkbox-custom {
+      background: #4dabf7;
+      border-color: #4dabf7;
+
+      .check-icon {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+  }
+
+  .checkbox-custom {
+    width: 20px;
+    height: 20px;
+    border: 2px solid #444;
+    border-radius: 6px;
+    background: #1a1a1a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s ease;
+    position: relative;
+
+    .check-icon {
+      width: 12px;
+      height: 10px;
+      stroke: #ffffff;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.8);
+      transition: all 0.3s ease;
+    }
+  }
+
+  .checkbox-label {
+    margin-left: 12px;
+    font-size: 14px;
+    color: #a0a0a0;
+  }
+
+  &:hover .checkbox-custom {
+    border-color: #666;
+  }
+}
+
+// Roles Section
+.roles-field {
+  .roles-container {
+    .selected-roles-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      min-height: 56px;
+      padding: 16px;
+      background: #1a1a1a;
+      border: 2px solid #333;
+      border-radius: 8px;
+      transition: border-color 0.3s ease;
+
+      &:hover {
+        border-color: #444;
+      }
+    }
+
+    .badges-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+
+      .no-roles-placeholder {
+        color: #666;
+        font-size: 14px;
+        font-style: italic;
+      }
+    }
+  }
+}
+
+// Role Badges
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #2a2a2a 0%, #333 100%);
+  border: 1px solid #444;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  transition: all 0.3s ease;
+  cursor: default;
+
+  &:hover {
+    background: linear-gradient(135deg, #333 0%, #3a3a3a 100%);
+    border-color: #4dabf7;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+
+  .badge-text {
+    color: #e0e0e0;
+  }
+
+  .badge-remove {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+    }
+  }
+}
+
+// Roles Dropdown
+.roles-dropdown-wrapper {
+  position: relative;
+
+  .dropdown-trigger {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 6px;
+    color: #a0a0a0;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+
+    &:hover {
+      background: #333;
+      border-color: #666;
+    }
+
+    &.active {
+      background: #333;
+      border-color: #4dabf7;
+      color: #ffffff;
+
+      .dropdown-icon svg {
+        transform: rotate(180deg);
+      }
+    }
+
+    .dropdown-text {
+      white-space: nowrap;
+    }
+
+    .dropdown-icon {
+      display: flex;
+      align-items: center;
+
+      svg {
+        transition: transform 0.3s ease;
+        fill: currentColor;
+      }
+    }
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 280px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    animation: slideDown 0.2s ease;
+
+    .dropdown-content {
+      max-height: 300px;
+      overflow-y: auto;
+
+      &::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      &::-webkit-scrollbar-track {
+        background: #1a1a1a;
+        border-radius: 4px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: #444;
+        border-radius: 4px;
+
+        &:hover {
+          background: #555;
+        }
+      }
+    }
+  }
+}
+
+// Role Options
+.role-option {
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  border-bottom: 1px solid #333;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  &.selected {
+    background: rgba(77, 171, 247, 0.1);
+
+    .role-name {
+      color: #4dabf7;
+    }
+
+    .role-checkmark {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  .role-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: #e0e0e0;
+    margin-bottom: 4px;
+  }
+
+  .role-description {
+    font-size: 12px;
+    color: #888;
+  }
+
+  .role-checkmark {
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    transform: translateY(-50%) scale(0.8);
+    color: #4dabf7;
+    font-size: 14px;
+    font-weight: bold;
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+}
+
+// Editor Cells
+.editor-cell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+
+  .editor-wrapper {
+    flex: 1;
+    border: 2px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #1a1a1a;
+    transition: border-color 0.3s ease;
+
+    &:hover {
+      border-color: #444;
+    }
+
+    .json-editor {
+      height: 300px;
+      width: 100%;
+    }
+  }
+}
+
+// Action Buttons
+.action-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid #444;
+  border-radius: 6px;
+  color: #a0a0a0;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.15);
+    border-color: #666;
+    color: #ffffff;
+  }
+
+  svg {
+    fill: currentColor;
+  }
+}
+
+// JSON Status
+.json-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+
+  &.valid {
+    background: rgba(76, 175, 80, 0.1);
+    color: #4caf50;
+    border: 1px solid rgba(76, 175, 80, 0.3);
+  }
+
+  &.invalid {
+    background: rgba(244, 67, 54, 0.1);
+    color: #f44336;
+    border: 1px solid rgba(244, 67, 54, 0.3);
+  }
+
+  .status-icon {
+    font-weight: bold;
+  }
+
+  .status-text {
+    white-space: nowrap;
+  }
+}
+
+// Action Row
+.action-row {
+  margin-top: 16px;
+
+  .action-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+// UPSERT Button
+.upsert-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 32px;
+  background: linear-gradient(135deg, #4dabf7 0%, #1976d2 100%);
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 16px rgba(77, 171, 247, 0.3);
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(77, 171, 247, 0.4);
+    background: linear-gradient(135deg, #5cb3ff 0%, #1e88e5 100%);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(77, 171, 247, 0.3);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    background: #666;
+  }
+
+  .button-text {
+    letter-spacing: 0.5px;
+  }
+
+  .button-icon {
+    fill: white;
+  }
+}
+
+// Reset Button
+.reset-button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid #444;
+  border-radius: 8px;
+  color: #a0a0a0;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.1);
+    border-color: #666;
+    color: #ffffff;
+  }
+
+  svg {
+    fill: currentColor;
+  }
+}
+
+// Field Error Messages
+.field-error {
+  margin-top: 6px;
+  font-size: 12px;
+  color: #f44336;
+  min-height: 16px;
+}
+
+// Animations
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Responsive Design
+@media (max-width: 1200px) {
+  .configuration-panel {
+    padding: 24px;
+  }
+
+  .config-row.top-row {
+    gap: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header-section .header-box {
+    padding: 20px 24px;
+  }
+
+  .configuration-panel {
+    padding: 20px;
+  }
+
+  .config-row.editors-row .editor-wrapper .json-editor {
+    height: 250px;
+  }
+
+  .action-container {
+    flex-direction: column;
+    width: 100%;
+
+    .upsert-button,
+    .reset-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+// Monaco Editor Dark Theme Overrides
+::ng-deep {
+  .monaco-editor {
+    .margin {
+      background-color: #1a1a1a !important;
+    }
+
+    .monaco-editor-background {
+      background-color: #1a1a1a !important;
+    }
+
+    .scroll-decoration {
+      box-shadow: none !important;
+    }
+  }
+
+  .monaco-editor .view-overlays .current-line {
+    border: none !important;
+    background-color: rgba(255, 255, 255, 0.05) !important;
+  }
+
+  .monaco-editor .cursors-layer .cursor {
+    background-color: #4dabf7 !important;
+  }
+}
+
+.roles-dropdown-wrapper {
+  position: relative;
+
+  .dropdown-trigger {
+    // ... существующие стили ...
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 250px;
+    background: #2a2a2a;
+    border: 1px solid #444;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+
+    .dropdown-content {
+      max-height: 250px;
+      overflow-y: auto;
+      padding: 8px 0;
+
+      .role-option {
+        padding: 10px 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        &:hover {
+          background: rgba(77, 171, 247, 0.1);
+        }
+
+        &.selected {
+          background: rgba(77, 171, 247, 0.15);
+
+          .role-name {
+            color: #4dabf7;
+            font-weight: 500;
+          }
+
+          .role-checkmark {
+            color: #4dabf7;
+            font-weight: bold;
+          }
+        }
+
+        .role-name {
+          flex: 1;
+          color: #e0e0e0;
+          font-size: 14px;
+        }
+
+        .role-description {
+          color: #888;
+          font-size: 12px;
+          margin-left: 8px;
+          flex: 2;
+          text-align: right;
+        }
+
+        .role-checkmark {
+          margin-left: 12px;
+          font-size: 14px;
+        }
+      }
+    }
+  }
+}
+
+.roles-field {
+  .roles-container {
+    .selected-roles-badges {
+      .badges-wrapper {
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+
+        .badges-container {
+          flex: 1;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 8px;
+          min-height: 44px;
+          padding: 8px;
+          background: #1a1a1a;
+          border: 1px solid #333;
+          border-radius: 6px;
+
+          .no-roles-placeholder {
+            color: #666;
+            font-size: 14px;
+            font-style: italic;
+            align-self: center;
+            padding: 4px 8px;
+          }
+        }
+
+        .dropdown-container {
+          position: relative;
+          flex-shrink: 0;
+
+          .dropdown-trigger {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: #e0e0e0;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+
+            &:hover {
+              background: #333;
+              border-color: #4dabf7;
+            }
+
+            &.active {
+              background: #333;
+              border-color: #4dabf7;
+              color: #4dabf7;
+            }
+
+            .dropdown-icon {
+              display: flex;
+              align-items: center;
+
+              svg {
+                transition: transform 0.2s ease;
+              }
+            }
+          }
+
+          .dropdown-menu {
+            position: absolute;
+            top: calc(100% + 4px);
+            right: 0;
+            min-width: 280px;
+            background: #2a2a2a;
+            border: 1px solid #444;
+            border-radius: 8px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+
+            .dropdown-header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              padding: 12px 16px;
+              border-bottom: 1px solid #333;
+
+              span {
+                color: #e0e0e0;
+                font-size: 14px;
+                font-weight: 600;
+              }
+
+              .close-dropdown {
+                background: none;
+                border: none;
+                color: #888;
+                font-size: 20px;
+                cursor: pointer;
+                padding: 0;
+                width: 24px;
+                height: 24px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 4px;
+
+                &:hover {
+                  color: #e0e0e0;
+                  background: rgba(255, 255, 255, 0.1);
+                }
+              }
+            }
+
+            .dropdown-content {
+              max-height: 300px;
+              overflow-y: auto;
+              padding: 8px 0;
+
+              .role-option {
+                padding: 0;
+
+                .role-option-content {
+                  display: flex;
+                  align-items: center;
+                  padding: 10px 16px;
+                  cursor: pointer;
+                  transition: background-color 0.2s ease;
+
+                  &:hover {
+                    background: rgba(255, 255, 255, 0.05);
+                  }
+                }
+
+                &.selected {
+                  .role-option-content {
+                    background: rgba(77, 171, 247, 0.1);
+
+                    .role-name {
+                      color: #4dabf7;
+                    }
+
+                    .checkbox-icon {
+                      background: #4dabf7;
+                      color: white;
+                    }
+                  }
+                }
+
+                .role-checkbox {
+                  width: 18px;
+                  height: 18px;
+                  border: 2px solid #555;
+                  border-radius: 4px;
+                  margin-right: 12px;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                  flex-shrink: 0;
+
+                  .checkbox-icon {
+                    font-size: 12px;
+                    font-weight: bold;
+                  }
+                }
+
+                .role-info {
+                  flex: 1;
+                  display: flex;
+                  flex-direction: column;
+
+                  .role-name {
+                    color: #e0e0e0;
+                    font-size: 14px;
+                    font-weight: 500;
+                    margin-bottom: 2px;
+                  }
+
+                  .role-description {
+                    color: #888;
+                    font-size: 12px;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      .field-error {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #f44336;
+        min-height: 16px;
+      }
+    }
+  }
+}
+
+// Role Badges
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: linear-gradient(135deg, #2a2a2a 0%, #333 100%);
+  border: 1px solid #444;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #ffffff;
+  transition: all 0.3s ease;
+
+  .badge-text {
+    color: #e0e0e0;
+  }
+
+  .badge-remove {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: all 0.2s ease;
+
+    &:hover {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, 0.1);
+    }
+  }
+}
+
+// Анимация появления dropdown
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// Custom scrollbar для dropdown
+.dropdown-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.dropdown-content::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 3px;
+}
+
+.dropdown-content::-webkit-scrollbar-thumb {
+  background: #444;
+  border-radius: 3px;
+
+  &:hover {
+    background: #555;
+  }
+}
+
+.roles-field {
+  .roles-container {
+    .selected-roles-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px;
+      background: #1a1a1a;
+      border: 1px solid #333;
+      border-radius: 8px;
+
+      .badges-container {
+        flex: 1;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+
+        .role-badge {
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          padding: 6px 12px;
+          background: #2a2a2a;
+          border: 1px solid #444;
+          border-radius: 16px;
+          font-size: 13px;
+          color: #e0e0e0;
+
+          .badge-remove {
+            background: none;
+            border: none;
+            color: #888;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0;
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            &:hover {
+              color: #ff6b6b;
+            }
+          }
+        }
+
+        .no-roles-placeholder {
+          color: #666;
+          font-style: italic;
+          padding: 6px 0;
+        }
+      }
+
+      // ПРОСТОЙ DROPDOWN СТИЛИ
+      .simple-dropdown {
+        position: relative;
+        flex-shrink: 0;
+
+        .dropdown-btn {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 16px;
+          background: #2a2a2a;
+          border: 1px solid #444;
+          border-radius: 6px;
+          color: #e0e0e0;
+          font-size: 14px;
+          cursor: pointer;
+          transition: all 0.2s;
+
+          &:hover {
+            background: #333;
+            border-color: #4dabf7;
+          }
+
+          .dropdown-arrow {
+            font-size: 10px;
+            margin-left: 4px;
+          }
+        }
+
+        .dropdown-list {
+          position: absolute;
+          top: 100%;
+          right: 0;
+          width: 300px;
+          max-height: 300px;
+          overflow-y: auto;
+          background: #2a2a2a;
+          border: 1px solid #444;
+          border-radius: 8px;
+          box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          margin-top: 4px;
+
+          .dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            cursor: pointer;
+            border-bottom: 1px solid #333;
+
+            &:last-child {
+              border-bottom: none;
+            }
+
+            &:hover {
+              background: rgba(255, 255, 255, 0.05);
+            }
+
+            .role-checkbox {
+              width: 16px;
+              height: 16px;
+              cursor: pointer;
+              accent-color: #4dabf7;
+            }
+
+            .role-name {
+              flex: 1;
+              color: #e0e0e0;
+              font-size: 14px;
+            }
+
+            .role-desc {
+              color: #888;
+              font-size: 12px;
+              max-width: 150px;
+              overflow: hidden;
+              text-overflow: ellipsis;
+              white-space: nowrap;
+            }
+          }
+        }
+      }
+    }
+
+    .field-error {
+      margin-top: 8px;
+      color: #f44336;
+      font-size: 12px;
+    }
+  }
+}

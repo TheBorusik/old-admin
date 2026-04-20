@@ -41,7 +41,7 @@
       <mat-icon matPrefix>search</mat-icon>
       <input autocapitalize="off"
              autocomplete="search"
-             [disabled]="this.dataSource.data.length==0"
+             [disabled]="this.dataSource2.data.length==0"
              #search
              id="search"
              (keyup)="filterProcesses($event.target.value)"
@@ -51,7 +51,7 @@
 
 
   <div class="expand-action-buttons">
-    <button (click)="getProcesses(); selection.clear()" [disabled]="message === 'Getting Processes...'"
+    <button (click)="getProcessesTree(); selection.clear()" [disabled]="message === 'Getting Processes...'"
             mat-button
             matTooltip="Get Processes"
             matTooltipClass="full-content-tooltip primary-tooltip">
@@ -77,6 +77,34 @@
             matTooltipClass="full-content-tooltip primary-tooltip">
       <mat-icon>commit</mat-icon>
     </button>
+    <button (click)="treeControl.expandAll()"
+            mat-button
+            matTooltip="Expand All"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>expand_more</mat-icon>
+    </button>
+    <button (click)="treeControl.collapseAll()"
+            mat-button
+            matTooltip="Collapse All"
+            matTooltipClass="full-content-tooltip primary-tooltip">
+      <mat-icon>expand_less</mat-icon>
+    </button>
+    <div class="configurator-filters-row">
+      <form [formGroup]="infoGroup" class="form"
+            style="display: flex; flex-wrap: wrap; align-items: center; column-gap: 10px">
+        <mat-button-toggle-group formControlName="Model" multiple>
+          <mat-button-toggle value="Front">Front</mat-button-toggle>
+          <mat-button-toggle value="Back">Back</mat-button-toggle>
+          <mat-button-toggle value="Permission">Permission</mat-button-toggle>
+          <mat-button-toggle value="Source">Source</mat-button-toggle>
+          <mat-button-toggle value="Draft">Draft</mat-button-toggle>
+        </mat-button-toggle-group>
+      </form>
+      <mat-checkbox [(ngModel)]="includeTests" (change)="onIncludeTestsChange()" color="primary" class="tree-include-tests"
+                    matTooltip="When off, process names ending with &quot;Test&quot; are hidden from the tree">
+        Include Tests
+      </mat-checkbox>
+    </div>
     <span class="delimiter"></span>
     <button (click)="showEditOnly = !showEditOnly; applyFilter();"
             mat-button
@@ -92,39 +120,125 @@
     </button>
     <div>Process count: {{dataSource.data.length}}</div>
   </div>
-  <!--  element['Edited'] -->
 
 
-  <table [dataSource]="dataSource" class="table-process" mat-table>
-    <!-- Name Column -->
-    <ng-container matColumnDef="Name">
-      <th mat-header-cell *matHeaderCellDef> Name</th>
-      <td mat-cell *matCellDef="let element"> {{element.Name}} </td>
-    </ng-container>
+  <div class="catalog-tree-container dark-theme">
+    <!-- Дерево каталогов -->
+    <div class="tree-section">
+      <mat-tree [dataSource]="dataSource2" [treeControl]="treeControl" class="catalog-tree">
 
-    <ng-container matColumnDef="TypeName">
-      <th mat-header-cell *matHeaderCellDef> TypeName</th>
-      <td mat-cell *matCellDef="let element"> {{element.TypeName}} </td>
-    </ng-container>
+        <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding class="tree-node">
+          <div class="node-row">
+            <!-- Кнопка toggle -->
+            <button mat-icon-button matTreeNodeToggle
+                    [attr.aria-label]="'toggle ' + node.Name"
+                    class="toggle-button"
+                    [style.margin-left.px]="getNodePadding(node)">
+              <mat-icon class="toggle-icon">
+                {{treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right'}}
+              </mat-icon>
+            </button>
 
-    <ng-container matColumnDef="Action">
-      <th mat-header-cell *matHeaderCellDef> Action</th>
-      <td mat-cell *matCellDef="let element">
-        <button (click)="$event.stopPropagation(); editProcess(element)" color="primary"
-                mat-stroked-button
-                style="margin: 0 5px">
-          <mat-icon style="padding-right: 5px">edit_note</mat-icon>
-          Edit
-        </button>
-      </td>
-    </ng-container>
+            <div class="node-content" matTreeNodeToggle>
+              <!-- Иконка каталога -->
+              <mat-icon class="folder-icon" [class.expanded]="treeControl.isExpanded(node)">
+                {{treeControl.isExpanded(node) ? 'folder_open' : 'folder'}}
+              </mat-icon>
 
-    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-  </table>
-  <mat-paginator #paginator [pageSizeOptions]="[5, 10, 15, 25, 100]" [pageSize]="pageSize"
-                 [showFirstLastButtons]="true"
-                 style="position: sticky; bottom: 0; z-index: 1;"></mat-paginator>
+              <span class="node-name">{{node.Name}}</span>
+
+            </div>
+          </div>
+
+          <!-- Контент каталога в виде MAT-TABLE -->
+          <div *ngIf="treeControl.isExpanded(node) && hasContents(node)"
+               class="catalog-contents-table"
+               [style.margin-left.px]="getNodePadding(node) + 88">
+
+            <table mat-table [dataSource]="getNodeContents(node)" class="table-process">
+
+              <!-- Action Column -->
+              <ng-container matColumnDef="action">
+                <!--                <th mat-header-cell *matHeaderCellDef>Action</th>-->
+                <td mat-cell *matCellDef="let content" class="content-action" style="width: 180px !important;">
+                  <span class="action" [style.background-color]="getActionColor(content.Action)">
+                    {{content.Action}}
+                  </span>
+                </td>
+              </ng-container>
+
+              <!-- Name Column -->
+              <ng-container matColumnDef="name">
+                <!--                <th mat-header-cell *matHeaderCellDef>Name</th>-->
+                <td mat-cell *matCellDef="let content" class="content-name">
+                  <span class="name-text">{{content.Name}}</span>
+                </td>
+              </ng-container>
+
+              <!-- Type Name Column -->
+              <ng-container matColumnDef="typeName">
+                <!--                <th mat-header-cell *matHeaderCellDef>Type</th>-->
+                <td mat-cell *matCellDef="let content" class="content-type">
+                  <span class="type-text">{{content.TypeName}}</span>
+                </td>
+              </ng-container>
+
+              <!-- Badges Column -->
+              <ng-container matColumnDef="badges">
+                <!--                <th mat-header-cell *matHeaderCellDef>Flags</th>-->
+                <td mat-cell *matCellDef="let content" class="content-badges">
+                  <div class="badge front" *ngIf="content.Front">Front</div>
+                  <div class="badge back" *ngIf="content.Back">Back</div>
+                  <div class="badge permission" *ngIf="content.Permission">Permission</div>
+                  <div class="badge source" *ngIf="content.Source">Source</div>
+<!--                  <div class="badge draft" *ngIf="content.Draft">Draft</div>-->
+<!---->
+                  <div class="badge draft"
+                       *ngIf="content.Draft"
+                       (click)="removeDraft(content)"
+                       matTooltip="Remove draft"
+                       aria-label="Draft - click to remove">
+                    <span class="draft-text">Draft</span>
+                    <mat-icon class="close-icon">close</mat-icon>
+                  </div>
+
+                </td>
+              </ng-container>
+              <!-- API Column -->
+              <ng-container matColumnDef="api">
+                <!--                <th mat-header-cell *matHeaderCellDef>Flags</th>-->
+                <td mat-cell *matCellDef="let content" class="content-edit">
+                  <button (click)="$event.stopPropagation(); showEditApiDialog(content)" color="primary"
+                          mat-stroked-button
+                          style="margin: 0 5px">
+                    <mat-icon style="padding-right: 5px">edit_note</mat-icon>
+                    API
+                  </button>
+                </td>
+              </ng-container>
+
+              <!-- Edit Column -->
+              <ng-container matColumnDef="edit">
+                <!--                <th mat-header-cell *matHeaderCellDef>Flags</th>-->
+                <td mat-cell *matCellDef="let content" class="content-edit">
+                  <button (click)="$event.stopPropagation(); editProcess(content)" color="primary"
+                          mat-stroked-button
+                          style="margin: 0 5px">
+                    <mat-icon style="padding-right: 5px">edit_note</mat-icon>
+                    Edit
+                  </button>
+                </td>
+              </ng-container>
+
+              <!--              <tr mat-header-row *matHeaderRowDef="displayedColumns2" class="content-header-row"></tr>-->
+              <tr mat-row *matRowDef="let row; columns: displayedColumns2;" class="content-data-row"></tr>
+            </table>
+          </div>
+        </mat-tree-node>
+      </mat-tree>
+    </div>
+  </div>
 
 </div>
+
 <router-outlet></router-outlet>

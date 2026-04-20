@@ -6,21 +6,48 @@
       {{wfm.ProcessConfigureName}}
     </button>
     <button (click)="configurator.subProcessConfigure(wfm.Stage); "
-            *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']"
+            *ngIf="wfm.Stage['Type'] === 'SubStart' && wfm.Stage.Properties['ProcessName']"
             mat-button>
-      Work Flow Machine - {{wfm.Stage['ProcessName']}}
+      Work Flow Machine - {{wfm.Stage.Properties['ProcessName']}}
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
-  <div [style]="'border: 3px solid ' + wfm.StageWeb.Color" style="width: calc(100% - 6px);
-            height: 100%">
-    <label style="width: 100%">
+  <div [style]="'border: 3px solid ' + wfm.StageWeb.Color" style="width: calc(100% - 6px); height: 100%">
+
+    <!--    <mat-form-field class="field" color="accent">-->
+    <!--      <mat-label>DisplayName</mat-label>-->
+    <!--      <input (ngModelChange)="wfm.displayNameStage($event, wfm.StageConfigure)"-->
+    <!--             [(ngModel)]="wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure].DisplayName"-->
+    <!--             [disabled]="wfm.ProcessConfigure.Locked"-->
+    <!--             autocapitalize="off"-->
+    <!--             matInput-->
+    <!--             style="font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">-->
+    <!--    </mat-form-field>-->
+    <!--    <mat-form-field class="field" color="accent">-->
+    <!--      <mat-label>Name</mat-label>-->
+    <!--      <input (ngModelChange)="wfm.renameStage($event, wfm.StageConfigure)"-->
+    <!--             [(ngModel)]="stageName"-->
+    <!--             [disabled]="wfm.ProcessConfigure.Locked"-->
+    <!--             autocapitalize="off"-->
+    <!--             matInput-->
+    <!--             style="font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">-->
+    <!--    </mat-form-field>-->
+
+    <label style="width: 100%;">
+      <input (ngModelChange)="wfm.displayNameStage($event, wfm.StageConfigure)"
+             [(ngModel)]="wfm.ProcessConfigure.ProcessConfig.Stages[wfm.StageConfigure].DisplayName"
+             [disabled]="wfm.ProcessConfigure.Locked"
+             autocapitalize="off"
+             matInput
+             style="background:rgb(74,74,74);color:white; font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">
+    </label>
+    <label style="width: 100%;color:white">
       <input (ngModelChange)="wfm.renameStage($event, wfm.StageConfigure)"
              [(ngModel)]="stageName"
              [disabled]="wfm.ProcessConfigure.Locked"
              autocapitalize="off"
              matInput
-             style="font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">
+             style="background:rgb(74,74,74);color:white;font-weight: bold; font-size: 30px; line-height: 40px; padding-left: 10px; width: calc(100% - 10px);">
     </label>
     <div class="process-container" id="stageContent"
          style="height: calc(100% - 40px);">
@@ -30,7 +57,7 @@
             <mat-label>CRUD Command Name</mat-label>
             <label for="CRUDCommandName"></label>
             <input (input)="stageUpdate()" [matAutocomplete]="commands"
-                   [(value)]="wfm.Stage.CommandName"
+                   [(value)]="wfm.Stage.Properties['CommandName']"
                    autocapitalize="off"
                    autocomplete="off"
                    formControlName="CommandName"
@@ -53,14 +80,14 @@
             <mat-label>Command Name</mat-label>
             <label for="CommandName"></label>
             <input (input)="stageUpdate()" [matAutocomplete]="commands"
-                   [(value)]="wfm.Stage.CommandName"
+                   [(value)]="wfm.Stage.Properties.CommandName"
                    autocapitalize="off"
                    autocomplete="off"
                    formControlName="CommandName"
                    id="CommandName"
                    matInput>
             <mat-autocomplete #commands="matAutocomplete" (optionSelected)="setMakePayload($event); stageUpdate()">
-              <mat-option *ngFor="let option of filteredCommand | async" [value]="option.CommandName">
+              <mat-option *ngFor="let option of filteredCommand | async" [value]="option.Name">
                 {{option.Name}}
               </mat-option>
             </mat-autocomplete>
@@ -77,7 +104,7 @@
             <mat-label>Process Name</mat-label>
             <label for="ProcessName"></label>
             <input (input)="stageUpdate()" [matAutocomplete]="ProcessNameAutocomplete"
-                   [(value)]="wfm.Stage.ProcessName"
+                   [(value)]="wfm.Stage.Properties.ProcessName"
                    autocapitalize="off"
                    formControlName="ProcessName"
                    id="ProcessName"
@@ -100,7 +127,7 @@
             <mat-label>Event Name</mat-label>
             <label for="EventName"></label>
             <input (input)="stageUpdate()" [matAutocomplete]="events"
-                   [(value)]="wfm.Stage.EventName"
+                   [(value)]="wfm.Stage.Properties.EventName"
                    autocapitalize="off"
                    autocomplete="off"
                    formControlName="EventName"
@@ -125,7 +152,7 @@
             <div class="code-mirror">
               <ngx-monaco-editor [(ngModel)]="wfm.Stage.GetData"
                                  [options]="monacoOptions"
-                                 (init)="editorInit($event,['createproperty'])"
+                                 (init)="editorInit($event,['createproperty','returnProperties'])"
                                  style="\height: 100%; width: 100%">
               </ngx-monaco-editor>
             </div>
@@ -157,7 +184,7 @@
             <div class="code-mirror">
               <ngx-monaco-editor [(ngModel)]="wfm.Stage.GetData"
                                  [options]="monacoOptions"
-                                 (init)="editorInit($event,['createproperty'])"
+                                 (init)="editorInit($event,['createproperty','initObject'])"
                                  style="height: 100%; width: 100%">
               </ngx-monaco-editor>
             </div>
@@ -187,7 +214,7 @@
           <div *ngIf="wfm.Stage['Type'] === 'Final'" class="code-mirror-container">
             <span class="code-title">Make Result Payload Script:</span>
             <div class="code-mirror">
-              <ngx-monaco-editor [(ngModel)]="wfm.Stage.GetNextStage"
+              <ngx-monaco-editor [(ngModel)]="wfm.Stage.GetData"
                                  [options]="monacoOptions"
                                  (init)="editorInit($event,['createproperty','createstage'])"
                                  style="height: 100%; width: 100%">
@@ -200,7 +227,6 @@
               </button>
             </div>
           </div>
-
           <div *ngIf="wfm.Stage['Type'] !== 'Final'" class="code-mirror-container">
             <span class="code-title">Get Next Stage:</span>
             <div class="code-mirror">
@@ -210,12 +236,15 @@
                                  style="height: 100%; width: 100%">
               </ngx-monaco-editor>
             </div>
-            <span *ngIf="wfm.Stage['Type'] !== 'Transform' && wfm.Stage['Type'] !== 'Event'" class="code-title">Get Error Next Stage:</span>
-            <ngx-monaco-editor *ngIf="wfm.Stage['Type'] !== 'Transform' && wfm.Stage['Type'] !== 'Event'"
-                               [(ngModel)]="wfm.Stage.GetErrorNextStage"
-                               [options]="monacoOptions"
-                               (init)="editorInit($event,['createproperty','createstage'])"
-                               style="height: 100%; width: 100%">
+            <span
+              *ngIf="wfm.Stage['Type'] !== 'Transform' && wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Start'"
+              class="code-title">Get Error Next Stage:</span>
+            <ngx-monaco-editor
+              *ngIf="wfm.Stage['Type'] !== 'Transform' && wfm.Stage['Type'] !== 'Event' && wfm.Stage['Type'] !== 'Start'"
+              [(ngModel)]="wfm.Stage.GetErrorNextStage"
+              [options]="monacoOptions"
+              (init)="editorInit($event,['createproperty','createstage'])"
+              style="height: 20%; width: 100%">
             </ngx-monaco-editor>
             <div class="script-action">
               <button (click)="wfm.validateScript(wfm.Stage['Type'] !== 'Transform' ?
@@ -261,15 +290,16 @@
           matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon color="primary">content_copy</mat-icon>
         </button>
-        <button (click)="wfm.showUsings()"
-                mat-button matTooltip="InitObject" matTooltipClass="full-content-tooltip primary-tooltip">
+        <button (click)="wfm.showUsings()" mat-button matTooltip="Usings"
+                matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Init">subtitles</mat-icon>
         </button>
         <button (click)="wfm.showEditModelDialog('InitObject')"
                 mat-button matTooltip="InitObject" matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Command">data_object</mat-icon>
         </button>
-        <button (click)="wfm.showEditModelDialog('Context')" mat-button matTooltip="Context"
+        <button (click)="wfm.showEditModelDialog('Context')"
+                mat-button matTooltip="Context"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Context">data_object</mat-icon>
         </button>
@@ -277,16 +307,16 @@
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Result">data_object</mat-icon>
         </button>
-        <button (click)="wfm.showOtherModels()" mat-button matTooltip="ProcessResult"
+        <button (click)="wfm.showOtherModels()" mat-button matTooltip="Models"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Enum">data_array</mat-icon>
         </button>
-        <button (click)="wfm.previewProcessAssembly()" mat-button matTooltip="ProcessResult"
+        <button (click)="wfm.previewProcessAssembly()" mat-button matTooltip="Preview"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color:'+ wfm.colors.Type">preview</mat-icon>
         </button>
         <button *ngIf="wfm.ProcessConfigure?.SyntaxErrors" (click)="wfm.showSyntaxErrors()" mat-button
-                matTooltip="ProcessResult"
+                matTooltip="Errors"
                 matTooltipClass="full-content-tooltip primary-tooltip">
           <mat-icon [style]="'color: red'">error</mat-icon>
         </button>

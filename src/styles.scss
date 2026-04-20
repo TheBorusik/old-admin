@@ -1386,12 +1386,12 @@ $BroAdmin-dark: mat.define-dark-theme((
                 overflow: hidden;
                 text-overflow: ellipsis;
                 user-select: text;
-                max-width: 150px;
+                //max-width: 150px;
                 margin: 5px;
               }
 
               .text:nth-child(1) {
-                max-width: 200px;
+                //max-width: 200px;
               }
             }
 

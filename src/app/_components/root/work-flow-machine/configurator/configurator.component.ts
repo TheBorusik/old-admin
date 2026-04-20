@@ -3,17 +3,17 @@ import {MatTableDataSource} from '@angular/material/table';
 import {AppService} from '../../../../_services/app/app.service';
 import {MatPaginator} from '@angular/material/paginator';
 import {animate, state, style, transition, trigger} from '@angular/animations';
-import {map, startWith} from 'rxjs/operators';
+import {debounceTime, distinctUntilChanged, map, startWith} from 'rxjs/operators';
 import {Observable} from 'rxjs';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {SelectionModel} from '@angular/cdk/collections';
 import {MatAutocompleteTrigger} from '@angular/material/autocomplete';
 import {
   Process, ProcessAssembly,
-  ProcessModel,
+  ProcessModel, ProcessModelInfo,
   ProcessTypes,
   ProcessVersion,
-  StageData,
+  StageData, StageModel,
   WfmService
 } from '../../../../_services/wfm/wfm.service';
 import {MatDialog} from "@angular/material/dialog";
@@ -23,6 +23,30 @@ import {
   JsonEditorDialogData
 } from "../../crud/generic-editor/add-update-delete-dialog/json-editor-dialog/json-editor-dialog.component";
 import {CommitDialogComponent} from "./process/commit-dialog/commit-dialog.component";
+import {FlatTreeControl, NestedTreeControl} from "@angular/cdk/tree";
+import {PermissionTree} from "../../../../_services/auth-adapter/auth-adapter.service";
+import {MatTreeFlatDataSource, MatTreeFlattener} from "@angular/material/tree";
+import {
+  EditGlobalModelsDialogComponent,
+  EditGlobalModelsDialogComponentData
+} from "./process/edit-global-models-dialog/edit-global-models-dialog.component";
+import {EditApiDialogComponent, EditApiDialogComponentData} from "./process/edit-api-dialog/edit-api-dialog.component";
+
+
+export interface Catalog {
+  Name: string,
+  Contents: ProcessModel[],
+  Catalogs: Catalog[]
+}
+
+export interface CatalogFlatNode {
+  expandable: boolean;    // Можно ли развернуть узел
+  Name: string;           // Имя узла
+  level: number;          // Уровень вложенности (0 - корень)
+  type: 'catalog';        // Тип узла (все узлы теперь каталоги)
+  contents: ProcessModel[]; // Элементы контента этого узла
+  catalog?: Catalog;      // Ссылка на оригинальный объект Catalog
+}
 
 
 @Component({
@@ -39,9 +63,10 @@ import {CommitDialogComponent} from "./process/commit-dialog/commit-dialog.compo
 })
 export class ConfiguratorComponent implements OnInit {
   objectKeys = Object.keys;
-  displayedColumns = ['Name', 'TypeName', 'Action'];
+  displayedColumns = ['Action', 'Name', 'TypeName', 'Edit'];
 
   dataSource: MatTableDataSource<ProcessModel>;
+
   expandedElement: Process | null;
   paginator: MatPaginator;
   paginatorPageIndex = 0;
@@ -55,6 +80,235 @@ export class ConfiguratorComponent implements OnInit {
   viewDisableVersion: boolean;
   showEditOnly: boolean;
   showUnrealised: boolean;
+  /** When false (default), process names ending with "Test" are hidden in the tree. */
+  includeTests = false;
+  /** Current text filter for the process tree (kept for re-apply when toggles change). */
+  treeSearchText = '';
+
+  filteredProcessName: Observable<ProcessModel[]>;
+
+  displayedColumns2: string[] = ['action', 'name', 'typeName', 'badges', 'api', 'edit'];
+
+  actionColors: { key: string };
+  treeControl: FlatTreeControl<CatalogFlatNode>;
+  dataSource2: MatTreeFlatDataSource<Catalog, CatalogFlatNode>;
+
+
+  private _transformer = (node: Catalog, level: number): CatalogFlatNode => {
+    return {
+      expandable: this._isExpandable(node),
+      Name: node.Name,
+      level: level,
+      type: 'catalog',
+      contents: node.Contents || [],
+      catalog: node
+    };
+  };
+
+  private _treeFlattener = new MatTreeFlattener(
+    this._transformer,
+    node => node.level,
+    node => node.expandable,
+    node => this._getChildren(node)
+  )
+  private originalData: Catalog[] = [];
+
+
+  // Основной метод фильтрации
+  private infoGroup: FormGroup;
+
+  private isTestProcessName(name: string): boolean {
+    return typeof name === 'string' && name.endsWith('Test');
+  }
+
+  /** Removes processes whose Name ends with "Test" from a catalog tree (non-mutating). */
+  private filterOutTestProcesses(catalogs: Catalog[]): Catalog[] {
+    return catalogs
+      .map(catalog => {
+        const filteredContents = (catalog.Contents || []).filter(
+          content => !this.isTestProcessName(content.Name)
+        );
+        const filteredCatalogs = this.filterOutTestProcesses(catalog.Catalogs || []);
+        if (filteredContents.length === 0 && filteredCatalogs.length === 0) {
+          return null;
+        }
+        return {
+          ...catalog,
+          Contents: filteredContents,
+          Catalogs: filteredCatalogs
+        };
+      })
+      .filter((c): c is Catalog => c !== null);
+  }
+
+  private applyTestFilterToCatalogs(catalogs: Catalog[]): Catalog[] {
+    if (!catalogs?.length) {
+      return [];
+    }
+    if (this.includeTests) {
+      return catalogs;
+    }
+    return this.filterOutTestProcesses(catalogs);
+  }
+
+  onIncludeTestsChange(): void {
+    this.applyFilter2(this.treeSearchText);
+  }
+
+  applyFilter2(filterText: string): void {
+
+    const value: string[] = this.infoGroup.get('Model').value;
+    const baseCatalogs = this.applyTestFilterToCatalogs(this.originalData);
+
+    if (!filterText.trim() && value.length == 0) {
+      this.dataSource2.data = baseCatalogs;
+      this.treeControl.collapseAll();
+      return;
+    }
+
+    const filteredData = this.filterCatalogs(baseCatalogs, filterText.toLowerCase());
+    this.dataSource2.data = filteredData;
+
+    // Автоматически раскрываем все узлы после фильтрации
+    this.expandAllFilteredNodes();
+  }
+
+  // Рекурсивная фильтрация каталогов
+  private filterCatalogs(catalogs: Catalog[], filterText: string): Catalog[] {
+    return catalogs
+      .map(catalog => this.filterSingleCatalog(catalog, filterText))
+      .filter(catalog => catalog !== null) as Catalog[];
+  }
+
+  // Фильтрация одного каталога
+  private filterSingleCatalog(catalog: Catalog, filterText: string): Catalog | null {
+    // Фильтруем контент
+
+    const infoModel: string[] = this.infoGroup.get('Model').value;
+
+    const filteredContents = catalog.Contents.filter(content => {
+
+        const textMatch = !filterText || content.Name.toLowerCase().includes(filterText);
+
+        const infoMatch = infoModel.length === 0 || infoModel.every(x => content[x] === true);
+
+        return textMatch && infoMatch
+      }
+    );
+
+    // Рекурсивно фильтруем подкаталоги
+    const filteredCatalogs = this.filterCatalogs(catalog.Catalogs, filterText);
+
+    // Если есть подходящий контент или подкаталоги, возвращаем каталог
+    if (filteredContents.length > 0 || filteredCatalogs.length > 0) {
+      return {
+        ...catalog,
+        Contents: filteredContents,
+        Catalogs: filteredCatalogs
+      };
+    }
+
+    // // Проверяем, подходит ли сам каталог под текстовый фильтр
+    // const catalogTextMatch = !filterText || catalog.Name.toLowerCase().includes(filterText);
+    //
+    // // Если сам каталог подходит под фильтр
+    // if (catalogTextMatch) {
+    //   return catalog;
+    // }
+
+    return null;
+  }
+
+  // Автоматическое раскрытие узлов после фильтрации
+  private expandAllFilteredNodes(): void {
+    // Даем время для обновления данных
+    setTimeout(() => {
+      const expandRecursive = (node: CatalogFlatNode) => {
+        this.treeControl.expand(node);
+
+        // Получаем дочерние узлы (они уже отфильтрованы)
+        const children = this.getNodeChildren(node);
+        children.forEach(child => expandRecursive(child));
+      };
+
+      // Начинаем с корневых узлов
+      this.treeControl.dataNodes.forEach(node => {
+        if (node.level === 0) {
+          expandRecursive(node);
+        }
+      });
+    }, 100);
+  }
+
+  // Получение дочерних узлов для текущего узла
+  private getNodeChildren(node: CatalogFlatNode): CatalogFlatNode[] {
+    const currentLevel = node.level;
+    const result: CatalogFlatNode[] = [];
+
+    // Ищем все узлы следующего уровня, которые идут после текущего узла
+    const startIndex = this.treeControl.dataNodes.indexOf(node) + 1;
+
+    for (let i = startIndex; i < this.treeControl.dataNodes.length; i++) {
+      const currentNode = this.treeControl.dataNodes[i];
+
+      // Если уровень стал меньше или равен - мы вышли из поддерева
+      if (currentNode.level <= currentLevel) {
+        break;
+      }
+
+      // Если уровень ровно на 1 больше - это непосредственный потомок
+      if (currentNode.level === currentLevel + 1) {
+        result.push(currentNode);
+      }
+    }
+
+    return result;
+  }
+
+
+  private _isExpandable(node: Catalog): boolean {
+    // Узел можно развернуть только если есть подкаталоги
+    // Контент не должен быть разворачиваемым
+    return node.Catalogs && node.Catalogs.length > 0;
+  }
+
+  private _getChildren(node: Catalog): Catalog[] {
+    // Возвращаем ТОЛЬКО подкаталоги, не создаем узлы для контента
+    // Это предотвращает бесконечную рекурсию
+    return node.Catalogs || [];
+  }
+
+  hasChild = (_: number, node: CatalogFlatNode) => {
+    return node.expandable;
+  };
+
+  // Проверяем, есть ли у узла контент для отображения
+  hasContents(node: CatalogFlatNode): boolean {
+    return node.contents && node.contents.length > 0;
+  }
+
+  // Проверяем, есть ли у узла подкаталоги
+  hasSubcatalogs(node: CatalogFlatNode): boolean {
+    return node.catalog?.Catalogs && node.catalog.Catalogs.length > 0;
+  }
+
+  getNodeContents(node: CatalogFlatNode): ProcessModel[] {
+    return node.contents || [];
+  }
+
+  getNodeCatalogs(node: CatalogFlatNode): Catalog[] {
+    return node.catalog?.Catalogs || [];
+  }
+
+  getActionColor(action: string): string {
+
+    return this.actionColors[action];
+
+  }
+
+  getNodePadding(node: CatalogFlatNode): number {
+    return node.level > 0 ? node.level * 24 + 16 : node.level * 24;
+  }
 
   @ViewChild(MatAutocompleteTrigger, {static: false}) autocompleteTrigger: MatAutocompleteTrigger;
 
@@ -65,7 +319,47 @@ export class ConfiguratorComponent implements OnInit {
       this.pageSize = result ? Number(result) : 5;
     });
     this.dataSource = new MatTableDataSource<ProcessModel>();
+
+    this.treeControl = new FlatTreeControl<CatalogFlatNode>(
+      node => node.level,
+      node => node.expandable
+    );
+
+
+    this.infoGroup = this.formBuilder.group({
+      Model: [[]],
+    });
+
+    this.infoGroup.get('Model').valueChanges.subscribe(() => {
+      this.applyFilter2(this.treeSearchText);
+    });
+
+
+    this.dataSource2 = new MatTreeFlatDataSource(this.treeControl, this._treeFlattener);
   }
+
+  // Преобразование модели в массив выбранных значений
+  // private getSelectedValuesFromModel(model: any): string[] {
+  //   return Object.keys(model).filter(key => model[key] === true);
+  // }
+
+  // Обновление модели из массива выбранных значений
+  // private updateModelFromSelectedValues(selectedValues: string[]): void {
+  //   // Сначала сбрасываем все значения в false
+  //   Object.keys(this.infoModel).forEach(key => {
+  //     this.infoModel[key] = false;
+  //   });
+  //
+  //   // Затем устанавливаем true для выбранных значений
+  //   selectedValues.forEach(value => {
+  //     if (this.infoModel.hasOwnProperty(value)) {
+  //       this.infoModel[value] = true;
+  //     }
+  //   });
+  //
+  //   // console.log('Updated model:', this.infoModel);
+  // }
+
 
   @ViewChild('paginator', {static: false}) set Paginator(paginator: MatPaginator) {
     this.paginator = paginator;
@@ -79,25 +373,6 @@ export class ConfiguratorComponent implements OnInit {
     }
   }
 
-  ngOnInit(): void {
-    this.search = this.formBuilder.group({
-      ProcessName: [this.wfm.SearchValue],
-      DataFilter: []
-    });
-    if (!this.wfm.ProcessConfigureName) {
-      this.app.navigate('home/wfm/configurator');
-    }
-    const interval = setInterval(() => {
-      if (this.app.Authorized) {
-        this.wfm.Branch = null;
-        this.wfm.Process = null;
-
-        this.getProcesses()
-
-        clearInterval(interval);
-      }
-    }, 100);
-  }
 
   commitToBranch() {
     this.dialog.open(CommitDialogComponent, {});
@@ -108,18 +383,41 @@ export class ConfiguratorComponent implements OnInit {
     this.wfm.getProcessAssembly(model.Name)
       .then(assembly => {
         this.wfm.ProcessConfigureName = assembly.Name
+        this.wfm.ProcessConfigure.ProcessConfig = assembly
         this.app.navigate('/home/wfm/configurator', assembly.Name);
       })
       .catch(e => {
         this.wfm.loadProcessAssembly(model.TypeName).then(assembly => {
           this.wfm.ProcessConfigureName = assembly.Name
+          this.wfm.ProcessConfigure.ProcessConfig = assembly
           this.app.navigate('/home/wfm/configurator', assembly.Name);
         });
       })
   }
 
+  showEditApiDialog(model: ProcessModel) {
+    const dialogRef = this.dialog.open(EditApiDialogComponent, {
+      data: {
+        ProcessName: model.Name,
+        ProcessTypeName: model.TypeName
+      } as EditApiDialogComponentData
+    });
+    dialogRef.afterClosed().subscribe(assembly => {
+      // if (assembly) {
+      //   this.upsertProcessAssembly(assembly.Name, assembly).finally(() => {
+      //     this.app.navigate('/home/wfm/configurator', assembly.Name);
+      //     this.lineCreate();
+      //   });
+      // }
+    });
+  }
+
+
   filterProcesses(filterValue: string) {
+    this.treeSearchText = filterValue;
     this.dataSource.filter = filterValue.trim().toLowerCase();
+
+    this.applyFilter2(filterValue);
   }
 
   getOptionValue(option: any, props: Array<string>) {
@@ -134,31 +432,72 @@ export class ConfiguratorComponent implements OnInit {
     );
   };
 
-  getProcesses = () => {
-    this.wfm.getProcessModels().then(result => {
-      this.wfm.Branch = {Name: result.Branch};
-      this.wfm.PROCESSES_DATA = result.Models;
-      this.dataSource.data = this.wfm.PROCESSES_DATA
-    })
-  };
 
+  ngOnInit(): void {
+    this.search = this.formBuilder.group({
+      ProcessName: [this.wfm.SearchValue],
+      DataFilter: []
+    });
+    if (!this.wfm.ProcessConfigureName) {
+      this.app.navigate('home/wfm/configurator');
+    }
+    const interval = setInterval(() => {
+      if (this.app.Authorized) {
+        this.wfm.Branch = null;
+        this.wfm.Process = null;
+
+        this.getProcessesTree()
+
+        clearInterval(interval);
+      }
+    }, 100);
+  }
+
+  getProcessesTree() {
+    this.wfm.getProcessTree().then(result => {
+      this.wfm.Branch = {Name: result.Branch};
+      this.wfm.PROCESSES_DATA = result.ProcessModels;
+      this.originalData = result.Catalogs;
+      this.actionColors = result.ActionColors;
+      this.applyFilter2(this.treeSearchText);
+
+    })
+  }
+
+  // getProcesses = () => {
+  //   this.wfm.getProcessModels().then(result => {
+  //     this.wfm.Branch = {Name: result.Branch};
+  //     this.wfm.PROCESSES_DATA = result.Models;
+  //     this.dataSource.data = this.wfm.PROCESSES_DATA;
+  //     this.originalData = result.Catalogs;
+  //     this.dataSource2.data = this.originalData;
+  //
+  //   })
+  // };
   dataUpdate = () => {
-    // this.filteredProcessName = this.search.get('ProcessName').valueChanges
-    //   .pipe(
-    //     startWith(''),
-    //     map(value => typeof value === 'string' ? value : value.Name),
-    //     map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
-    //   );
-    // this.applyFilter();
-    // this.app.getStorage('ConfiguratorPageSize').then(result => {
-    //   this.pageSize = result ? Number(result) : 5;
-    // });
-    // setTimeout(() => {
-    //   if (this.paginator) {
-    //     this.paginator.pageIndex = this.paginatorPageIndex;
-    //     this.dataSource.paginator = this.paginator;
-    //   }
-    // });
+    this.filteredProcessName = this.search.get('ProcessName').valueChanges
+      .pipe(
+        startWith(''),
+        map(value => typeof value === 'string' ? value : value.Name),
+        map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
+      );
+
+    this.search.get('ProcessName').valueChanges.pipe(debounceTime(300), distinctUntilChanged())
+      .subscribe(filterText => {
+        this.applyFilter2(filterText || '');
+      });
+
+    this.applyFilter();
+
+    this.app.getStorage('ConfiguratorPageSize').then(result => {
+      this.pageSize = result ? Number(result) : 5;
+    });
+    setTimeout(() => {
+      if (this.paginator) {
+        this.paginator.pageIndex = this.paginatorPageIndex;
+        this.dataSource.paginator = this.paginator;
+      }
+    });
   };
 
   applyFilter() {
@@ -207,12 +546,12 @@ export class ConfiguratorComponent implements OnInit {
     // }
   };
 
-  goConfigure = (Stage: StageData) => {
+  goConfigure = (Stage: StageModel) => {
     this.PreviewProcesses.push(this.wfm.ProcessConfigure);
     this.wfm.PreviewProcess = this.wfm.ProcessConfigure;
     this.wfm.PROCESSES_DATA.forEach(process => {
-      if (process.Name === Stage.ProcessName) {
-        if (this.wfm.ProcessConfigure.Name !== Stage.ProcessName) {
+      if (process.Name === Stage.Properties["ProcessName"]) {
+        if (this.wfm.ProcessConfigure.Name !== Stage.Properties["ProcessName"]) {
           this.wfm.lineRemove();
           this.wfm.getProcessAssembly(process.Name)
             .then(assembly => {
@@ -228,12 +567,12 @@ export class ConfiguratorComponent implements OnInit {
               });
             })
             .finally(() => {
-              // setTimeout(() => {
-              //   this.wfm.lineCreate();
-              //   if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.Startup) {
-              //     this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.Startup);
-              //   }
-              // }, 100);
+              setTimeout(() => {
+                this.wfm.lineCreate();
+                if (this.wfm.ProcessList && this.wfm.ProcessConfigure.ProcessConfig.Startup) {
+                  this.wfm.editStage(this.wfm.ProcessConfigure.ProcessConfig.Startup);
+                }
+              }, 100);
             })
         } else {
           this.app.say('accent', 'We are already in this process');
@@ -293,15 +632,22 @@ export class ConfiguratorComponent implements OnInit {
           }
         });
         if (canCreate) {
-          this.wfm.createNewProcessAssembly(Name)
-            .then(({Name, TypeName}) => {
-              const newModel = {Name, TypeName};
+
+
+          this.wfm.createNewProcessAssembly("PROCESS", Name)
+            .then(({TypeName}) => {
+              const newModel = {Name, TypeName, Action: null, Category: "PROCESS"};
               this.wfm.PROCESSES_DATA.push(newModel)
-              this.editProcess(newModel)
+
+              this.wfm.createNewProcessAssembly("WEBDATA", TypeName + "WebData").then((_) => {
+                this.editProcess(newModel)
+              })
+
             })
             .catch(reject => {
               this.app.say('warn', 'Error: ' + reject, 10, undefined, undefined, 'OK');
             });
+
         }
       }
     });
@@ -400,27 +746,27 @@ export class ConfiguratorComponent implements OnInit {
   };
 
   removeProcess = (processName: string) => {
-    // const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
-    //   'Delete Process "' + processName + '" ?', null, null, {Submit: 'Delete'});
-    // dialog.afterClosed().subscribe(() => {
-    //   if (dialog.componentInstance.Submit) {
-    //     this.wfm.removeProcess(processName).then(resolve => {
-    //       if (resolve === 'Success') {
-    //         this.wfm.PROCESSES_DATA.forEach((item, i) => {
-    //           if (item.Name === processName) {
-    //             if (this.selection.isSelected(item)) {
-    //               this.selection.toggle(item);
-    //             }
-    //             this.wfm.PROCESSES_DATA.splice(i, 1);
-    //             this.selectProcess();
-    //           }
-    //         });
-    //         this.dataUpdate();
-    //       }
-    //     }).catch(() => {
-    //     });
-    //   }
-    // });
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      'Delete Process "' + processName + '" ?', null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.wfm.removeProcess(processName).then(resolve => {
+          if (resolve === 'Success') {
+            this.wfm.PROCESSES_DATA.forEach((item, i) => {
+              if (item.Name === processName) {
+                if (this.selection.isSelected(item)) {
+                  this.selection.toggle(item);
+                }
+                this.wfm.PROCESSES_DATA.splice(i, 1);
+                this.selectProcess();
+              }
+            });
+            this.dataUpdate();
+          }
+        }).catch(() => {
+        });
+      }
+    });
   };
 
   isAllSelected = () => {
@@ -537,5 +883,19 @@ export class ConfiguratorComponent implements OnInit {
   private _ProcessName(value): ProcessModel[] {
     const filterValue = value.toLowerCase();
     return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
+  }
+
+  removeDraft(content) {
+
+    const dialog = this.app.dialogue('SubmitWarn', 'delete_forever',
+      `Вы действительно хотите удалить все изменения для процесса ${content.Name} ?`,null, null, {Submit: 'Delete'});
+    dialog.afterClosed().subscribe(() => {
+      if (dialog.componentInstance.Submit) {
+        this.wfm.removeProcessAssemblyDraft(content.TypeName).then(_ => {
+          this.getProcessesTree()
+        })
+      }
+    });
+
   }
 }

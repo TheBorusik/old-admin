@@ -149,10 +149,10 @@
          matTooltipPosition="left">
       {{stage['Index']}}
     </div>
-    <div class="tree-content" style="min-width: 350px">
+    <div class="tree-content" style="min-width: 450px;display: grid;grid-template-columns: 1fr max-content;">
         <span class="text" matTooltip="Stage name: {{stage['Name']}}"
               matTooltipClass="full-content-tooltip primary-tooltip"
-              matTooltipPosition="left">{{stage['Name']}}
+              matTooltipPosition="left">{{stage['DisplayName']}}
         </span>
       <span class="text" matTooltip="Stage elapsed: {{stage['Elapsed']}}"
             matTooltipClass="full-content-tooltip primary-tooltip"

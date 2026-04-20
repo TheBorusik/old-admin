@@ -152,6 +152,9 @@ import { EditModelDialogComponent } from './_components/root/work-flow-machine/c
 import { EditClassDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-class-dialog/edit-class-dialog.component';
 import { FullCodeEditDialogComponent } from './_components/root/work-flow-machine/configurator/process/full-code-edit-dialog/full-code-edit-dialog.component';
 import { CommitDialogComponent } from './_components/root/work-flow-machine/configurator/process/commit-dialog/commit-dialog.component';
+import { EditGlobalModelsDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-global-models-dialog/edit-global-models-dialog.component';
+import { AddGlobalModelDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-global-models-dialog/add-global-model-dialog/add-global-model-dialog.component';
+import { EditApiDialogComponent } from './_components/root/work-flow-machine/configurator/process/edit-api-dialog/edit-api-dialog.component';
 
 @NgModule({
   declarations: [
@@ -249,6 +252,9 @@ import { CommitDialogComponent } from './_components/root/work-flow-machine/conf
     EditClassDialogComponent,
     FullCodeEditDialogComponent,
     CommitDialogComponent,
+    EditGlobalModelsDialogComponent,
+    AddGlobalModelDialogComponent,
+    EditApiDialogComponent,
   ],
   imports: [
     BrowserModule,

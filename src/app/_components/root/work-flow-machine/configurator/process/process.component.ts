@@ -26,9 +26,23 @@ export class ProcessComponent implements AfterViewInit, OnDestroy {
       if (e.ctrlKey && e.which === 83 || e.metaKey && e.which === 83) {
         e.preventDefault();
         if (wfm.ProcessConfigure) {
-          wfm.upsertProcessAssembly(wfm.ProcessConfigure.ProcessConfig.Name, wfm.ProcessConfigure.ProcessConfig).then(result => {
-            wfm.ProcessConfigure['Saved'] = true;
-          })
+
+          wfm.upsertProcessAssembly("WEBDATA", wfm.ProcessConfigure.ProcessConfig.WebData.TypeName, wfm.ProcessConfigure.ProcessConfig.WebData)
+            .then(result => {
+              wfm.upsertProcessAssembly("PROCESS", wfm.ProcessConfigure.ProcessConfig.Name, wfm.ProcessConfigure.ProcessConfig)
+                .then(result => {
+                  wfm.ProcessConfigure['Saved'] = true;
+
+
+                })
+                .catch(error => {
+                  app.say('warn', error);
+                });
+            })
+            .catch(error => {
+              app.say('warn', error);
+            });
+
         } else {
           app.say('primary', 'No data to save');
         }

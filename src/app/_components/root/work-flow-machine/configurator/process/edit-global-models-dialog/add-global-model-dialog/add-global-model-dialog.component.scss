@@ -1,0 +1,378 @@
+/* add-class-dialog.component.scss */
+:host {
+  display: block;
+
+  // Стили для контейнера диалога
+  ::ng-deep .mat-dialog-container {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    border: 1px solid #333;
+    border-radius: 12px;
+    box-shadow:
+      0 8px 32px -4px rgba(0, 0, 0, 0.6),
+      0 16px 48px 4px rgba(0, 0, 0, 0.4),
+      0 8px 64px 8px rgba(0, 0, 0, 0.3) !important;
+    padding: 0 !important;
+    overflow: hidden;
+  }
+
+  // Заголовок диалога
+  ::ng-deep .mat-dialog-title {
+    color: #bb86fc !important;
+    background-color: #2d2d2d;
+    margin: 0 !important;
+    padding: 20px 24px !important;
+    border-bottom: 1px solid #333;
+    font-size: 20px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &::before {
+      content: 'add_circle';
+      font-family: 'Material Icons';
+      font-size: 24px;
+    }
+  }
+
+  // Контент диалога
+  ::ng-deep .mat-dialog-content {
+    background-color: #1e1e1e !important;
+    color: #e0e0e0 !important;
+    margin: 0 !important;
+    padding: 24px !important;
+    max-height: 65vh !important;
+    overflow: hidden !important;
+  }
+
+  // Действия диалога
+  ::ng-deep .mat-dialog-actions {
+    background-color: #1e1e1e !important;
+    border-top: 1px solid #333;
+    margin: 0 !important;
+    padding: 16px 24px 20px 24px !important;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+}
+
+.form-container {
+  min-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  @media (max-width: 480px) {
+    min-width: 300px;
+  }
+}
+
+.full-width {
+  width: 100%;
+
+  // Стили для полей формы
+  ::ng-deep .mat-form-field {
+    .mat-form-field-wrapper {
+      padding-bottom: 0;
+    }
+
+    .mat-form-field-outline {
+      color: #444 !important;
+      border-radius: 8px;
+    }
+
+    .mat-form-field-outline-thick {
+      color: #bb86fc !important;
+    }
+
+    .mat-form-field-label {
+      color: #888 !important;
+      font-weight: 400;
+    }
+
+    &.mat-focused {
+      .mat-form-field-label {
+        color: #bb86fc !important;
+      }
+    }
+
+    .mat-input-element {
+      color: #e0e0e0 !important;
+      caret-color: #bb86fc !important;
+      font-size: 14px;
+      padding: 12px 0;
+      font-family: 'Roboto', sans-serif;
+
+      &::placeholder {
+        color: #666;
+      }
+    }
+
+    .mat-form-field-flex {
+      background-color: #252525;
+      border-radius: 8px;
+      padding: 0 12px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background-color: #2a2a2a;
+      }
+    }
+
+    .mat-form-field-outline-gap {
+      border-top-color: #444 !important;
+    }
+
+    .mat-form-field-subscript-wrapper {
+      padding: 0 12px;
+    }
+  }
+}
+
+// Стили для кнопок
+::ng-deep .mat-button {
+  color: #888 !important;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 20px !important;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+
+  &:hover {
+    color: #bb86fc !important;
+    background-color: rgba(187, 134, 252, 0.1) !important;
+    border-color: #333;
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+
+  &:focus {
+    outline: none;
+    border-color: #bb86fc;
+  }
+}
+
+::ng-deep .mat-raised-button {
+  background: linear-gradient(135deg, #bb86fc 0%, #9b6cfc 100%) !important;
+  color: #000000 !important;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 8px 24px !important;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+  box-shadow:
+    0 2px 8px rgba(187, 134, 252, 0.3),
+    0 1px 3px rgba(0, 0, 0, 0.2) !important;
+  border: none;
+
+  &:hover {
+    background: linear-gradient(135deg, #9b6cfc 0%, #7b4cfc 100%) !important;
+    box-shadow:
+      0 4px 12px rgba(187, 134, 252, 0.4),
+      0 2px 4px rgba(0, 0, 0, 0.3) !important;
+    transform: translateY(-2px);
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow:
+      0 2px 4px rgba(187, 134, 252, 0.3),
+      0 1px 2px rgba(0, 0, 0, 0.2) !important;
+  }
+
+  &:disabled {
+    background: #444 !important;
+    color: #666 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    cursor: not-allowed;
+  }
+
+  &:focus {
+    outline: none;
+    box-shadow:
+      0 0 0 2px rgba(187, 134, 252, 0.3),
+      0 2px 8px rgba(187, 134, 252, 0.3) !important;
+  }
+}
+
+// Стили для ошибок
+::ng-deep .mat-form-field.mat-form-field-invalid {
+  .mat-form-field-outline-thick {
+    color: #cf6679 !important;
+  }
+
+  .mat-form-field-label {
+    color: #cf6679 !important;
+  }
+
+  .mat-form-field-flex {
+    background-color: #2a2525;
+  }
+}
+
+::ng-deep .mat-error {
+  color: #cf6679 !important;
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &::before {
+    content: 'error';
+    font-family: 'Material Icons';
+    font-size: 16px;
+  }
+}
+
+// Анимации для диалога
+@keyframes dialogEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes dialogExit {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.9) translateY(-20px);
+  }
+}
+
+:host {
+  ::ng-deep .mat-dialog-container {
+    animation: dialogEnter 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &.closing ::ng-deep .mat-dialog-container {
+    animation: dialogExit 0.2s cubic-bezier(0.4, 0, 0.6, 1);
+  }
+}
+
+// Подсказки для полей ввода
+.field-hint {
+  color: #666;
+  font-size: 12px;
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  &::before {
+    content: 'info';
+    font-family: 'Material Icons';
+    font-size: 14px;
+  }
+}
+
+// Стили для скроллбара в контенте диалога
+::ng-deep .mat-dialog-content {
+  scrollbar-width: thin;
+  scrollbar-color: #444 #1e1e1e;
+
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: #1e1e1e;
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #444;
+    border-radius: 3px;
+
+    &:hover {
+      background: #555;
+    }
+  }
+}
+
+// Улучшенный фокус для доступности
+::ng-deep .mat-form-field.mat-focused {
+  .mat-form-field-flex {
+    box-shadow: 0 0 0 2px rgba(187, 134, 252, 0.1);
+  }
+}
+
+// Стили для состояний загрузки
+.loading {
+  position: relative;
+  pointer-events: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(187, 134, 252, 0.1), transparent);
+    animation: loading 1.5s infinite;
+    border-radius: 8px;
+  }
+}
+
+@keyframes loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+// Responsive дизайн для диалога
+@media (max-width: 480px) {
+  :host {
+    ::ng-deep .mat-dialog-container {
+      margin: 16px;
+      width: calc(100vw - 32px) !important;
+      max-width: none !important;
+    }
+
+    ::ng-deep .mat-dialog-title {
+      padding: 16px 20px !important;
+      font-size: 18px;
+    }
+
+    ::ng-deep .mat-dialog-content {
+      padding: 20px !important;
+    }
+
+    ::ng-deep .mat-dialog-actions {
+      padding: 12px 20px 16px 20px !important;
+      flex-direction: column-reverse;
+      gap: 8px;
+    }
+  }
+
+  .form-container {
+    min-width: auto;
+  }
+
+  ::ng-deep .mat-button,
+  ::ng-deep .mat-raised-button {
+    width: 100%;
+    justify-content: center;
+  }
+}

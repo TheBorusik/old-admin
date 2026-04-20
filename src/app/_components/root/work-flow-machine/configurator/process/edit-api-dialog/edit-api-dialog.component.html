@@ -1,0 +1,246 @@
+<div class="api-configuration-container dark-theme">
+  <!-- Главный контейнер -->
+  <div class="main-container">
+    <!-- Конфигурационная панель -->
+    <div class="configuration-panel">
+      <form [formGroup]="apiForm" (ngSubmit)="onSubmit()" class="config-form">
+
+        <!-- Первый ряд: Method Name, Handler Type, Save Manual, Save Completed -->
+        <div class="config-row top-row">
+
+          <!-- Method Name -->
+          <div class="config-cell">
+            <div class="field-header">
+              <label class="field-label">Method Name</label>
+            </div>
+            <div class="field-input">
+              <div class="input-wrapper">
+                <input
+                  readonly
+                  type="text"
+                  formControlName="methodName"
+                  class="method-name-input"
+                  [class.invalid]="apiForm.get('methodName')?.invalid && apiForm.get('methodName')?.touched">
+                <div class="input-border"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ProcessName Name -->
+          <div class="config-cell">
+            <div class="field-header">
+              <label class="field-label">Process Name</label>
+            </div>
+            <div class="field-input">
+              <div class="input-wrapper">
+                <input
+                  readonly
+                  type="text"
+                  formControlName="methodName"
+                  class="method-name-input"
+                  [class.invalid]="apiForm.get('methodName')?.invalid && apiForm.get('methodName')?.touched">
+                <div class="input-border"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Handler Type -->
+          <div class="config-cell">
+            <div class="field-header">
+              <label class="field-label">Handler Type</label>
+            </div>
+            <div class="field-input">
+              <div class="select-wrapper">
+                <select formControlName="handlerType" class="handler-type-select">
+                  <option *ngFor="let type of handlerTypes" [value]="type">{{type}}</option>
+                </select>
+                <div class="select-arrow">
+                  <svg width="10" height="6" viewBox="0 0 10 6">
+                    <path d="M0 0L5 6L10 0H0Z" fill="currentColor"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Manual -->
+          <div class="config-cell" style="display: grid">
+            <div class="field-header">
+              <label class="field-label">Save Manual</label>
+            </div>
+            <div class="field-input">
+              <label class="checkbox-wrapper">
+                <input type="checkbox" formControlName="saveManual" class="checkbox-input">
+                <span class="checkbox-custom">
+                  <svg class="check-icon" viewBox="0 0 12 10">
+                    <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                  </svg>
+                </span>
+                <span class="checkbox-label"></span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Save Completed -->
+          <div class="config-cell" style="display: grid">
+            <div class="field-header">
+              <label class="field-label">Save Completed</label>
+            </div>
+            <div class="field-input">
+              <label class="checkbox-wrapper">
+                <input type="checkbox" formControlName="saveCompleted" class="checkbox-input">
+                <span class="checkbox-custom">
+                  <svg class="check-icon" viewBox="0 0 12 10">
+                    <polyline points="1.5 6 4.5 9 10.5 1"></polyline>
+                  </svg>
+                </span>
+                <span class="checkbox-label"></span>
+              </label>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Второй ряд: Roles -->
+        <div class="config-row roles-row">
+          <div class="config-cell full-width">
+            <div class="field-header">
+              <label class="field-label">Roles</label>
+            </div>
+            <div class="roles-field">
+              <div class="roles-container">
+                <!-- Выбранные роли как badges -->
+                <div class="selected-roles-badges">
+                  <div class="badges-container">
+                    <div *ngFor="let role of getSelectedRoles()"
+                         class="role-badge">
+                      <span class="badge-text">{{role.Name}}</span>
+                      <button class="badge-remove"
+                              (click)="removeRole(role.RoleId)"
+                              type="button">
+                        ×
+                      </button>
+                    </div>
+                    <div *ngIf="getSelectedRoles().length === 0" class="no-roles-placeholder">
+                      No roles selected
+                    </div>
+                  </div>
+
+                  <!-- ПРОСТОЙ DROPDOWN -->
+                  <div class="simple-dropdown">
+                    <button type="button"
+                            class="dropdown-btn"
+                            (click)="toggleDropdown()">
+                      {{isDropdownOpen ? 'Close' : 'Select Roles'}}
+                      <span class="dropdown-arrow">▼</span>
+                    </button>
+
+                    <!-- Dropdown меню -->
+                    <div class="dropdown-list" *ngIf="isDropdownOpen">
+                      <div *ngFor="let role of availableRoles"
+                           class="dropdown-item"
+                           (click)="selectRole(role.RoleId)">
+                        <input type="checkbox"
+                               [checked]="isRoleSelected(role.RoleId)"
+                               class="role-checkbox"
+                               (click)="$event.stopPropagation()">
+                        <span class="role-name">{{role.Name}}</span>
+                        <span class="role-desc" *ngIf="role.Description">{{role.Description}}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="field-error" *ngIf="hasRoleError()">
+                  At least one role must be selected
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Третий ряд: Command DTO и Result DTO -->
+        <div class="config-row editors-row">
+
+          <!-- Command DTO -->
+          <div class="config-cell editor-cell">
+            <div class="field-header">
+              <label class="field-label">Command DTO</label>
+              <div class="field-actions">
+                <button type="button"
+                        class="action-button format-button"
+                        (click)="formatJson('commandDTO')"
+                        title="Format JSON">
+                  <svg width="14" height="14" viewBox="0 0 24 24">
+                    <path d="M3 17V19H9V17H3M3 5V7H13V5H3M13 21V19H21V21H13M7 9V11H3V13H7V15H9V9H7M21 13V11H11V13H21M15 9H17V7H21V5H17V3H15V9Z"/>
+                  </svg>
+                  Format
+                </button>
+                <div class="json-status" [class.valid]="getJsonStatus('commandDTO').valid"
+                     [class.invalid]="!getJsonStatus('commandDTO').valid">
+                  <span class="status-icon">{{getJsonStatus('commandDTO').icon}}</span>
+                  <span class="status-text">{{getJsonStatus('commandDTO').text}}</span>
+                </div>
+              </div>
+            </div>
+            <div class="editor-wrapper">
+              <ngx-monaco-editor
+                formControlName="commandDTO"
+                [options]="editorOptions"
+                class="json-editor">
+              </ngx-monaco-editor>
+            </div>
+          </div>
+
+          <!-- Result DTO -->
+          <div class="config-cell editor-cell">
+            <div class="field-header">
+              <label class="field-label">Result DTO</label>
+              <div class="field-actions">
+                <button type="button"
+                        class="action-button format-button"
+                        (click)="formatJson('resultDTO')"
+                        title="Format JSON">
+                  <svg width="14" height="14" viewBox="0 0 24 24">
+                    <path d="M3 17V19H9V17H3M3 5V7H13V5H3M13 21V19H21V21H13M7 9V11H3V13H7V15H9V9H7M21 13V11H11V13H21M15 9H17V7H21V5H17V3H15V9Z"/>
+                  </svg>
+                  Format
+                </button>
+                <div class="json-status" [class.valid]="getJsonStatus('resultDTO').valid"
+                     [class.invalid]="!getJsonStatus('resultDTO').valid">
+                  <span class="status-icon">{{getJsonStatus('resultDTO').icon}}</span>
+                  <span class="status-text">{{getJsonStatus('resultDTO').text}}</span>
+                </div>
+              </div>
+            </div>
+            <div class="editor-wrapper">
+              <ngx-monaco-editor
+                formControlName="resultDTO"
+                [options]="editorOptions"
+                class="json-editor">
+              </ngx-monaco-editor>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Кнопка UPSERT -->
+        <div class="action-row">
+          <div class="action-container">
+            <button type="submit"
+                    class="upsert-button"
+                    [disabled]="!isValidForm()"
+                    title="Save configuration">
+              <span class="button-text">UPSERT</span>
+              <svg class="button-icon" width="16" height="16" viewBox="0 0 24 24">
+                <path d="M17 3H5C3.89 3 3 3.9 3 5V19C3 20.1 3.89 21 5 21H19C20.1 21 21 20.1 21 19V7L17 3ZM19 19H5V5H16.17L19 7.83V19ZM12 12C10.34 12 9 13.34 9 15C9 16.66 10.34 18 12 18C13.66 18 15 16.66 15 15C15 13.34 13.66 12 12 12ZM6 6H15V10H6V6Z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+      </form>
+    </div>
+
+  </div>
+</div>

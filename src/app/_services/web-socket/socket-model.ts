@@ -94,11 +94,22 @@ export enum Command {
   WFMProcessAssemblyCommit = 'WFM.ProcessAssembly.Commit',
   WFMProcessAssemblyLoad = 'WFM.ProcessAssembly.Load',
   WFMProcessAssemblyValidateCode = 'WFM.ProcessAssembly.ValidateCode',
+  WFMProcessAssemblyValidateGlobalModel = 'WFM.ProcessAssembly.ValidateGlobalModel',
+  WFMProcessAssemblyFormatCode = 'WFM.ProcessAssembly.FormatCode',
   WFMProcessAssemblyGet = 'WFM.ProcessAssembly.Get',
   WFMProcessAssemblyCreate = 'WFM.ProcessAssembly.Create',
   WFMProcessAssemblyGetCode = 'WFM.ProcessAssembly.GetCode',
   WFMProcessAssemblyUpsert = 'WFM.ProcessAssembly.Upsert',
   WFMProcessAssemblyGetModels = 'WFM.ProcessAssembly.GetModels',
+
+  SystemWFMProcessGetTree = 'System.WFM.Process.GetTree',
+  SystemWFMGetApiRelatedData = 'System.WFM.API.GetRelatedData',
+  SystemWFMApiUpsert= 'System.WFM.API.Upsert',
+
+  WFMProcessAssemblyRemoveDraft= 'WFM.ProcessAssembly.RemoveDraft',
+
+  WFMProcessAssemblyGetGlobalModels = 'WFM.ProcessAssembly.GetGlobalModels',
+  WFMProcessAssemblyAddGlobalModels = 'WFM.ProcessAssembly.AddGlobalModel',
   WFMProcessAssemblyGetChangedModels = 'WFM.ProcessAssembly.GetChangedModels',
   WFMProcessAssemblyTryParseDynamicProcessToModels = 'WFM.ProcessAssembly.TryParseDynamicProcessToModels',
 
@@ -109,8 +120,8 @@ export enum Command {
   WFMUnLockProcessVersion = 'WFM.UnLockProcessVersion',
   WFMSetProcessDescription = 'WFM.SetProcessDescription',
   WFMSetProcessType = 'WFM.SetProcessType',
-  WFMSaveProcessVersion = 'WFM.SaveProcessVersion',
-  WFMLoadProcessVersion = 'WFM.LoadProcessVersion',
+  WFMSaveProcessVersion = 'WFM.ProcessAssembly.Pack',
+  WFMLoadProcessVersion = 'WFM.ProcessAssembly.Unpack',
   WFMCreateProcessVersion = 'WFM.CreateProcessVersion',
   WFMRemoveProcessVersion = 'WFM.RemoveProcessVersion',
   WFMRemoveProcess = 'WFM.RemoveProcess',

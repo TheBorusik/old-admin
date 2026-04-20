@@ -109,7 +109,7 @@ export class ProcessInfoComponent implements OnInit, OnDestroy {
 
   getNextStages() {
     const lastStage = [...this.wfm.ProcessView.Stages].pop();
-    this.wfm.GetProcessDetail('Completed', this.wfm.ProcessView.ProcessId, null, lastStage.Data.StageIndex).then(result => {
+    this.wfm.GetProcessDetail('Completed', this.wfm.ProcessView.ProcessId, null, lastStage.Data.Index).then(result => {
       const stages = [...this.wfm.ProcessView.Stages];
       stages.push(...result.Stages);
       this.wfm.ProcessView.Stages = stages;

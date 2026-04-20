@@ -1,0 +1,50 @@
+<!-- add-class-dialog.component.html -->
+<h2 mat-dialog-title>Add New Class</h2>
+<mat-dialog-content>
+  <form [formGroup]="classForm" class="form-container">
+    <div class="full-width">
+      <mat-form-field appearance="fill" class="full-width">
+        <mat-label>Category</mat-label>
+
+        <input matInput
+               formControlName="category"
+               [matAutocomplete]="auto"
+               (input)="onInput($event)">
+        <mat-autocomplete #auto="matAutocomplete"
+                          [displayWith]="displayFn"
+                          (optionSelected)="onOptionSelected($event)"
+                          (change)="changeCatagory($event)"
+        >
+          <mat-option *ngFor="let option of filteredOptions | async"
+                      [value]="option">
+            {{option}}
+          </mat-option>
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
+
+    <div class="full-width">
+      <mat-form-field appearance="outline" class="full-width">
+        <mat-label>Name</mat-label>
+        <input matInput formControlName="name"
+               placeholder="Class name"
+               autocomplete="off">
+        <mat-error *ngIf="classForm.get('name')?.hasError('required')">
+          Name is required
+        </mat-error>
+      </mat-form-field>
+      <div class="field-hint">
+        Enter the class name in PascalCase (e.g., UserManager, DataService)
+      </div>
+    </div>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button (click)="onCancel()">Cancel</button>
+  <button mat-raised-button color="primary"
+          (click)="onSave()"
+          [disabled]="!classForm.valid"
+          class="save-button">
+    Create Class
+  </button>
+</mat-dialog-actions>

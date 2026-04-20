@@ -10,7 +10,7 @@ export const foregroundColors = {
 
 export const customTokens = [
   'InitObject',
-  'Sub',
+  // 'Sub',
   'InitCommand',
   'CommandResult',
   'ResultCodes',
@@ -22,6 +22,7 @@ export const customTokens = [
   'JArray',
   'Result',
   'Event',
+  'Process',
   'Success',
   'ErrorResult',
   'Error',
@@ -29,7 +30,16 @@ export const customTokens = [
   'DQB',
   'Session',
   'DateTime',
-  'TimeSpan'
+  'TimeSpan',
+  'SalError',
+  'Process',
+  'StartDefinition',
+  'EndDefinition',
+  'TransformDefinition',
+  'CRUDDefinition',
+  'CommandDefinition',
+  'EventDefinition',
+  'SubDefinition'
 ].map(x => ([x, x]));
 
 export const rules = [
@@ -40,7 +50,8 @@ export const rules = [
   {token: 'Error', foreground: foregroundColors.Error},
   {token: 'Success', foreground: foregroundColors.Result},
   {token: 'InitObject', foreground: foregroundColors.Command},
-  {token: 'Sub', foreground: foregroundColors.Init},
+  {token: 'SubDefinition', foreground: foregroundColors.Type},
+  // {token: 'Sub', foreground: foregroundColors.Init},
   {token: 'JToken', foreground: foregroundColors.Type},
   {token: 'JObject', foreground: foregroundColors.Type},
   {token: 'JArray', foreground: foregroundColors.Type},
@@ -54,6 +65,15 @@ export const rules = [
   {token: 'ResultCode', foreground: foregroundColors.Enum},
   {token: 'ResultCodes', foreground: foregroundColors.Enum},
   {token: 'CommandResult', foreground: foregroundColors.Result},
+  {token: 'SalError', foreground: foregroundColors.Type},
+  {token: 'Process', foreground: foregroundColors.Type},
+  {token: 'StartDefinition', foreground: foregroundColors.Type},
+  {token: 'EndDefinition', foreground: foregroundColors.Type},
+  {token: 'TransformDefinition', foreground: foregroundColors.Type},
+  {token: 'CRUDDefinition', foreground: foregroundColors.Type},
+  {token: 'CommandDefinition', foreground: foregroundColors.Type},
+  {token: 'EventDefinition', foreground: foregroundColors.Type},
+
 ];
 
 

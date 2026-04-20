@@ -269,10 +269,6 @@ export class AppService implements OnDestroy {
       const sub = this.http.get(config).subscribe((data: AppSettings) => {
         this.settings = data;
 
-        if (environment.useLocalDockerWS) {
-          this.settings.ws_config.url = environment.localDockerWSUrl;
-        }
-
         this.log('warn', 'App setting: ', this.settings);
         const icon = document.querySelector('link[rel~=\'icon\']') as HTMLLinkElement;
         if (this.settings.ws_config.url.includes('s3')) {

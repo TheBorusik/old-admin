@@ -1,6 +1,6 @@
 {
   "ws_config": {
-    "url": "wss://s3.tlzdevstage.com/ws",
+    "url": "wss://sportmax.c0l.ru/ws",
     "reconnectInterval": 1000,
     "reconnectAttempts": 1
   },

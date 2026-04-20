@@ -98,6 +98,11 @@ const snippets = [
     doc: 'string interpolation query'
   },
   {
+    name: 'salError',
+    text: 'Error = SalError.CreateDto("${1:value}","${2:value}");',
+    doc: 'salError'
+  },
+  {
     name: 'sw',
     text: 'switch ((string)ResultCode) {\n' +
       '\tcase ResultCodes.Success : \n' +
@@ -108,8 +113,23 @@ const snippets = [
     doc: 'switch'
   },
   {
+    name: 'successTry',
+    text: `
+try
+{
+    $\{1:value\}
+}
+catch (Exception e)
+{
+    return Failed;
+}
+    `
+    ,
+    doc: 'successTry'
+  },
+  {
     name: 're',
-    text: 'Command.ReturnProperties = JArray.FromObject(new [] {\n' +
+    text: 'ReturnProperties = new [] {\n' +
       '\t"${1:value}"\n' +
       '});\n',
     doc: 'return properties'
@@ -220,6 +240,11 @@ const snippets = [
       '\t${1:value}\n' +
       '};\n'
     ,
+    doc: 'eventData'
+  },
+  {
+    name: 'failedResult',
+    text: 'return Failed((JOject)Error);',
     doc: 'eventData'
   },
   {

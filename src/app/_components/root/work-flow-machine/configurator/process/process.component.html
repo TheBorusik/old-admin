@@ -6,9 +6,9 @@
     </button>
     <span class="delimiter"></span>
     <button (click)="configurator.subProcessConfigure(wfm.Stage);"
-            *ngIf="wfm.Stage && wfm.Stage['Type'] === 'SubStart' && wfm.Stage['ProcessName']"
+            *ngIf="wfm.Stage && wfm.Stage['Type'] === 'SubStart' && wfm.Stage.Properties['ProcessName']"
             mat-button>
-      Work Flow Machine - {{wfm.Stage['ProcessName']}}
+      Work Flow Machine - {{wfm.Stage.Properties['ProcessName']}}
       <mat-icon>arrow_forward_ios</mat-icon>
     </button>
   </div>
@@ -170,7 +170,7 @@
               </button>
               <button (click)="configurator.subProcessConfigure(wfm.ProcessConfigure.ProcessConfig.Stages[stage]);"
                       *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
-                      [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ProcessName']"
+                      [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Properties']['ProcessName']"
                       mat-menu-item>
                 <mat-icon color="primary">memory</mat-icon>
                 Show Sub Process
@@ -206,8 +206,8 @@
               </button>
             </mat-menu>
             <mat-menu #stageLine="matMenu">
-              <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return']
-              && wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return'].length > 0">
+              <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ReturnStages']
+              && wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ReturnStages'].length > 0">
                 <button
                   *ngFor="let arrow of objectKeys(wfm.ProcessConfigure.ProcessConfig.WebData.Stages[stage]['Lines'])"
                   [matMenuTriggerFor]="returnLine"
@@ -423,15 +423,17 @@
                   </mat-menu>
                 </button>
               </div>
-              <button *ngIf="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return']
-              || wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Return'].length <= 0" mat-menu-item>
+              <button *ngIf="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ReturnStages']
+              || wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ReturnStages'].length <= 0" mat-menu-item>
                 No Returns
               </button>
             </mat-menu>
             <span (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;" class="stage-name"
                   matTooltip="{{wfm.ProcessConfigure.Locked ? 'View Stage' : 'Configure Stage'}}"
                   matTooltipClass="full-content-tooltip primary-tooltip">
-            {{stage}}
+
+              <div *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['DisplayName']">{{wfm.ProcessConfigure.ProcessConfig.Stages[stage]['DisplayName']}}</div>
+              <div *ngIf="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['DisplayName']">{{stage}}</div>
           </span>
           </div>
           <div [cdkDragHandleDisabled]="wfm.ProcessConfigure.Locked" cdkDragHandle class="handle">
@@ -546,7 +548,7 @@
                 </button>
                 <button (click)="configurator.subProcessConfigure(wfm.ProcessConfigure.ProcessConfig.Stages[stage]);"
                         *ngIf="wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Type'] === 'SubStart'"
-                        [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['ProcessName']"
+                        [disabled]="!wfm.ProcessConfigure.ProcessConfig.Stages[stage]['Properties']['ProcessName']"
                         mat-menu-item>
                   <mat-icon color="primary">memory</mat-icon>
                   Show Sub Process
@@ -590,7 +592,7 @@
             </div>
             <div
               (click)="wfm.editStage(stage); wfm.ProcessConfigure['Saved'] = false;"
-              [style]="wfm.Stage && wfm.Stage['Type'] !== 'Final' && wfm.Stage['Return'] && wfm.Stage['Return'].indexOf(stage) >= 0? 'opacity: 1' : 'opacity: 0'"
+              [style]="wfm.Stage && wfm.Stage['Type'] !== 'Final' && wfm.Stage['Return'] && wfm.Stage['ReturnStages'].indexOf(stage) >= 0? 'opacity: 1' : 'opacity: 0'"
               class="handle"
               style="cursor: pointer; position: absolute; right: 0;">
               <mat-icon [style]="'color: ' + wfm.ProcessConfigure.ProcessConfig.WebData.Stages[stage]['Color']">
@@ -649,7 +651,7 @@
         </button>
       </div>
       <button (click)="wfm.showUsings()"
-              mat-button matTooltip="InitObject" matTooltipClass="full-content-tooltip primary-tooltip">
+              mat-button matTooltip="Usings" matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon [style]="'color:'+ wfm.colors.Init">subtitles</mat-icon>
       </button>
       <button (click)="wfm.showEditModelDialog('InitObject')"
@@ -665,20 +667,20 @@
         <mat-icon [style]="'color:'+ wfm.colors.Result">data_object</mat-icon>
       </button>
 
-      <button (click)="wfm.showOtherModels()" mat-button matTooltip="ProcessResult"
+      <button (click)="wfm.showOtherModels()" mat-button matTooltip="Models"
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon [style]="'color:'+ wfm.colors.Enum">data_array</mat-icon>
       </button>
-      <button (click)="wfm.previewProcessAssembly()" mat-button matTooltip="ProcessResult"
+      <button (click)="wfm.previewProcessAssembly()" mat-button matTooltip="Preview"
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon [style]="'color:'+ wfm.colors.Type">preview</mat-icon>
       </button>
-      <button (click)="wfm.tryParseModels()" mat-button matTooltip="ProcessResult"
+      <button (click)="wfm.openGlobalDialog()" mat-button matTooltip="Parse Models"
               matTooltipClass="full-content-tooltip primary-tooltip">
-        <mat-icon style="color:#fd8e00">saved_search</mat-icon>
+        <mat-icon style="color:#3FFF10">public</mat-icon>
       </button>
       <button *ngIf="wfm.ProcessConfigure?.SyntaxErrors" (click)="wfm.showSyntaxErrors()" mat-button
-              matTooltip="ProcessResult"
+              matTooltip="Syntax Errors"
               matTooltipClass="full-content-tooltip primary-tooltip">
         <mat-icon [style]="'color: red'">error</mat-icon>
       </button>

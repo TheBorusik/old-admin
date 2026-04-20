@@ -20,6 +20,7 @@ import {ProcessComponent} from '../process.component';
 import {MatDialog} from "@angular/material/dialog";
 import {SelectStageTypeDialogComponent} from "../select-stage-type-dialog/select-stage-type-dialog.component";
 import {MonacoStandaloneCodeEditor} from "@materia-ui/ngx-monaco-editor/lib/interfaces";
+import {WebSocketService} from "../../../../../../_services/web-socket/web-socket.service";
 
 @Component({
   selector: 'app-stage',
@@ -43,6 +44,8 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   filteredProcessName: Observable<ProcessModel[]>;
 
   stageName: string;
+
+  stageDisplayName: string;
   registerCompletionItemProvider;
 
   viewUpdateSub: Subscription;
@@ -102,20 +105,20 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
         case 'CRUD': {
-          const model = this.wfm.Stage['Model']
-          const action = this.wfm.Stage['Action'];
+          const model = this.wfm.Stage.Properties['Model']
+          const action = this.wfm.Stage.Properties['Action'];
           const crudModel = this.adapterInfo.CRUDModels.find(x => x.Model == model && x.Action == action)
           this.CRUDForm = this.formBuilder.group({
             CommandName: [{
-              value: this.wfm.Stage['CommandName'] ?? crudModel?.CommandName ?? '',
+              value: this.wfm.Stage.Properties['CommandName'] ?? crudModel?.CommandName ?? '',
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required],
             Model: [{
-              value: this.wfm.Stage['Model'],
+              value: this.wfm.Stage.Properties['Model'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required],
             Action: [{
-              value: this.wfm.Stage['Action'],
+              value: this.wfm.Stage.Properties['Action'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
@@ -130,7 +133,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         case 'Command': {
           this.CommandForm = this.formBuilder.group({
             CommandName: [{
-              value: this.wfm.Stage['CommandName'],
+              value: this.wfm.Stage.Properties['CommandName'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
@@ -143,23 +146,27 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           break;
         }
         case 'SubStart': {
+          if (!this.wfm.Stage.Properties["ProcessName"])
+            this.wfm.Stage.Properties["ProcessName"] = this.getInitialProcessName();
+
           this.ProcessForm = this.formBuilder.group({
             ProcessName: [{
-              value: this.wfm.Stage['ProcessName'],
+              value: this.wfm.Stage.Properties['ProcessName'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required],
             ProcessTypeName: [{
-              value: this.wfm.Stage['ProcessTypeName'],
+              value: this.wfm.Stage.Properties['ProcessTypeName'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
+
           this.filteredProcessName = this.ProcessForm.get('ProcessName').valueChanges.pipe(
             startWith(''),
             map(value => typeof value === 'string' ? value : value.Name),
             map(name => name ? this._ProcessName(name) : this.wfm.PROCESSES_DATA.slice())
           );
           this.ProcessForm.get('ProcessName').valueChanges.subscribe((value) => {
-            this.wfm.Stage['ProcessName'] = value
+            this.wfm.Stage.Properties['ProcessName'] = value
             this.ProcessForm.get('ProcessTypeName').setValue(this.wfm.PROCESSES_DATA.find(x => x.Name == value)?.TypeName)
           });
           break;
@@ -167,7 +174,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         case 'Event': {
           this.EventForm = this.formBuilder.group({
             EventName: [{
-              value: this.wfm.Stage['EventName'],
+              value: this.wfm.Stage.Properties['EventName'],
               disabled: this.wfm.ProcessConfigure.Locked
             }, Validators.required]
           });
@@ -192,6 +199,16 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
 
+  getInitialProcessName(): string {
+    if (this.wfm.Stage.Properties["ProcessName"]) {
+      return this.wfm.Stage.Properties["ProcessName"];
+    } else if (this.wfm.Stage.Properties["ProcessTypeName"]) {
+      const process = this._ProcessTypeName(this.wfm.Stage.Properties["ProcessTypeName"]);
+      return process ? process.Name : '';
+    }
+    return '';
+  }
+
   stageUpdate() {
     if (this.wfm.Stage) {
       switch (this.wfm.Stage['Type']) {
@@ -200,26 +217,26 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           // const action = this.CRUDForm.get('Action').value;
           const commandName = this.CRUDForm.get('CommandName').value;
           const crudModel = this.adapterInfo.CRUDModels.find(x => x.CommandName == commandName)
-          if(crudModel) {
-            this.wfm.Stage['CommandName'] = crudModel.CommandName;
+          if (crudModel) {
+            this.wfm.Stage.Properties['CommandName'] = crudModel.CommandName;
             if (crudModel) {
-              this.wfm.Stage['Model'] = crudModel.Model;
-              this.wfm.Stage['Action'] = crudModel.Action;
+              this.wfm.Stage.Properties['Model'] = crudModel.Model;
+              this.wfm.Stage.Properties['Action'] = crudModel.Action;
             }
           }
           break;
         }
         case 'Command': {
-          this.wfm.Stage['CommandName'] = this.CommandForm.get('CommandName').value;
+          this.wfm.Stage.Properties['CommandName'] = this.CommandForm.get('CommandName').value;
           break;
         }
         case 'SubStart': {
-          this.wfm.Stage['ProcessName'] = this.ProcessForm.get('ProcessName').value;
-          this.wfm.Stage['ProcessTypeName'] = this.ProcessForm.get('ProcessTypeName').value;
+          this.wfm.Stage.Properties['ProcessName'] = this.ProcessForm.get('ProcessName').value;
+          this.wfm.Stage.Properties['ProcessTypeName'] = this.ProcessForm.get('ProcessTypeName').value;
           break;
         }
         case 'Event': {
-          this.wfm.Stage['EventName'] = this.EventForm.get('EventName').value;
+          this.wfm.Stage.Properties['EventName'] = this.EventForm.get('EventName').value;
           break;
         }
       }
@@ -332,7 +349,102 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
   editorInit(editor: MonacoStandaloneCodeEditor, actions: string[]) {
     // Here you can access editor instance
 
+
+    const wfm = this.wfm;
+
     const component = this;
+
+    editor.addAction({
+      id: "format",
+      label: "Create/Edit Stage",
+      keybindings: [
+        monaco.KeyMod.Shift | monaco.KeyMod.Alt | monaco.KeyCode.KeyF,
+      ],
+      precondition: null,
+      keybindingContext: null,
+      contextMenuGroupId: "navigation",
+      contextMenuOrder: 1.5,
+      run: function (ed) {
+        wfm.formatProcessAssemblyCode(ed.getModel().getValue())
+          .then(code => {
+
+            ed.getModel().setValue(code)
+          });
+      },
+    });
+
+    if (actions.includes('returnProperties')) {
+      editor.addAction({
+        id: "returnProperties",
+        label: "Create ReturnProperties",
+        keybindings: [
+          monaco.KeyMod.CtrlCmd | monaco.KeyMod.Alt | monaco.KeyCode.KeyR,
+          // chord
+          monaco.KeyMod.chord(
+            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK,
+            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyM
+          ),
+        ],
+        precondition: null,
+        keybindingContext: null,
+        contextMenuGroupId: "navigation",
+        contextMenuOrder: 1.5,
+        run: function (ed) {
+
+          component.wfm.developerExecute("System.WFM.CRUD.GetProperties", {
+            Model: component.wfm.Stage.Properties["Model"]
+          })
+            .then(result => {
+              const position = ed.getPosition();
+              ed.executeEdits('insert-text', [{
+                range: monaco.Range.fromPositions(position),
+                text: `ReturnProperties = new[] {\n \t\t"${result.Config.KeyName}",\n ${result.Config.Properties.map(x => `\t\t"${x.Name}"`).join(',\n')}\n\t}`
+              }]);
+            })
+            .catch(error => {
+              console.log(error);
+            })
+
+        },
+      });
+    }
+
+    if (actions.includes('initObject')) {
+      editor.addAction({
+        id: "initObject",
+        label: "Create InitObject",
+        keybindings: [
+          monaco.KeyMod.CtrlCmd | monaco.KeyMod.Alt | monaco.KeyCode.KeyP,
+          // chord
+          monaco.KeyMod.chord(
+            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK,
+            monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyM
+          ),
+        ],
+        precondition: null,
+        keybindingContext: null,
+        contextMenuGroupId: "navigation",
+        contextMenuOrder: 1.5,
+        run: function (ed) {
+
+          component.wfm.developerExecute("System.WFM.Process.GetInitObjectStructure", {
+            ProcessTypeName: component.wfm.Stage.Properties["ProcessTypeName"]
+          })
+            .then(result => {
+              const position = ed.getPosition();
+              ed.executeEdits('insert-text', [{
+                range: monaco.Range.fromPositions(position),
+                text: result.InitObjectStructure
+              }]);
+            })
+            .catch(error => {
+              console.log(error);
+            })
+
+        },
+      });
+    }
+
 
     if (actions.includes('createstage')) {
       editor.addAction({
@@ -355,10 +467,9 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           const position = ed.getPosition();
           const line = ed.getModel().getLineContent(position.lineNumber)
 
-          const stageName = /return\s*(?<name>[^;]*);/.exec(line).groups.name;
+          const stageName = /return\s*(?<name>[^;]*);/.exec(line)?.groups?.name;
 
           component.openStageTypeDialog(stageName);
-
         },
       });
     }
@@ -367,6 +478,7 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
         id: "createproperty",
         label: "Create Propertry",
         keybindings: [
+          monaco.KeyMod.Alt | monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter,
           monaco.KeyMod.chord(
             monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyK,
             monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyP
@@ -384,7 +496,10 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
           const {prop, name} = /(?<name>Context|InitObject)\.(?<prop>\w*\b)/g.exec(line).groups;
 
           if (prop) {
-            component.wfm.showEditModelDialog(name, prop);
+            component.wfm.showEditModelDialog(name, prop, () => {
+
+
+            });
           }
         },
 
@@ -499,6 +614,12 @@ export class StageComponent implements OnInit, AfterViewInit, OnDestroy {
     const filterValue = value.toLowerCase();
     return this.wfm.PROCESSES_DATA.filter(option => option.Name.toLowerCase().includes(filterValue));
   }
+
+  private _ProcessTypeName(value: string): ProcessModel {
+    const filterValue = value.toLowerCase();
+    return this.wfm.PROCESSES_DATA.find(option => option.TypeName.toLowerCase().includes(filterValue));
+  }
+
 
   // endregion
 }

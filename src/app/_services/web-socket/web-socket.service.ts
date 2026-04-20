@@ -22,6 +22,7 @@ export class WebSocketService {
   private websocket: WebSocketSubject<any>;
   private SessionValidateInterval: any;
 
+
   private config: WebSocketSubjectConfig<any>;
   private websocketSub: SubscriptionLike;
   private messagesSub: SubscriptionLike;

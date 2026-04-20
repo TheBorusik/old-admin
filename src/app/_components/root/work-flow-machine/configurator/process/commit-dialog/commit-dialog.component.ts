@@ -20,7 +20,7 @@ export class CommitDialogComponent {
   Branch: string;
   dataSource: MatTableDataSource<ProcessModel>;
   selection = new SelectionModel<ProcessModel>(true, []);
-  displayedColumns = ['select', 'Name', 'TypeName'];
+  displayedColumns = ['select', 'Category', 'Name', 'TypeName'];
 
   constructor(public dialogRef: MatDialogRef<CommitDialogComponent>,
               public app: AppService,
@@ -62,7 +62,7 @@ export class CommitDialogComponent {
     dialog.afterClosed().subscribe(() => {
       if (dialog.componentInstance.Submit) {
         const message = dialog.componentInstance.FormGroup.get('Message').value;
-        let names = this.selection.selected.map(x => x.Name);
+        let names = this.selection.selected.map(x => x.TypeName);
         this.wfm.commitProcessAssembly(names, message).then(_ => {
           this.dialogRef.close(true)
         })
@@ -74,7 +74,7 @@ export class CommitDialogComponent {
   /** Whether the number of selected elements matches the total number of rows. */
   isAllSelected() {
     const numSelected = this.selection.selected.length;
-    const numRows = this.dataSource.data.length;
+    const numRows = this.dataSource.filteredData.length;
     return numSelected === numRows;
   }
 
@@ -85,7 +85,7 @@ export class CommitDialogComponent {
       return;
     }
 
-    this.selection.select(...this.dataSource.data);
+    this.selection.select(...this.dataSource.filteredData);
   }
 
   /** The label for the checkbox on the passed row */
@@ -94,5 +94,9 @@ export class CommitDialogComponent {
       return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
     }
     return `${this.selection.isSelected(row) ? 'deselect' : 'select'}`;
+  }
+
+  filterProcess(value: string) {
+    this.dataSource.filter = value.trim().toLowerCase();
   }
 }

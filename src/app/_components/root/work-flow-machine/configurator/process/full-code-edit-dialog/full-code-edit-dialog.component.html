@@ -5,7 +5,7 @@
   </span>
   <div class="code-mirror">
     <ngx-monaco-editor [(ngModel)]="code"
-                       (init)="editorInit($event)"
+                       (init)="editorInit($event, ['createproperty'])"
                        [ngModelOptions]="{standalone: true}"
                        [options]="monacoOption" style="height: 100%; width: 100%">
     </ngx-monaco-editor>
@@ -15,8 +15,7 @@
     <span class="delimiter"></span>
     <button [mat-dialog-close]="false" class="cancel-button" mat-button>Cancel</button>
     <button (click)="validateCode()" mat-button style="color: cornflowerblue">Validate</button>
-    <button (click)="onSubmit()" color="warn" mat-button
-            style="color: red">Save
-    </button>
+    <button (click)="formatCode()" mat-button style="color: #ffc107">Format</button>
+    <button (click)="onSubmit()" color="warn" mat-button style="color: red">Save    </button>
   </div>
 </div>
